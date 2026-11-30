@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   Ticket,
   FileMeta,
@@ -7,8 +7,11 @@ import {
   FilterState,
   PageId,
 } from '../types/ticket';
+import { EscalationTicket, EscalationFileMeta } from '../types/escalation';
 import { parseExcelFile, parseDateToMidnight, formatDateToYMD } from '../utils/excelParser';
 import { isExcludedStatus } from '../utils/statusUtils';
+import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils/cloudSync';
+import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
   computeDashboardKpis,
   computeAgingBuckets,
@@ -185,7 +188,7 @@ function savePersistentTargetDates(map: TargetDatesMap): void {
   }
 }
 
-function loadSessionCache(): {
+function reviveStoredSession(data: StoredSessionData): {
   tickets: Ticket[];
   dailyReportTickets: Ticket[];
   ticketsDetailsAll: Ticket[];
@@ -194,18 +197,11 @@ function loadSessionCache(): {
   warnings: string[];
   activePage: PageId;
 } {
-  try {
-    // Check localStorage first so data never deletes on browser close, refresh, or tab close
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) {
-      return { tickets: [], dailyReportTickets: [], ticketsDetailsAll: [], rawHeaders: [], fileMeta: null, warnings: [], activePage: 'dashboard' };
-    }
-    const data: StoredSessionData = JSON.parse(raw);
-    const targetDatesMap = loadPersistentTargetDates();
+  const targetDatesMap = loadPersistentTargetDates();
 
-    const revivedTickets: Ticket[] = (data.tickets || [])
-      .filter(t => !isExcludedStatus(t.status))
-      .map(t => {
+  const revivedTickets: Ticket[] = (data.tickets || [])
+    .filter(t => !isExcludedStatus(t.status))
+    .map(t => {
       const savedMeta = targetDatesMap[t.ticketNo];
       const parsedRaised = t.raisedDate ? parseDateToMidnight(t.raisedDate) : null;
       const refYear = parsedRaised ? parsedRaised.getFullYear() : undefined;
@@ -251,32 +247,15 @@ function loadSessionCache(): {
       };
     });
 
-    const revivedMeta: FileMeta | null = data.fileMeta
-      ? {
-          ...data.fileMeta,
-          uploadedAt: new Date(data.fileMeta.uploadedAt),
-        }
-      : null;
-    const revivedDailyReportTickets: Ticket[] = (data.dailyReportTickets || []).map(t => ({
-      ...t,
-      raisedDate: t.raisedDate ? parseDateToMidnight(t.raisedDate) : null,
-      priorityDate: null,
-      publishDate: null,
-      devTargetDate: null,
-      devRevisedDate: null,
-      qaTargetDate: null,
-      qaRevisedDate: null,
-      dev1TargetDate: null,
-      dev1RevisedDate: null,
-      dev2TargetDate: null,
-      dev2RevisedDate: null,
-      qa1TargetDate: null,
-      qa1RevisedDate: null,
-      qa2TargetDate: null,
-      qa2RevisedDate: null,
-    }));
+  const revivedMeta: FileMeta | null = data.fileMeta
+    ? {
+        ...data.fileMeta,
+        uploadedAt: new Date(data.fileMeta.uploadedAt),
+      }
+    : null;
 
-    const revivedTicketsDetailsAll: Ticket[] = (data.ticketsDetailsAll || []).map(t => ({
+  const reviveLightweightList = (list: StoredSessionData['tickets'] | undefined): Ticket[] =>
+    (list || []).map(t => ({
       ...t,
       raisedDate: t.raisedDate ? parseDateToMidnight(t.raisedDate) : null,
       priorityDate: t.priorityDate ? parseDateToMidnight(t.priorityDate) : null,
@@ -295,18 +274,100 @@ function loadSessionCache(): {
       qa2RevisedDate: null,
     }));
 
-    return {
-      tickets: revivedTickets,
-      dailyReportTickets: revivedDailyReportTickets,
-      ticketsDetailsAll: revivedTicketsDetailsAll,
-      rawHeaders: data.rawHeaders || [],
-      fileMeta: revivedMeta,
-      warnings: data.warnings || [],
-      activePage: data.activePage || 'dashboard',
-    };
+  return {
+    tickets: revivedTickets,
+    dailyReportTickets: reviveLightweightList(data.dailyReportTickets),
+    ticketsDetailsAll: reviveLightweightList(data.ticketsDetailsAll),
+    rawHeaders: data.rawHeaders || [],
+    fileMeta: revivedMeta,
+    warnings: data.warnings || [],
+    activePage: data.activePage || 'dashboard',
+  };
+}
+
+function loadSessionCache(): {
+  tickets: Ticket[];
+  dailyReportTickets: Ticket[];
+  ticketsDetailsAll: Ticket[];
+  rawHeaders: string[];
+  fileMeta: FileMeta | null;
+  warnings: string[];
+  activePage: PageId;
+} {
+  try {
+    // Check localStorage first so data never deletes on browser close, refresh, or tab close
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) {
+      return { tickets: [], dailyReportTickets: [], ticketsDetailsAll: [], rawHeaders: [], fileMeta: null, warnings: [], activePage: 'dashboard' };
+    }
+    const data: StoredSessionData = JSON.parse(raw);
+    return reviveStoredSession(data);
   } catch {
     return { tickets: [], dailyReportTickets: [], ticketsDetailsAll: [], rawHeaders: [], fileMeta: null, warnings: [], activePage: 'dashboard' };
   }
+}
+
+function buildSerializableSession(data: {
+  tickets: Ticket[];
+  dailyReportTickets: Ticket[];
+  ticketsDetailsAll: Ticket[];
+  rawHeaders: string[];
+  fileMeta: FileMeta | null;
+  warnings: string[];
+  activePage: PageId;
+}): StoredSessionData {
+  const serializeLight = (list: Ticket[]) =>
+    list.map(t => ({
+      ...t,
+      rawRow: {},
+      raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
+      priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
+      publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
+      devTargetDate: null,
+      devRevisedDate: null,
+      qaTargetDate: null,
+      qaRevisedDate: null,
+      dev1TargetDate: null,
+      dev1RevisedDate: null,
+      dev2TargetDate: null,
+      dev2RevisedDate: null,
+      qa1TargetDate: null,
+      qa1RevisedDate: null,
+      qa2TargetDate: null,
+      qa2RevisedDate: null,
+    }));
+
+  return {
+    tickets: data.tickets.map(t => ({
+      ...t,
+      raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
+      priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
+      publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
+      devTargetDate: t.devTargetDate ? formatDateToYMD(t.devTargetDate) : null,
+      devRevisedDate: t.devRevisedDate ? formatDateToYMD(t.devRevisedDate) : null,
+      qaTargetDate: t.qaTargetDate ? formatDateToYMD(t.qaTargetDate) : null,
+      qaRevisedDate: t.qaRevisedDate ? formatDateToYMD(t.qaRevisedDate) : null,
+      dev1TargetDate: t.dev1TargetDate ? formatDateToYMD(t.dev1TargetDate) : null,
+      dev1RevisedDate: t.dev1RevisedDate ? formatDateToYMD(t.dev1RevisedDate) : null,
+      dev2TargetDate: t.dev2TargetDate ? formatDateToYMD(t.dev2TargetDate) : null,
+      dev2RevisedDate: t.dev2RevisedDate ? formatDateToYMD(t.dev2RevisedDate) : null,
+      qa1TargetDate: t.qa1TargetDate ? formatDateToYMD(t.qa1TargetDate) : null,
+      qa1RevisedDate: t.qa1RevisedDate ? formatDateToYMD(t.qa1RevisedDate) : null,
+      qa2TargetDate: t.qa2TargetDate ? formatDateToYMD(t.qa2TargetDate) : null,
+      qa2RevisedDate: t.qa2RevisedDate ? formatDateToYMD(t.qa2RevisedDate) : null,
+    })),
+    dailyReportTickets: serializeLight(data.dailyReportTickets),
+    ticketsDetailsAll: serializeLight(data.ticketsDetailsAll),
+    rawHeaders: data.rawHeaders,
+    fileMeta: data.fileMeta
+      ? {
+          ...data.fileMeta,
+          uploadedAt: data.fileMeta.uploadedAt.toISOString(),
+        }
+      : null,
+    warnings: data.warnings,
+    activePage: data.activePage,
+  };
 }
 
 function saveSessionCache(data: {
@@ -317,85 +378,22 @@ function saveSessionCache(data: {
   fileMeta: FileMeta | null;
   warnings: string[];
   activePage: PageId;
-}): void {
+}): StoredSessionData | null {
   try {
     if (data.tickets.length === 0) {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      return;
+      return null;
     }
-    const serializable: StoredSessionData = {
-      tickets: data.tickets.map(t => ({
-        ...t,
-        raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
-        priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
-        publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
-        devTargetDate: t.devTargetDate ? formatDateToYMD(t.devTargetDate) : null,
-        devRevisedDate: t.devRevisedDate ? formatDateToYMD(t.devRevisedDate) : null,
-        qaTargetDate: t.qaTargetDate ? formatDateToYMD(t.qaTargetDate) : null,
-        qaRevisedDate: t.qaRevisedDate ? formatDateToYMD(t.qaRevisedDate) : null,
-        dev1TargetDate: t.dev1TargetDate ? formatDateToYMD(t.dev1TargetDate) : null,
-        dev1RevisedDate: t.dev1RevisedDate ? formatDateToYMD(t.dev1RevisedDate) : null,
-        dev2TargetDate: t.dev2TargetDate ? formatDateToYMD(t.dev2TargetDate) : null,
-        dev2RevisedDate: t.dev2RevisedDate ? formatDateToYMD(t.dev2RevisedDate) : null,
-        qa1TargetDate: t.qa1TargetDate ? formatDateToYMD(t.qa1TargetDate) : null,
-        qa1RevisedDate: t.qa1RevisedDate ? formatDateToYMD(t.qa1RevisedDate) : null,
-        qa2TargetDate: t.qa2TargetDate ? formatDateToYMD(t.qa2TargetDate) : null,
-        qa2RevisedDate: t.qa2RevisedDate ? formatDateToYMD(t.qa2RevisedDate) : null,
-      })),
-      dailyReportTickets: data.dailyReportTickets.map(t => ({
-        ...t,
-        raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
-        priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
-        publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
-        devTargetDate: null,
-        devRevisedDate: null,
-        qaTargetDate: null,
-        qaRevisedDate: null,
-        dev1TargetDate: null,
-        dev1RevisedDate: null,
-        dev2TargetDate: null,
-        dev2RevisedDate: null,
-        qa1TargetDate: null,
-        qa1RevisedDate: null,
-        qa2TargetDate: null,
-        qa2RevisedDate: null,
-      })),
-      ticketsDetailsAll: data.ticketsDetailsAll.map(t => ({
-        ...t,
-        rawRow: {},
-        raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
-        priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
-        publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
-        devTargetDate: null,
-        devRevisedDate: null,
-        qaTargetDate: null,
-        qaRevisedDate: null,
-        dev1TargetDate: null,
-        dev1RevisedDate: null,
-        dev2TargetDate: null,
-        dev2RevisedDate: null,
-        qa1TargetDate: null,
-        qa1RevisedDate: null,
-        qa2TargetDate: null,
-        qa2RevisedDate: null,
-      })),
-      rawHeaders: data.rawHeaders,
-      fileMeta: data.fileMeta
-        ? {
-            ...data.fileMeta,
-            uploadedAt: data.fileMeta.uploadedAt.toISOString(),
-          }
-        : null,
-      warnings: data.warnings,
-      activePage: data.activePage,
-    };
+    const serializable = buildSerializableSession(data);
     const serialized = JSON.stringify(serializable);
     // Persist to both localStorage and sessionStorage
     localStorage.setItem(SESSION_STORAGE_KEY, serialized);
     sessionStorage.setItem(SESSION_STORAGE_KEY, serialized);
+    return serializable;
   } catch (err) {
     console.warn('Could not cache session', err);
+    return null;
   }
 }
 
@@ -515,10 +513,87 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [selectedAgingBucket, setSelectedAgingBucket] = useState<AgingBucket | null>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const shouldSyncMainToCloudRef = useRef<boolean>(false);
 
-  // Sync to sessionStorage so page refresh preserves data while tab close wipes it
+  // Hydrate shared data from Vercel Blob on mount so all users see the latest uploaded sheets
   useEffect(() => {
-    saveSessionCache({
+    let cancelled = false;
+    (async () => {
+      const files = await fetchPortalManifest();
+      if (!files || cancelled) return;
+
+      const localUploadedMs = cachedSession.fileMeta?.uploadedAt
+        ? new Date(cachedSession.fileMeta.uploadedAt).getTime()
+        : 0;
+
+      const mainEntry = files['portal/main-session.json'];
+      if (mainEntry && (cachedSession.tickets.length === 0 || new Date(mainEntry.uploadedAt).getTime() > localUploadedMs)) {
+        const cloudSession = await fetchPortalJson<StoredSessionData>(mainEntry.url);
+        if (cloudSession && !cancelled) {
+          const revived = reviveStoredSession(cloudSession);
+          setTickets(revived.tickets);
+          setDailyReportTickets(revived.dailyReportTickets);
+          setTicketsDetailsAll(revived.ticketsDetailsAll);
+          setRawHeaders(revived.rawHeaders);
+          setFileMeta(revived.fileMeta);
+          setWarnings(revived.warnings);
+        }
+      }
+
+      const supEntry = files['portal/all-support.json'];
+      if (supEntry) {
+        const localSup = await loadAllSupportTicketsIDB();
+        if (localSup.length === 0 || new Date(supEntry.uploadedAt).getTime() > localUploadedMs) {
+          const cloudSup = await fetchPortalJson<StoredSessionData['tickets']>(supEntry.url);
+          if (cloudSup && !cancelled) {
+            const revivedSup: Ticket[] = cloudSup.map(t => ({
+              ...t,
+              raisedDate: t.raisedDate ? parseDateToMidnight(t.raisedDate) : null,
+              priorityDate: t.priorityDate ? parseDateToMidnight(t.priorityDate) : null,
+              publishDate: t.publishDate ? parseDateToMidnight(t.publishDate) : null,
+              devTargetDate: null,
+              devRevisedDate: null,
+              qaTargetDate: null,
+              qaRevisedDate: null,
+              dev1TargetDate: null,
+              dev1RevisedDate: null,
+              dev2TargetDate: null,
+              dev2RevisedDate: null,
+              qa1TargetDate: null,
+              qa1RevisedDate: null,
+              qa2TargetDate: null,
+              qa2RevisedDate: null,
+            }));
+            setAllSupportTickets(revivedSup);
+            saveAllSupportTicketsIDB(revivedSup);
+          }
+        }
+      }
+
+      for (const [day, path] of [
+        ['wednesday', 'portal/escalation-wednesday.json'],
+        ['friday', 'portal/escalation-friday.json'],
+      ] as const) {
+        const escEntry = files[path];
+        if (!escEntry) continue;
+        const localEsc = loadEscalationData(day);
+        if (localEsc.tickets.length === 0 || !localEsc.meta) {
+          const cloudEsc = await fetchPortalJson<{ tickets: EscalationTicket[]; meta: EscalationFileMeta | null }>(escEntry.url);
+          if (cloudEsc && !cancelled) {
+            saveEscalationData(day, cloudEsc.tickets || [], cloudEsc.meta || null);
+            window.dispatchEvent(new CustomEvent('escalation-data-updated'));
+          }
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sync to localStorage & optionally push updated main session to Vercel Blob
+  useEffect(() => {
+    const serializable = saveSessionCache({
       tickets,
       dailyReportTickets,
       ticketsDetailsAll,
@@ -527,6 +602,10 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       warnings,
       activePage,
     });
+    if (shouldSyncMainToCloudRef.current && serializable && tickets.length > 0) {
+      shouldSyncMainToCloudRef.current = false;
+      uploadPortalJson('portal/main-session.json', serializable);
+    }
   }, [tickets, dailyReportTickets, ticketsDetailsAll, rawHeaders, fileMeta, warnings, activePage]);
 
   const resetFilters = useCallback(() => {
@@ -731,6 +810,31 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setRawHeaders(result.rawHeaders);
         setFileMeta(result.fileMeta || null);
         setWarnings(result.warnings);
+        shouldSyncMainToCloudRef.current = true;
+
+        // Upload Support Analysis master list to Vercel Blob in background
+        if (allSup.length > 0) {
+          const lightSup = allSup.map(t => ({
+            ...t,
+            rawRow: {},
+            raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
+            priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
+            publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
+            devTargetDate: null,
+            devRevisedDate: null,
+            qaTargetDate: null,
+            qaRevisedDate: null,
+            dev1TargetDate: null,
+            dev1RevisedDate: null,
+            dev2TargetDate: null,
+            dev2RevisedDate: null,
+            qa1TargetDate: null,
+            qa1RevisedDate: null,
+            qa2TargetDate: null,
+            qa2RevisedDate: null,
+          }));
+          uploadPortalJson('portal/all-support.json', lightSup);
+        }
 
         // Reset all filters across all pages back to defaults
         setFilters(INITIAL_FILTERS);

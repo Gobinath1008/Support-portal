@@ -33,6 +33,7 @@ import {
   exportEscalationToExcel,
   downloadSampleEscalationTemplate,
 } from '../utils/escalationParser';
+import { uploadPortalJson } from '../utils/cloudSync';
 import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
@@ -134,13 +135,17 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isUploadOpen, stagedFile, isProcessing]);
 
-  // Load from storage whenever activeDay changes
+  // Load from storage whenever activeDay changes or cloud sync updates storage
   useEffect(() => {
-    const loaded = loadEscalationData(activeDay);
-    // Auto-sync with Support Analysis & Tickets Details dynamically
-    const synced = syncEscalationWithMainTickets(loaded.tickets, supportSourceTickets, ticketsDetailsAll);
-    setEscalationTickets(synced);
-    setFileMeta(loaded.meta);
+    const loadAndSync = () => {
+      const loaded = loadEscalationData(activeDay);
+      const synced = syncEscalationWithMainTickets(loaded.tickets, supportSourceTickets, ticketsDetailsAll);
+      setEscalationTickets(synced);
+      setFileMeta(loaded.meta);
+    };
+    loadAndSync();
+    window.addEventListener('escalation-data-updated', loadAndSync);
+    return () => window.removeEventListener('escalation-data-updated', loadAndSync);
   }, [activeDay, supportSourceTickets, ticketsDetailsAll]);
 
   // Handle single-workbook file upload (parses both Wednesday & Friday sheets)
@@ -153,10 +158,12 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
         const loadedParts: string[] = [];
         if (result.wednesday) {
           saveEscalationData('wednesday', result.wednesday.tickets, result.wednesday.meta);
+          uploadPortalJson('portal/escalation-wednesday.json', result.wednesday);
           loadedParts.push(`Wednesday (${result.wednesday.tickets.length})`);
         }
         if (result.friday) {
           saveEscalationData('friday', result.friday.tickets, result.friday.meta);
+          uploadPortalJson('portal/escalation-friday.json', result.friday);
           loadedParts.push(`Friday (${result.friday.tickets.length})`);
         }
 
