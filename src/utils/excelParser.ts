@@ -255,8 +255,33 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   }
 
   const arrayBuffer = await file.arrayBuffer();
+  // Fast sheet-name scan first: if Tickets Details & Support Analysis both exist, parse ONLY those 2 sheets
+  const metaWb = XLSX.read(arrayBuffer, { type: 'array', bookSheets: true });
+  if (!metaWb.SheetNames || metaWb.SheetNames.length === 0) {
+    return {
+      isValid: false,
+      error: 'The uploaded Excel file contains no worksheets.',
+      warnings: [],
+      tickets: [],
+      rawHeaders: [],
+    };
+  }
+
+  const tdSheetName = metaWb.SheetNames.find(n => {
+    const l = n.toLowerCase();
+    return l.includes('tickets details') || l.includes('ticket details') || l.includes('tkt details');
+  });
+  const saSheetName = metaWb.SheetNames.find(n => n.toLowerCase().includes('support analysis'));
+  const targetSheets = tdSheetName && saSheetName ? [tdSheetName, saSheetName] : undefined;
+
+  // Yield a frame before heavy XLSX parse so UI stays responsive
+  await new Promise(resolve => setTimeout(resolve, 0));
+
   // Read without cellDates: true so Excel serial numbers stay exact (avoids UTC/10s rounding shifting dates by -1 day)
-  const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+  const workbook = XLSX.read(arrayBuffer, {
+    type: 'array',
+    ...(targetSheets ? { sheets: targetSheets } : {}),
+  });
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     return {
@@ -300,11 +325,17 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
     const sheet = workbook.Sheets[name];
     if (!sheet || !sheet['!ref']) continue;
 
-    // Quick header-only check on first 10 rows for fast multi-sheet scanning
-    const previewRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, range: 0 });
+    // Quick header-only check on first 10 rows (bounded range avoids parsing entire sheet twice)
+    const fullRange = XLSX.utils.decode_range(sheet['!ref']);
+    const previewRange = {
+      s: { r: fullRange.s.r, c: fullRange.s.c },
+      e: { r: Math.min(fullRange.e.r, fullRange.s.r + 9), c: Math.min(fullRange.e.c, fullRange.s.c + 80) },
+    };
+    const previewRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, range: previewRange });
     const headerInfo = detectSheetHeader(previewRows);
 
     if (headerInfo) {
+      await new Promise(resolve => setTimeout(resolve, 0));
       const fullRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd' });
       validCandidates.push({
         name,
@@ -501,14 +532,21 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       const refYear = parsedRaisedDate ? parsedRaisedDate.getFullYear() : undefined;
 
       const rawRow: Record<string, unknown> = {};
-      detectedHeaders.forEach((header, idx) => {
-        if (header) {
-          rawRow[header] = getRawValue(idx);
-        }
-      });
+      if (!suppressTargetWarnings) {
+        detectedHeaders.forEach((header, idx) => {
+          const cleanHeader = header ? header.trim() : '';
+          if (cleanHeader) {
+            const val = getRawValue(idx);
+            if (val !== '' && val !== null && val !== undefined) {
+              rawRow[cleanHeader] = val;
+            }
+          }
+        });
+      }
 
       const statusVal = getStringValue(headerMapping.status) || 'Open';
-      const rawStatusCol = rawRow['Status'] ? String(rawRow['Status']).trim() : '';
+      const statusExactIdx = detectedHeaders.findIndex(h => h.trim().toLowerCase() === 'status');
+      const rawStatusCol = statusExactIdx !== -1 ? String(getRawValue(statusExactIdx) ?? '').trim() : '';
       const isRowExcluded = isExcludedStatus(statusVal) || Boolean(rawStatusCol && isExcludedStatus(rawStatusCol));
       const effectiveStatusLower = (rawStatusCol || statusVal).toLowerCase().trim();
       const isOpenOrClosed = effectiveStatusLower === 'open' || effectiveStatusLower === 'closed' || effectiveStatusLower === 'close';
