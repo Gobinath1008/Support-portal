@@ -12,7 +12,7 @@
 
 export const EXCLUDED_STATUS_PATTERNS = [
   'to be verified',
-  'client - clarified',
+  'clarified',
   'closed',
   'resolved',
   'completed',

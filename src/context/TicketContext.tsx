@@ -604,7 +604,9 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
     if (shouldSyncMainToCloudRef.current && serializable && tickets.length > 0) {
       shouldSyncMainToCloudRef.current = false;
-      uploadPortalJson('portal/main-session.json', serializable);
+      setTimeout(() => {
+        uploadPortalJson('portal/main-session.json', serializable);
+      }, 50);
     }
   }, [tickets, dailyReportTickets, ticketsDetailsAll, rawHeaders, fileMeta, warnings, activePage]);
 
@@ -814,26 +816,28 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         // Upload Support Analysis master list to Vercel Blob in background
         if (allSup.length > 0) {
-          const lightSup = allSup.map(t => ({
-            ...t,
-            rawRow: {},
-            raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
-            priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
-            publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
-            devTargetDate: null,
-            devRevisedDate: null,
-            qaTargetDate: null,
-            qaRevisedDate: null,
-            dev1TargetDate: null,
-            dev1RevisedDate: null,
-            dev2TargetDate: null,
-            dev2RevisedDate: null,
-            qa1TargetDate: null,
-            qa1RevisedDate: null,
-            qa2TargetDate: null,
-            qa2RevisedDate: null,
-          }));
-          uploadPortalJson('portal/all-support.json', lightSup);
+          setTimeout(() => {
+            const lightSup = allSup.map(t => ({
+              ...t,
+              rawRow: {},
+              raisedDate: t.raisedDate ? formatDateToYMD(t.raisedDate) : null,
+              priorityDate: t.priorityDate ? formatDateToYMD(t.priorityDate) : null,
+              publishDate: t.publishDate ? formatDateToYMD(t.publishDate) : null,
+              devTargetDate: null,
+              devRevisedDate: null,
+              qaTargetDate: null,
+              qaRevisedDate: null,
+              dev1TargetDate: null,
+              dev1RevisedDate: null,
+              dev2TargetDate: null,
+              dev2RevisedDate: null,
+              qa1TargetDate: null,
+              qa1RevisedDate: null,
+              qa2TargetDate: null,
+              qa2RevisedDate: null,
+            }));
+            uploadPortalJson('portal/all-support.json', lightSup);
+          }, 150);
         }
 
         // Reset all filters across all pages back to defaults

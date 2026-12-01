@@ -255,33 +255,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   }
 
   const arrayBuffer = await file.arrayBuffer();
-  // Fast sheet-name scan first: if Tickets Details & Support Analysis both exist, parse ONLY those 2 sheets
-  const metaWb = XLSX.read(arrayBuffer, { type: 'array', bookSheets: true });
-  if (!metaWb.SheetNames || metaWb.SheetNames.length === 0) {
-    return {
-      isValid: false,
-      error: 'The uploaded Excel file contains no worksheets.',
-      warnings: [],
-      tickets: [],
-      rawHeaders: [],
-    };
-  }
-
-  const tdSheetName = metaWb.SheetNames.find(n => {
-    const l = n.toLowerCase();
-    return l.includes('tickets details') || l.includes('ticket details') || l.includes('tkt details');
-  });
-  const saSheetName = metaWb.SheetNames.find(n => n.toLowerCase().includes('support analysis'));
-  const targetSheets = tdSheetName && saSheetName ? [tdSheetName, saSheetName] : undefined;
-
-  // Yield a frame before heavy XLSX parse so UI stays responsive
-  await new Promise(resolve => setTimeout(resolve, 0));
-
   // Read without cellDates: true so Excel serial numbers stay exact (avoids UTC/10s rounding shifting dates by -1 day)
-  const workbook = XLSX.read(arrayBuffer, {
-    type: 'array',
-    ...(targetSheets ? { sheets: targetSheets } : {}),
-  });
+  const workbook = XLSX.read(arrayBuffer, { type: 'array' });
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     return {
@@ -325,22 +300,23 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
     const sheet = workbook.Sheets[name];
     if (!sheet || !sheet['!ref']) continue;
 
-    // Quick header-only check on first 10 rows (bounded range avoids parsing entire sheet twice)
-    const fullRange = XLSX.utils.decode_range(sheet['!ref']);
-    const previewRange = {
-      s: { r: fullRange.s.r, c: fullRange.s.c },
-      e: { r: Math.min(fullRange.e.r, fullRange.s.r + 9), c: Math.min(fullRange.e.c, fullRange.s.c + 80) },
+    // Quick header-only check strictly on top 10 rows for fast multi-sheet scanning
+    const decoded = XLSX.utils.decode_range(sheet['!ref']);
+    const topRange = {
+      s: decoded.s,
+      e: {
+        r: Math.min(decoded.e.r, decoded.s.r + 9),
+        c: Math.min(decoded.e.c, decoded.s.c + 120),
+      },
     };
-    const previewRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, range: previewRange });
+    const previewRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, range: topRange });
     const headerInfo = detectSheetHeader(previewRows);
 
     if (headerInfo) {
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const fullRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd' });
       validCandidates.push({
         name,
         sheet,
-        rawRows: fullRows,
+        rawRows: [],
         headerRowIndex: headerInfo.headerRowIndex,
         detectedHeaders: headerInfo.detectedHeaders,
       });
@@ -348,6 +324,13 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       firstNonEmpty = { name, sheet, rawRows: previewRows };
     }
   }
+
+  const ensureCandidateRows = (c: SheetCandidate): SheetCandidate => {
+    if (c.rawRows.length === 0) {
+      c.rawRows = XLSX.utils.sheet_to_json<unknown[]>(c.sheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd' });
+    }
+    return c;
+  };
 
   if (validCandidates.length === 0) {
     // Check if this is a standalone exported 'Audit Log' Excel workbook
@@ -532,21 +515,18 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       const refYear = parsedRaisedDate ? parsedRaisedDate.getFullYear() : undefined;
 
       const rawRow: Record<string, unknown> = {};
-      if (!suppressTargetWarnings) {
-        detectedHeaders.forEach((header, idx) => {
-          const cleanHeader = header ? header.trim() : '';
-          if (cleanHeader) {
-            const val = getRawValue(idx);
-            if (val !== '' && val !== null && val !== undefined) {
-              rawRow[cleanHeader] = val;
-            }
+      detectedHeaders.forEach((header, idx) => {
+        const cleanHeader = header.replace(/\u00A0/g, '').trim();
+        if (cleanHeader) {
+          const val = getRawValue(idx);
+          if (val !== '' && val !== null && val !== undefined) {
+            rawRow[cleanHeader] = val;
           }
-        });
-      }
+        }
+      });
 
       const statusVal = getStringValue(headerMapping.status) || 'Open';
-      const statusExactIdx = detectedHeaders.findIndex(h => h.trim().toLowerCase() === 'status');
-      const rawStatusCol = statusExactIdx !== -1 ? String(getRawValue(statusExactIdx) ?? '').trim() : '';
+      const rawStatusCol = rawRow['Status'] ? String(rawRow['Status']).trim() : '';
       const isRowExcluded = isExcludedStatus(statusVal) || Boolean(rawStatusCol && isExcludedStatus(rawStatusCol));
       const effectiveStatusLower = (rawStatusCol || statusVal).toLowerCase().trim();
       const isOpenOrClosed = effectiveStatusLower === 'open' || effectiveStatusLower === 'closed' || effectiveStatusLower === 'close';
@@ -704,48 +684,54 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   if (ticketsDetailsCandidate && supportAnalysisCandidate) {
     // Both 'Tickets Details' and 'Support Analysis' exist in this multi-tab workbook!
     // 1. Parse Tickets Details as the master sheet (has all Target Dates, Reopened, Module, etc.)
-    const tdResult = parseSheetCandidate(ticketsDetailsCandidate, false);
+    const tdResult = parseSheetCandidate(ensureCandidateRows(ticketsDetailsCandidate), false);
     // 2. Parse Support Analysis to merge latest Status, Action & any new open tickets
-    const saResult = parseSheetCandidate(supportAnalysisCandidate, true);
+    const saResult = parseSheetCandidate(ensureCandidateRows(supportAnalysisCandidate), true);
 
-    // Build Tickets Details lookup map across ALL rows
-    const tdMap = new Map<string, Ticket>();
-    tdResult.allRowsTickets.forEach(t => {
-      if (t.ticketNo) tdMap.set(t.ticketNo.toLowerCase().trim(), t);
+    const saExcludedSet = new Set(saResult.excludedTicketNos.map(n => n.toLowerCase().trim()));
+    const saMap = new Map<string, Ticket>();
+    saResult.tickets.forEach(t => saMap.set(t.ticketNo.toLowerCase().trim(), t));
+
+    const saTotalRows = saResult.tickets.length + saResult.excludedTicketNos.length;
+    const isSaFullMaster = saTotalRows >= tdResult.tickets.length;
+
+    const mergedMap = new Map<string, Ticket>();
+    tdResult.tickets.forEach(tdTicket => {
+      const key = tdTicket.ticketNo.toLowerCase().trim();
+      if (saExcludedSet.has(key)) return;
+      const saMatch = saMap.get(key);
+      if (saMatch) {
+        mergedMap.set(key, {
+          ...tdTicket,
+          fromTicketsDetails: true,
+          status: saMatch.status || tdTicket.status,
+          ticketStatus: tdTicket.ticketStatus || tdTicket.status,
+          assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,
+          supActionTakenTime: saMatch.supActionTakenTime || tdTicket.supActionTakenTime,
+          priorityDate: tdTicket.priorityDate ?? saMatch.priorityDate,
+          publishDate: tdTicket.publishDate ?? saMatch.publishDate,
+          devTargetDate: saMatch.devTargetDate,
+          devRevisedDate: saMatch.devRevisedDate,
+          qaTargetDate: saMatch.qaTargetDate,
+          qaRevisedDate: saMatch.qaRevisedDate,
+          dev1TargetDate: saMatch.dev1TargetDate,
+          dev1RevisedDate: saMatch.dev1RevisedDate,
+          dev2TargetDate: saMatch.dev2TargetDate,
+          dev2RevisedDate: saMatch.dev2RevisedDate,
+          qa1TargetDate: saMatch.qa1TargetDate,
+          qa1RevisedDate: saMatch.qa1RevisedDate,
+          qa2TargetDate: saMatch.qa2TargetDate,
+          qa2RevisedDate: saMatch.qa2RevisedDate,
+        });
+      } else if (!isSaFullMaster) {
+        mergedMap.set(key, { ...tdTicket, fromTicketsDetails: true });
+      }
     });
 
-    // Total Tickets = all Open tickets from Support Analysis, enriched with Tickets Details metadata
-    const mergedMap = new Map<string, Ticket>();
-    saResult.allRowsTickets.forEach(saTicket => {
-      const saStatus = (saTicket.status || '').toLowerCase().trim();
-      if (saStatus !== 'open') return;
-
+    // Add any new open tickets from Support Analysis that weren't in Tickets Details
+    saResult.tickets.forEach(saTicket => {
       const key = saTicket.ticketNo.toLowerCase().trim();
-      const tdMatch = tdMap.get(key);
-      if (tdMatch) {
-        mergedMap.set(key, {
-          ...tdMatch,
-          fromTicketsDetails: true,
-          status: saTicket.status,
-          ticketStatus: tdMatch.ticketStatus || saTicket.ticketStatus || saTicket.status,
-          assignedDepartment: saTicket.assignedDepartment || tdMatch.assignedDepartment,
-          supActionTakenTime: saTicket.supActionTakenTime || tdMatch.supActionTakenTime,
-          priorityDate: tdMatch.priorityDate ?? saTicket.priorityDate,
-          publishDate: tdMatch.publishDate ?? saTicket.publishDate,
-          devTargetDate: saTicket.devTargetDate ?? tdMatch.devTargetDate,
-          devRevisedDate: saTicket.devRevisedDate ?? tdMatch.devRevisedDate,
-          qaTargetDate: saTicket.qaTargetDate ?? tdMatch.qaTargetDate,
-          qaRevisedDate: saTicket.qaRevisedDate ?? tdMatch.qaRevisedDate,
-          dev1TargetDate: saTicket.dev1TargetDate ?? tdMatch.dev1TargetDate,
-          dev1RevisedDate: saTicket.dev1RevisedDate ?? tdMatch.dev1RevisedDate,
-          dev2TargetDate: saTicket.dev2TargetDate ?? tdMatch.dev2TargetDate,
-          dev2RevisedDate: saTicket.dev2RevisedDate ?? tdMatch.dev2RevisedDate,
-          qa1TargetDate: saTicket.qa1TargetDate ?? tdMatch.qa1TargetDate,
-          qa1RevisedDate: saTicket.qa1RevisedDate ?? tdMatch.qa1RevisedDate,
-          qa2TargetDate: saTicket.qa2TargetDate ?? tdMatch.qa2TargetDate,
-          qa2RevisedDate: saTicket.qa2RevisedDate ?? tdMatch.qa2RevisedDate,
-        });
-      } else {
+      if (!mergedMap.has(key)) {
         mergedMap.set(key, { ...saTicket, fromTicketsDetails: false });
       }
     });
@@ -759,7 +745,7 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
     finalRawHeaders = tdResult.rawHeaders;
     activeSheetName = `${ticketsDetailsCandidate.name} + ${supportAnalysisCandidate.name}`;
   } else {
-    const selected = ticketsDetailsCandidate || supportAnalysisCandidate || validCandidates[0];
+    const selected = ensureCandidateRows(ticketsDetailsCandidate || supportAnalysisCandidate || validCandidates[0]);
     const isOnlySupportAnalysis = Boolean(
       supportAnalysisCandidate && selected.name === supportAnalysisCandidate.name
     );
