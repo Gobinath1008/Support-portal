@@ -708,51 +708,47 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
     // 2. Parse Support Analysis to merge latest Status, Action & any new open tickets
     const saResult = parseSheetCandidate(supportAnalysisCandidate, true);
 
-    const saExcludedSet = new Set(saResult.excludedTicketNos.map(n => n.toLowerCase().trim()));
-    const saMap = new Map<string, Ticket>();
-    saResult.tickets.forEach(t => saMap.set(t.ticketNo.toLowerCase().trim(), t));
-
-    const saTotalRows = saResult.tickets.length + saResult.excludedTicketNos.length;
-    const isSaFullMaster = saTotalRows >= tdResult.tickets.length;
-
-    const mergedMap = new Map<string, Ticket>();
-    tdResult.tickets.forEach(tdTicket => {
-      const key = tdTicket.ticketNo.toLowerCase().trim();
-      const rawTdStatus = String(tdTicket.rawRow?.['Ticket Status'] ?? tdTicket.rawRow?.['Status'] ?? '').trim().toLowerCase();
-      const isTdStatusBlank = !rawTdStatus || rawTdStatus === '#n/a' || rawTdStatus === '-';
-
-      // If Tickets Details Ticket Status is blank / #N/A, keep it in count even if Support Analysis status is excluded
-      if (!isTdStatusBlank && saExcludedSet.has(key)) return;
-      const saMatch = saMap.get(key);
-      if (saMatch) {
-        mergedMap.set(key, {
-          ...tdTicket,
-          fromTicketsDetails: true,
-          status: saMatch.status || tdTicket.status,
-          ticketStatus: tdTicket.ticketStatus || tdTicket.status,
-          assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,
-          supActionTakenTime: saMatch.supActionTakenTime || tdTicket.supActionTakenTime,
-          priorityDate: tdTicket.priorityDate ?? saMatch.priorityDate,
-          publishDate: tdTicket.publishDate ?? saMatch.publishDate,
-          devTargetDate: saMatch.devTargetDate,
-          devRevisedDate: saMatch.devRevisedDate,
-          qaTargetDate: saMatch.qaTargetDate,
-          qaRevisedDate: saMatch.qaRevisedDate,
-          dev1TargetDate: saMatch.dev1TargetDate,
-          dev1RevisedDate: saMatch.dev1RevisedDate,
-          dev2TargetDate: saMatch.dev2TargetDate,
-          dev2RevisedDate: saMatch.dev2RevisedDate,
-          qa1TargetDate: saMatch.qa1TargetDate,
-          qa1RevisedDate: saMatch.qa1RevisedDate,
-          qa2TargetDate: saMatch.qa2TargetDate,
-          qa2RevisedDate: saMatch.qa2RevisedDate,
-        });
-      } else if (isTdStatusBlank || !isSaFullMaster) {
-        mergedMap.set(key, { ...tdTicket, fromTicketsDetails: true });
-      }
+    // Build Tickets Details lookup map across ALL rows
+    const tdMap = new Map<string, Ticket>();
+    tdResult.allRowsTickets.forEach(t => {
+      if (t.ticketNo) tdMap.set(t.ticketNo.toLowerCase().trim(), t);
     });
 
-    // Note: Do not append unlinked Support Analysis rows into mergedMap when Tickets Details is the master sheet
+    // Total Tickets = all Open tickets from Support Analysis, enriched with Tickets Details metadata
+    const mergedMap = new Map<string, Ticket>();
+    saResult.allRowsTickets.forEach(saTicket => {
+      const saStatus = (saTicket.status || '').toLowerCase().trim();
+      if (saStatus !== 'open') return;
+
+      const key = saTicket.ticketNo.toLowerCase().trim();
+      const tdMatch = tdMap.get(key);
+      if (tdMatch) {
+        mergedMap.set(key, {
+          ...tdMatch,
+          fromTicketsDetails: true,
+          status: saTicket.status,
+          ticketStatus: tdMatch.ticketStatus || saTicket.ticketStatus || saTicket.status,
+          assignedDepartment: saTicket.assignedDepartment || tdMatch.assignedDepartment,
+          supActionTakenTime: saTicket.supActionTakenTime || tdMatch.supActionTakenTime,
+          priorityDate: tdMatch.priorityDate ?? saTicket.priorityDate,
+          publishDate: tdMatch.publishDate ?? saTicket.publishDate,
+          devTargetDate: saTicket.devTargetDate ?? tdMatch.devTargetDate,
+          devRevisedDate: saTicket.devRevisedDate ?? tdMatch.devRevisedDate,
+          qaTargetDate: saTicket.qaTargetDate ?? tdMatch.qaTargetDate,
+          qaRevisedDate: saTicket.qaRevisedDate ?? tdMatch.qaRevisedDate,
+          dev1TargetDate: saTicket.dev1TargetDate ?? tdMatch.dev1TargetDate,
+          dev1RevisedDate: saTicket.dev1RevisedDate ?? tdMatch.dev1RevisedDate,
+          dev2TargetDate: saTicket.dev2TargetDate ?? tdMatch.dev2TargetDate,
+          dev2RevisedDate: saTicket.dev2RevisedDate ?? tdMatch.dev2RevisedDate,
+          qa1TargetDate: saTicket.qa1TargetDate ?? tdMatch.qa1TargetDate,
+          qa1RevisedDate: saTicket.qa1RevisedDate ?? tdMatch.qa1RevisedDate,
+          qa2TargetDate: saTicket.qa2TargetDate ?? tdMatch.qa2TargetDate,
+          qa2RevisedDate: saTicket.qa2RevisedDate ?? tdMatch.qa2RevisedDate,
+        });
+      } else {
+        mergedMap.set(key, { ...saTicket, fromTicketsDetails: false });
+      }
+    });
 
     finalTickets = Array.from(mergedMap.values());
     finalDailyReportTickets = saResult.recentTickets;
