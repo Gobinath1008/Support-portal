@@ -752,13 +752,7 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       }
     });
 
-    // Add any new open tickets from Support Analysis that weren't in Tickets Details
-    saResult.tickets.forEach(saTicket => {
-      const key = saTicket.ticketNo.toLowerCase().trim();
-      if (!mergedMap.has(key)) {
-        mergedMap.set(key, { ...saTicket, fromTicketsDetails: false });
-      }
-    });
+    // Note: Do not append unlinked Support Analysis rows into mergedMap when Tickets Details is the master sheet
 
     finalTickets = Array.from(mergedMap.values());
     finalDailyReportTickets = saResult.recentTickets;
