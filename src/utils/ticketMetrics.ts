@@ -1,5 +1,5 @@
 import { Ticket, AgingBucket, OverdueRecord } from '../types/ticket';
-import { isOverdueExcludedStatus } from './statusUtils';
+import { isOverdueExcludedStatus, isExcludedStatus } from './statusUtils';
 
 export function getTodayMidnight(): Date {
   const now = new Date();
@@ -97,14 +97,19 @@ export interface DashboardKpis {
 export function computeDashboardKpis(
   tickets: Ticket[],
   overdueRecords: { devOverdue: OverdueRecord[]; qaOverdue: OverdueRecord[] },
-  dailyReportTickets?: Ticket[]
+  dailyReportTickets?: Ticket[],
+  ticketsDetailsAll?: Ticket[]
 ): DashboardKpis {
   const yesterday = getYesterdayMidnight();
 
   const totalTickets = tickets.length;
   const liveActive = tickets.filter(isTicketLiveOrActive).length;
-  const liveStoppage = tickets.filter(isTicketLiveStoppage).length;
-  const tempSolution = tickets.filter(t => isTicketLiveStoppage(t) && hasTemporarySolution(t)).length;
+  const tdSource =
+    ticketsDetailsAll && ticketsDetailsAll.length > 0
+      ? ticketsDetailsAll.filter(t => !isExcludedStatus(t.ticketStatus))
+      : tickets;
+  const liveStoppage = tdSource.filter(isTicketLiveStoppage).length;
+  const tempSolution = tdSource.filter(t => isTicketLiveStoppage(t) && hasTemporarySolution(t)).length;
   const yesterdaySource = dailyReportTickets && dailyReportTickets.length > 0 ? dailyReportTickets : tickets;
   const yesterdayMatches = yesterdaySource.filter(t => isSameDay(t.raisedDate, yesterday));
   const yesterdayTickets = yesterdayMatches.length;

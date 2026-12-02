@@ -1059,9 +1059,10 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         devOverdue: overdueData.devOverdue,
         qaOverdue: overdueData.qaOverdue,
       },
-      dailyReportTickets
+      dailyReportTickets,
+      ticketsDetailsAll
     );
-  }, [tickets, overdueData, dailyReportTickets]);
+  }, [tickets, overdueData, dailyReportTickets, ticketsDetailsAll]);
 
   const agingBuckets = useMemo(() => {
     return computeAgingBuckets(tickets, { onlySupportPending: true });
