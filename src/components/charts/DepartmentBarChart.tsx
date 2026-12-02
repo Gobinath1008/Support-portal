@@ -3,13 +3,14 @@ import { DepartmentMetric } from '../../utils/ticketMetrics';
 
 interface DepartmentBarChartProps {
   metrics: DepartmentMetric[];
+  onDepartmentClick?: (department: string) => void;
 }
 
-export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics }) => {
+export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics, onDepartmentClick }) => {
   const maxCount = Math.max(...metrics.map(m => m.count), 1);
 
   return (
-    <div className="w-full h-72 overflow-y-auto pr-1.5 space-y-3 custom-scrollbar">
+    <div className="w-full h-72 overflow-y-auto pr-1.5 space-y-1.5 custom-scrollbar">
       {metrics.length === 0 ? (
         <div className="h-full flex items-center justify-center text-xs text-slate-400">
           No department data available
@@ -19,9 +20,19 @@ export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics 
           const relativeWidth = maxCount > 0 ? (m.count / maxCount) * 100 : 0;
 
           return (
-            <div key={m.department} className="space-y-1.5">
+            <button
+              type="button"
+              key={m.department}
+              onClick={() => onDepartmentClick?.(m.department)}
+              title={`Click to view ${m.count} ${m.department} tickets`}
+              className={`w-full text-left space-y-1.5 rounded-lg px-2 py-1.5 transition-colors ${
+                onDepartmentClick
+                  ? 'hover:bg-[#E6F3F6]/70 cursor-pointer group'
+                  : ''
+              }`}
+            >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-slate-800 truncate" title={m.department}>
+                <span className="font-medium text-slate-800 group-hover:text-[#006B81] truncate transition-colors" title={m.department}>
                   {m.department}
                 </span>
                 <div className="flex items-center gap-2 shrink-0 tabular-nums">
@@ -40,7 +51,7 @@ export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics 
                   style={{ width: `${Math.max(relativeWidth, 3)}%` }}
                 />
               </div>
-            </div>
+            </button>
           );
         })
       )}

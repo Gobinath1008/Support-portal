@@ -9,7 +9,7 @@ import {
   Upload,
   Download,
 } from 'lucide-react';
-import { useTickets } from '../context/TicketContext';
+import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import { KpiCard } from '../components/KpiCard';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
@@ -24,6 +24,7 @@ export const DashboardPage: React.FC = () => {
     departmentMetrics,
     setSelectedAgingBucket,
     setActivePage,
+    setFilters,
     setIsUploadModalOpen,
   } = useTickets();
 
@@ -130,7 +131,17 @@ export const DashboardPage: React.FC = () => {
             </button>
           </div>
 
-          <DepartmentBarChart metrics={departmentMetrics} />
+          <DepartmentBarChart
+            metrics={departmentMetrics}
+            onDepartmentClick={dept => {
+              setFilters({
+                ...INITIAL_FILTERS,
+                status: 'Open',
+                assignedDepartment: dept,
+              });
+              setActivePage('all-tickets');
+            }}
+          />
         </div>
 
         {/* Right Card: Action Pending - Aging (Support Team) */}

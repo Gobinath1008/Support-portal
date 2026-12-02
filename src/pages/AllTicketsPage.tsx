@@ -27,7 +27,14 @@ export const AllTicketsPage: React.FC = () => {
     setSelectedTicket,
   } = useTickets();
 
-  const sourceTickets = allSupportTickets.length > 0 ? allSupportTickets : tickets;
+  // When drilling down from Dashboard Department-wise Tickets (assignedDepartment filter),
+  // use the active open `tickets` list so counts match Dashboard 100%
+  const sourceTickets =
+    filters.assignedDepartment !== 'ALL'
+      ? tickets
+      : allSupportTickets.length > 0
+        ? allSupportTickets
+        : tickets;
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -48,14 +55,21 @@ export const AllTicketsPage: React.FC = () => {
     }
   };
 
-  // Extract distinct dropdown options
+  // Extract distinct dropdown options (scoped by assignedDepartment when drilled down from Dashboard)
   const filterOptions = useMemo(() => {
     const priorities = new Set<string>();
     const departments = new Set<string>();
     const clients = new Set<string>();
     const modules = new Set<string>();
 
-    sourceTickets.forEach(t => {
+    const optionBase =
+      filters.assignedDepartment !== 'ALL'
+        ? sourceTickets.filter(
+            t => ((t.assignedDepartment || t.department || '').trim() || 'Unassigned') === filters.assignedDepartment
+          )
+        : sourceTickets;
+
+    optionBase.forEach(t => {
       if (t.priority) priorities.add(t.priority);
       if (t.department) departments.add(t.department);
       if (t.client) clients.add(t.client);
@@ -68,7 +82,7 @@ export const AllTicketsPage: React.FC = () => {
       clients: Array.from(clients).sort(),
       modules: Array.from(modules).sort(),
     };
-  }, [sourceTickets]);
+  }, [sourceTickets, filters.assignedDepartment]);
 
   // Apply Search + Filters
   const filteredTickets = useMemo(() => {
@@ -93,6 +107,12 @@ export const AllTicketsPage: React.FC = () => {
 
       // 3. Department
       if (filters.department !== 'ALL' && t.department !== filters.department) return false;
+
+      // 3b. Assigned / Current Department (from Dashboard Department-wise Tickets click)
+      if (filters.assignedDepartment !== 'ALL') {
+        const curDept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
+        if (curDept !== filters.assignedDepartment) return false;
+      }
 
       // 4. Client
       if (filters.client !== 'ALL' && t.client !== filters.client) return false;
@@ -136,6 +156,7 @@ export const AllTicketsPage: React.FC = () => {
     filters.search !== '' ||
     filters.priority !== 'ALL' ||
     filters.department !== 'ALL' ||
+    filters.assignedDepartment !== 'ALL' ||
     filters.client !== 'ALL' ||
     filters.module !== 'ALL' ||
     filters.status !== 'ALL' ||
@@ -146,6 +167,7 @@ export const AllTicketsPage: React.FC = () => {
   const filterChips = [
     ...(filters.search ? [{ label: 'Search', value: `"${filters.search}"`, onRemove: () => { setFilters(p => ({ ...p, search: '' })); setCurrentPage(1); } }] : []),
     ...(filters.priority !== 'ALL' ? [{ label: 'Priority', value: filters.priority, onRemove: () => { setFilters(p => ({ ...p, priority: 'ALL' })); setCurrentPage(1); } }] : []),
+    ...(filters.assignedDepartment !== 'ALL' ? [{ label: 'Current Dept', value: filters.assignedDepartment, onRemove: () => { setFilters(p => ({ ...p, assignedDepartment: 'ALL', status: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.department !== 'ALL' ? [{ label: 'Dept', value: filters.department, onRemove: () => { setFilters(p => ({ ...p, department: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.client !== 'ALL' ? [{ label: 'Client', value: filters.client, onRemove: () => { setFilters(p => ({ ...p, client: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.module !== 'ALL' ? [{ label: 'Module', value: filters.module, onRemove: () => { setFilters(p => ({ ...p, module: 'ALL' })); setCurrentPage(1); } }] : []),
