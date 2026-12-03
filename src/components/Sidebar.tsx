@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   Calendar,
+  BarChart3,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 
@@ -210,6 +211,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
               }`}
             />
             {!collapsed && <span className="truncate">Target Date Management</span>}
+          </button>
+
+          {/* 5. Support Review */}
+          <button
+            onClick={() => setActivePage('support-review')}
+            title="Support Review"
+            className={`w-full flex items-center transition-colors cursor-pointer ${
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+            } ${
+              activePage === 'support-review'
+                ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
+                : 'text-slate-700 hover:bg-slate-100 font-medium'
+            }`}
+          >
+            <BarChart3
+              className={`w-4 h-4 shrink-0 ${
+                activePage === 'support-review' ? 'text-[#006B81]' : 'text-slate-500'
+              }`}
+            />
+            {!collapsed && <span className="truncate">Support Review</span>}
           </button>
         </nav>
       </div>

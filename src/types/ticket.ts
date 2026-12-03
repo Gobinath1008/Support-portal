@@ -131,4 +131,5 @@ export type PageId =
   | 'all-tickets'
   | 'daily-reports'
   | 'live-monitoring'
-  | 'target-dates';
+  | 'target-dates'
+  | 'support-review';

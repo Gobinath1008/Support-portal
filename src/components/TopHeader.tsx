@@ -41,6 +41,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
         return 'Overdue Tickets';
       case 'target-dates':
         return 'Target Date Management';
+      case 'support-review':
+        return 'Support Review';
       default:
         return 'Tactive Support Portal';
     }

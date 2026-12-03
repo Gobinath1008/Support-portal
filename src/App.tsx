@@ -14,9 +14,10 @@ import { DailyReportsPage } from './pages/DailyReportsPage';
 import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
 import { OverdueTicketsPage } from './pages/OverdueTicketsPage';
 import { TargetDateManagementPage } from './pages/TargetDateManagementPage';
+import SupportReviewApp from './support-review/SupportReviewApp';
 
 const MainPortalLayout: React.FC = () => {
-  const { activePage, isUploadModalOpen, setIsUploadModalOpen } = useTickets();
+  const { activePage, setActivePage, isUploadModalOpen, setIsUploadModalOpen } = useTickets();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
     window.matchMedia('(max-width: 767px)').matches
   );
@@ -30,6 +31,10 @@ const MainPortalLayout: React.FC = () => {
     mobileBreakpoint.addEventListener('change', handleBreakpointChange);
     return () => mobileBreakpoint.removeEventListener('change', handleBreakpointChange);
   }, []);
+
+  if (activePage === 'support-review') {
+    return <SupportReviewApp onBack={() => setActivePage('dashboard')} />;
+  }
 
   const renderActivePage = () => {
     switch (activePage) {
