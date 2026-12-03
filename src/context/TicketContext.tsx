@@ -83,6 +83,17 @@ async function loadAllSupportTicketsIDB(): Promise<Ticket[]> {
 
 const SESSION_STORAGE_KEY = 'it_portal_session_cache_v2';
 const TARGET_DATES_PERSIST_KEY = 'it_portal_target_dates_freeze_v1';
+const PORTAL_FILTERS_KEY = 'it_portal_filters_v1';
+
+function loadPortalFilters(): FilterState {
+  try {
+    const raw = localStorage.getItem(PORTAL_FILTERS_KEY);
+    if (!raw) return INITIAL_FILTERS;
+    return { ...INITIAL_FILTERS, ...JSON.parse(raw) };
+  } catch {
+    return INITIAL_FILTERS;
+  }
+}
 
 interface StoredSessionData {
   tickets: Array<Omit<Ticket, 'raisedDate' | 'priorityDate' | 'publishDate' | 'devTargetDate' | 'devRevisedDate' | 'qaTargetDate' | 'qaRevisedDate' | 'dev1TargetDate' | 'dev1RevisedDate' | 'dev2TargetDate' | 'dev2RevisedDate' | 'qa1TargetDate' | 'qa1RevisedDate' | 'qa2TargetDate' | 'qa2RevisedDate'> & {
@@ -507,7 +518,16 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const canGoBack = activePage !== 'dashboard' || pageHistory.length > 1;
-  const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+  const [filters, setFilters] = useState<FilterState>(() => loadPortalFilters());
+
+  // Persist user's filters locally in browser localStorage only (not synced to cloud)
+  useEffect(() => {
+    try {
+      localStorage.setItem(PORTAL_FILTERS_KEY, JSON.stringify(filters));
+    } catch (err) {
+      console.warn('Could not persist filters', err);
+    }
+  }, [filters]);
 
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [selectedAgingBucket, setSelectedAgingBucket] = useState<AgingBucket | null>(null);
@@ -840,8 +860,7 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           }, 150);
         }
 
-        // Reset all filters across all pages back to defaults
-        setFilters(INITIAL_FILTERS);
+        // Keep user's local filters intact across uploads until changed/reset
 
         // Close any open drawers or modals
         setSelectedTicket(null);

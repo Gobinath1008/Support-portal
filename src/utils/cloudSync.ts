@@ -4,7 +4,8 @@ export type PortalBlobPath =
   | 'portal/main-session.json'
   | 'portal/all-support.json'
   | 'portal/escalation-wednesday.json'
-  | 'portal/escalation-friday.json';
+  | 'portal/escalation-friday.json'
+  | 'portal/support-review.json';
 
 export interface PortalBlobEntry {
   url: string;
