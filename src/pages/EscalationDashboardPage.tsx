@@ -94,6 +94,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
   const [filterPriority, setFilterPriority] = useState('ALL');
   const [filterTeam, setFilterTeam] = useState('ALL');
   const [filterClient, setFilterClient] = useState('ALL');
+  const [clientQuickSearch, setClientQuickSearch] = useState('');
   const [filterOnlyNoTargetDate, setFilterOnlyNoTargetDate] = useState(false);
   const [filterOnlyOverdueTargetDate, setFilterOnlyOverdueTargetDate] = useState(false);
 
@@ -516,97 +517,6 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
         />
       </div>
 
-      {/* 3. Client-wise Ticket Distribution Breakdown */}
-      {syncedCount > 0 && clientMetrics.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#E6F3F6] text-[#006B81] flex items-center justify-center shrink-0 border border-[#006B81]/20">
-                <Users className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                  Client-wise Escalated Tickets
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  Distribution of escalations across {clientMetrics.length} clients • Click any client to filter
-                </p>
-              </div>
-            </div>
-
-            {filterClient !== 'ALL' && (
-              <button
-                onClick={() => setFilterClient('ALL')}
-                className="text-xs text-[#006B81] hover:text-slate-900 font-bold flex items-center gap-1.5 bg-[#E6F3F6] px-2.5 py-1 rounded-lg border border-[#006B81]/30 transition-colors cursor-pointer"
-              >
-                <span>Filter: {filterClient}</span>
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Client Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
-            {clientMetrics.map((cm, idx) => {
-              const isSelected = filterClient === cm.client;
-              return (
-                <div
-                  key={cm.client}
-                  onClick={() => setFilterClient(isSelected ? 'ALL' : cm.client)}
-                  className={`p-3 rounded-xl border transition-all cursor-pointer group flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-[#E6F3F6] border-[#006B81] ring-2 ring-[#006B81]/20'
-                      : 'bg-slate-50/60 border-slate-200 hover:bg-white hover:border-[#006B81]/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1.5 mb-1">
-                    <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-white text-slate-600 border border-slate-200 shrink-0">
-                      #{idx + 1}
-                    </span>
-                    <span
-                      className="font-bold text-xs text-slate-900 truncate flex-1 ml-1"
-                      title={cm.client}
-                    >
-                      {cm.client}
-                    </span>
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
-                        isSelected
-                          ? 'bg-[#006B81] text-white'
-                          : 'bg-[#E6F3F6] text-[#006B81]'
-                      }`}
-                    >
-                      {cm.percentage}%
-                    </span>
-                  </div>
-
-                  <div className="flex items-baseline justify-between mt-1">
-                    <span className="text-sm font-black text-slate-900">
-                      {cm.count} <span className="text-[10px] font-normal text-slate-500">tickets</span>
-                    </span>
-                    <span className="text-[10px] font-semibold text-[#006B81] group-hover:underline">
-                      {isSelected ? 'Active Filter ✕' : 'Filter ↗'}
-                    </span>
-                  </div>
-
-                  {/* Progress bar */}
-                  <div className="w-full h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        isSelected
-                          ? 'bg-[#006B81]'
-                          : 'bg-slate-900'
-                      }`}
-                      style={{ width: `${Math.max(cm.percentage, 5)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* 3. Search & Filter Toolbar */}
       <div className="bg-white rounded-xl border border-slate-200 p-4">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -761,7 +671,99 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           </div>
         </div>
       ) : (
-        <div ref={registerSectionRef} className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between scroll-mt-4">
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+          {/* Left Client List Sidebar */}
+          {clientMetrics.length > 0 && (
+            <aside className="w-full lg:w-72 shrink-0 bg-white rounded-xl border border-slate-200 overflow-hidden lg:sticky lg:top-4">
+              <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Users className="w-4 h-4 text-[#006B81] shrink-0" />
+                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wide truncate">
+                    Clients ({clientMetrics.length})
+                  </span>
+                </div>
+                {filterClient !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setFilterClient('ALL')}
+                    className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+                  >
+                    <span>Clear</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              {clientMetrics.length > 5 && (
+                <div className="p-2.5 border-b border-slate-100">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Search client..."
+                      value={clientQuickSearch}
+                      onChange={e => setClientQuickSearch(e.target.value)}
+                      className="w-full h-8 pl-8 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#006B81]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="p-2 space-y-1 max-h-[65vh] overflow-y-auto">
+                <button
+                  type="button"
+                  onClick={() => setFilterClient('ALL')}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                    filterClient === 'ALL'
+                      ? 'bg-[#006B81] text-white font-semibold'
+                      : 'text-slate-700 hover:bg-slate-100 font-medium'
+                  }`}
+                >
+                  <span>All Clients</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                      filterClient === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {syncedCount}
+                  </span>
+                </button>
+
+                {clientMetrics
+                  .filter(cm =>
+                    !clientQuickSearch.trim() ||
+                    cm.client.toLowerCase().includes(clientQuickSearch.toLowerCase().trim())
+                  )
+                  .map(cm => {
+                    const isSelected = filterClient === cm.client;
+                    return (
+                      <button
+                        type="button"
+                        key={cm.client}
+                        onClick={() => setFilterClient(isSelected ? 'ALL' : cm.client)}
+                        title={`${cm.client} (${cm.count} tickets • ${cm.percentage}%)`}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#006B81] text-white font-semibold'
+                            : 'text-slate-700 hover:bg-[#E6F3F6]/60 font-medium'
+                        }`}
+                      >
+                        <span className="truncate flex-1">{cm.client}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
+                            isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800'
+                          }`}
+                        >
+                          {cm.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+              </div>
+            </aside>
+          )}
+
+          <div ref={registerSectionRef} className="flex-1 min-w-0 w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between scroll-mt-4">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
           <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
@@ -916,6 +918,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         </div>
       )}

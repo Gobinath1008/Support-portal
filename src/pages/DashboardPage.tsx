@@ -72,7 +72,10 @@ export const DashboardPage: React.FC = () => {
           title="Total Tickets"
           value={dashboardKpis.totalTickets}
           icon={Ticket}
-          onClick={() => setActivePage('all-tickets')}
+          onClick={() => {
+            setFilters({ ...INITIAL_FILTERS, status: 'Open' });
+            setActivePage('all-tickets');
+          }}
         />
 
         <KpiCard
@@ -123,7 +126,10 @@ export const DashboardPage: React.FC = () => {
               Department-wise Tickets
             </h2>
             <button
-              onClick={() => setActivePage('all-tickets')}
+              onClick={() => {
+                setFilters({ ...INITIAL_FILTERS, status: 'Open' });
+                setActivePage('all-tickets');
+              }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#006B81] hover:text-[#005567] transition-colors cursor-pointer"
             >
               <span>View All</span>

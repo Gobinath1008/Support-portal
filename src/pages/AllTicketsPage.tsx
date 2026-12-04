@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
+  Users,
+  X,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
@@ -39,6 +41,7 @@ export const AllTicketsPage: React.FC = () => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [dateRangeError, setDateRangeError] = useState<string | null>(null);
+  const [clientQuickSearch, setClientQuickSearch] = useState<string>('');
 
   // Table horizontal scrolling ref & helpers
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -143,6 +146,62 @@ export const AllTicketsPage: React.FC = () => {
     });
   }, [sourceTickets, filters]);
 
+  // Client-wise breakdown for the active department/filters (excluding client filter so all clients stay clickable)
+  const clientMetrics = useMemo(() => {
+    const base = sourceTickets.filter(t => {
+      if (filters.search.trim()) {
+        const q = filters.search.toLowerCase().trim();
+        const matchesSearch =
+          t.ticketNo.toLowerCase().includes(q) ||
+          t.client.toLowerCase().includes(q) ||
+          t.department.toLowerCase().includes(q) ||
+          t.module.toLowerCase().includes(q) ||
+          t.supportResource.toLowerCase().includes(q) ||
+          t.status.toLowerCase().includes(q) ||
+          t.details.toLowerCase().includes(q) ||
+          (t.isLiveStoppage && ('live stopage'.includes(q) || 'stoppage'.includes(q)));
+        if (!matchesSearch) return false;
+      }
+      if (filters.priority !== 'ALL' && t.priority !== filters.priority) return false;
+      if (filters.department !== 'ALL' && t.department !== filters.department) return false;
+      if (filters.assignedDepartment !== 'ALL') {
+        const curDept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
+        if (curDept !== filters.assignedDepartment) return false;
+      }
+      if (filters.module !== 'ALL' && t.module !== filters.module) return false;
+      if (filters.status !== 'ALL') {
+        const s = (t.status || '').toLowerCase().trim();
+        if (filters.status === 'Open' && s !== 'open') return false;
+        if (filters.status === 'Closed' && s !== 'closed' && s !== 'close') return false;
+      }
+      if (filters.fromDate && t.raisedDate) {
+        const from = new Date(filters.fromDate);
+        from.setHours(0, 0, 0, 0);
+        if (t.raisedDate.getTime() < from.getTime()) return false;
+      }
+      if (filters.toDate && t.raisedDate) {
+        const to = new Date(filters.toDate);
+        to.setHours(23, 59, 59, 999);
+        if (t.raisedDate.getTime() > to.getTime()) return false;
+      }
+      return true;
+    });
+
+    const map = new Map<string, number>();
+    base.forEach(t => {
+      const c = (t.client || '').trim() || 'Internal';
+      map.set(c, (map.get(c) || 0) + 1);
+    });
+    const total = base.length;
+    return Array.from(map.entries())
+      .map(([client, count]) => ({
+        client,
+        count,
+        percentage: total > 0 ? Number(((count / total) * 100).toFixed(1)) : 0,
+      }))
+      .sort((a, b) => b.count - a.count);
+  }, [sourceTickets, filters]);
+
   // Reset pagination when filter changes
   const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize));
   const validCurrentPage = Math.min(currentPage, totalPages);
@@ -187,8 +246,9 @@ export const AllTicketsPage: React.FC = () => {
         onClearAll={filterChips.length > 0 ? () => { resetFilters(); setCurrentPage(1); } : undefined}
       />
 
-      {/* Search & Export Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#E5ECF6] p-4 sm:p-5 shadow-sm space-y-5">
+      {/* Search & Export Toolbar (hidden when drilled down from Dashboard Department-wise Tickets) */}
+      {filters.assignedDepartment === 'ALL' && (
+        <div className="bg-white rounded-2xl border border-[#E5ECF6] p-4 sm:p-5 shadow-sm space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative flex-1 w-full max-w-2xl">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -356,10 +416,113 @@ export const AllTicketsPage: React.FC = () => {
             )}
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
-      {/* Main Tickets Table Card */}
-      {filteredTickets.length > 0 ? (
+      {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+        {(filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
+          <aside className="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden lg:sticky lg:top-4">
+            <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+              <div className="flex items-center gap-2 min-w-0">
+                <Users className="w-4 h-4 text-[#006B81] shrink-0" />
+                <span className="text-xs font-bold text-slate-900 uppercase tracking-wide truncate">
+                  Clients ({clientMetrics.length})
+                </span>
+              </div>
+              {filters.client !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilters(p => ({ ...p, client: 'ALL' }));
+                    setCurrentPage(1);
+                  }}
+                  className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+                >
+                  <span>Clear</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+
+            {clientMetrics.length > 5 && (
+              <div className="p-2.5 border-b border-slate-100">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Search client..."
+                    value={clientQuickSearch}
+                    onChange={e => setClientQuickSearch(e.target.value)}
+                    className="w-full h-8 pl-8 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#006B81]"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="p-2 space-y-1 max-h-[65vh] overflow-y-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters(p => ({ ...p, client: 'ALL' }));
+                  setCurrentPage(1);
+                }}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                  filters.client === 'ALL'
+                    ? 'bg-[#006B81] text-white font-semibold'
+                    : 'text-slate-700 hover:bg-slate-100 font-medium'
+                }`}
+              >
+                <span>All Clients</span>
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                    filters.client === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {clientMetrics.reduce((acc, c) => acc + c.count, 0)}
+                </span>
+              </button>
+
+              {clientMetrics
+                .filter(cm =>
+                  !clientQuickSearch.trim() ||
+                  cm.client.toLowerCase().includes(clientQuickSearch.toLowerCase().trim())
+                )
+                .map(cm => {
+                  const isSelected = filters.client === cm.client;
+                  return (
+                    <button
+                      type="button"
+                      key={cm.client}
+                      onClick={() => {
+                        setFilters(p => ({ ...p, client: isSelected ? 'ALL' : cm.client }));
+                        setCurrentPage(1);
+                      }}
+                      title={`${cm.client} (${cm.count} tickets • ${cm.percentage}%)`}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#006B81] text-white font-semibold'
+                          : 'text-slate-700 hover:bg-[#E6F3F6]/60 font-medium'
+                      }`}
+                    >
+                      <span className="truncate flex-1">{cm.client}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
+                          isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800'
+                        }`}
+                      >
+                        {cm.count}
+                      </span>
+                    </button>
+                  );
+                })}
+            </div>
+          </aside>
+        )}
+
+        {/* Main Tickets Table Card */}
+        <div className="flex-1 min-w-0 w-full">
+          {filteredTickets.length > 0 ? (
         <div className="bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col justify-between">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
           <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
@@ -414,6 +577,7 @@ export const AllTicketsPage: React.FC = () => {
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                     Ticket No
                   </th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
@@ -446,6 +610,9 @@ export const AllTicketsPage: React.FC = () => {
                             </span>
                           )}
                         </div>
+                      </td>
+                      <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                        <StatusBadge status={t.ticketStatus || t.status} />
                       </td>
                       <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                         {t.department}
@@ -538,6 +705,8 @@ export const AllTicketsPage: React.FC = () => {
           resetLabel="Clear All Filters"
         />
       )}
+        </div>
+      </div>
     </div>
   );
 };
