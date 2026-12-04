@@ -31,11 +31,11 @@ import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
 
 const NAV_ITEMS = [
   { id: 'defect-summary', label: 'Month-wise Defect Summary', icon: BarChart3, filterKey: 'defectSummary' },
+  { id: 'iop', label: 'IOP', icon: Layers, filterKey: 'defectSummary' },
   { id: 'release-status', label: 'Live Stoppage Summary', icon: PackageCheck, filterKey: 'liveStatus' },
   { id: 'released-summary', label: 'Released Summary', icon: TrendingUp, filterKey: 'releasedSummary' },
   { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare, filterKey: 'raisedVsReleased' },
   { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck, filterKey: 'monthlyTracker' },
-  { id: 'iop', label: 'IOP', icon: Layers, filterKey: 'defectSummary' },
   { id: 'data-report', label: 'Download Report', icon: FileText, showBadge: true },
 ];
 
