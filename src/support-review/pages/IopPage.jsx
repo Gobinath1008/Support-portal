@@ -31,7 +31,6 @@ export default function IopPage() {
   const top5Total = top5Iops.reduce((sum, item) => sum + item.count, 0);
   const top5SharePct =
     totalDefects > 0 ? ((top5Total / totalDefects) * 100).toFixed(1) : '0.0';
-  const maxTopCount = top5Iops[0]?.count || 1;
 
   return (
     <div className="space-y-6">
@@ -92,65 +91,46 @@ export default function IopPage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <h3 className="text-base font-semibold text-slate-900">Top 5 IOP Codes (Defects)</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Ranked by highest defect count for the selected period
-                </p>
-              </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#E6F3F6] text-[#006B81]">
-                Top 5
-              </span>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-[#B7DDB0] text-[#245E37] font-semibold border-b border-white">
+                  <tr>
+                    <th className="px-4 py-3 text-center">Rank</th>
+                    <th className="px-4 py-3 text-center">IOP Code</th>
+                    <th className="px-4 py-3 text-center">Defect Count</th>
+                    <th className="px-4 py-3 text-center">Share of Defects</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white">
+                  {top5Iops.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-500">
+                        No defect records with an IOP Code found for the selected filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    top5Iops.map((item, index) => (
+                      <tr key={item.iopCode} className={index % 2 === 0 ? 'bg-white' : 'bg-[#F4F8F2]'}>
+                        <td className="px-4 py-3 font-medium text-slate-900">#{item.rank}</td>
+                        <td className="px-4 py-3 text-center text-[#245E37]">{item.iopCode}</td>
+                        <td className="px-4 py-3 text-center tabular-nums text-[#245E37]">
+                          {item.count.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-center font-semibold tabular-nums bg-[#E2F0DB] text-[#245E37]">
+                          {item.sharePct}%
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                  <tr className="bg-[#D9EAD3] font-bold text-[#245E37]">
+                    <td className="px-4 py-3" />
+                    <td className="px-4 py-3 text-center">Top 5 Total</td>
+                    <td className="px-4 py-3 text-center tabular-nums">{top5Total.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-center tabular-nums">{top5SharePct}%</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-
-            {top5Iops.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
-                No defect records with an IOP Code found for the selected filter.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-200">
-                {top5Iops.map((item) => {
-                  const barPct = Math.max(6, Math.round((item.count / maxTopCount) * 100));
-                  return (
-                    <div key={item.iopCode} className="px-5 py-4 hover:bg-slate-50 transition-colors space-y-2">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${
-                              item.rank === 1
-                                ? 'bg-[#006B81] text-white'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            #{item.rank}
-                          </span>
-                          <span className="text-sm font-semibold text-slate-900 truncate" title={item.iopCode}>
-                            {item.iopCode}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                          <span className="text-base font-bold text-[#006B81]">
-                            {item.count.toLocaleString()}
-                          </span>
-                          <span className="text-xs font-medium text-slate-500 w-12 text-right">
-                            {item.sharePct}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            item.rank === 1 ? 'bg-[#006B81]' : 'bg-slate-700'
-                          }`}
-                          style={{ width: `${barPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </>
       )}
