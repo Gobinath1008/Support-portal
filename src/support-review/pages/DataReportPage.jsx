@@ -28,11 +28,11 @@ export default function DataReportPage() {
     return <NoDataBanner />;
   }
 
-  const canDownload = missingPages.length === 0 && orderedItems.length === 5;
+  const canDownload = missingPages.length === 0 && orderedItems.length === 6;
 
   const handleDownloadPpt = async () => {
     if (missingPages.length > 0) {
-      const msg = `Filter apply pannala: ${missingPages.join(', ')}. Ella 5 pages-layum filter apply pannuna thaan PPT download panna mudiyum.`;
+      const msg = `Filter apply pannala: ${missingPages.join(', ')}. Ella 6 pages-layum filter apply pannuna thaan PPT download panna mudiyum.`;
       setAlertMessage(msg);
       window.alert(msg);
       return;
@@ -48,7 +48,7 @@ export default function DataReportPage() {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Download Report</h2>
           <p className="mt-1 text-sm text-slate-600">
-            All 5 filtered sections are automatically combined in exact slide order for PPT export.
+            All 6 filtered sections are automatically combined in exact slide order for PPT export.
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function DataReportPage() {
           ) : (
             <>
               <FileDown className="w-4 h-4" />
-              <span>Download PPT ({orderedItems.length}/5)</span>
+              <span>Download PPT ({orderedItems.length}/6)</span>
             </>
           )}
         </button>
@@ -84,7 +84,7 @@ export default function DataReportPage() {
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-sm text-amber-900">
               <p className="font-bold">
-                {alertMessage || 'Please apply filters on all 5 pages before downloading the PPT:'}
+                {alertMessage || 'Please apply filters on all 6 pages before downloading the PPT:'}
               </p>
               <p className="text-xs text-amber-800 mt-1">
                 Missing filters on: <strong>{missingPages.join(', ')}</strong>
@@ -94,7 +94,7 @@ export default function DataReportPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1">
             {REPORT_PAGE_ORDER.map((page, idx) => {
-              const ready = isPageFilterApplied(filters?.[page.key]);
+              const ready = isPageFilterApplied(filters?.[page.filterKey || page.key]);
               return (
                 <div
                   key={page.key}
@@ -124,12 +124,13 @@ export default function DataReportPage() {
           <div className="w-14 h-14 rounded-full bg-[#E6F3F6] text-[#006B81] flex items-center justify-center mx-auto mb-4">
             <FileText className="w-7 h-7" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900">Complete Filters on All 5 Pages</h3>
+          <h3 className="text-base font-semibold text-slate-900">Complete Filters on All 6 Pages</h3>
           <p className="mt-1.5 text-sm text-slate-500 max-w-lg mx-auto">
             Apply filters on <strong>1. Month-wise Defect Summary</strong>,{' '}
-            <strong>2. Live Stoppage Summary</strong>, <strong>3. Released Summary</strong>,{' '}
-            <strong>4. Raised vs Released</strong>, and <strong>5. Monthly Ticket Tracker</strong>.
-            Once all 5 have filters applied, you can download the ordered PPT here.
+            <strong>2. IOP</strong>, <strong>3. Live Stoppage Summary</strong>,{' '}
+            <strong>4. Released Summary</strong>, <strong>5. Raised vs Released</strong>, and{' '}
+            <strong>6. Monthly Ticket Tracker</strong>.
+            Once all 6 have filters applied, you can download the ordered PPT here.
           </p>
         </div>
       ) : (

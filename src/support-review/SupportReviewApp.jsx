@@ -17,6 +17,7 @@ import {
   GitCompare,
   CalendarCheck,
   ArrowLeft,
+  Layers,
 } from 'lucide-react';
 import { DashboardProvider, useDashboard } from './context/DashboardContext';
 import Page3DefectSummary from './pages/Page3DefectSummary';
@@ -25,6 +26,7 @@ import ReleaseStatusPage from './pages/ReleaseStatusPage';
 import RaisedVsReleasedPage from './pages/RaisedVsReleasedPage';
 import MonthlyTicketTrackerPage from './pages/MonthlyTicketTrackerPage';
 import DataReportPage from './pages/DataReportPage';
+import IopPage from './pages/IopPage';
 import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
 
 const NAV_ITEMS = [
@@ -33,6 +35,7 @@ const NAV_ITEMS = [
   { id: 'released-summary', label: 'Released Summary', icon: TrendingUp, filterKey: 'releasedSummary' },
   { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare, filterKey: 'raisedVsReleased' },
   { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck, filterKey: 'monthlyTracker' },
+  { id: 'iop', label: 'IOP', icon: Layers, filterKey: 'defectSummary' },
   { id: 'data-report', label: 'Download Report', icon: FileText, showBadge: true },
 ];
 
@@ -50,7 +53,7 @@ function SupportReviewLayout({ onBack }) {
   } = useDashboard();
 
   const readyFilterCount = data
-    ? REPORT_PAGE_ORDER.filter(p => isPageFilterApplied(filters?.[p.key])).length
+    ? REPORT_PAGE_ORDER.filter(p => isPageFilterApplied(filters?.[p.filterKey || p.key])).length
     : 0;
 
   const [activeTab, setActiveTab] = useState('defect-summary');
@@ -85,6 +88,8 @@ function SupportReviewLayout({ onBack }) {
         return <RaisedVsReleasedPage />;
       case 'monthly-ticket-tracker':
         return <MonthlyTicketTrackerPage />;
+      case 'iop':
+        return <IopPage />;
       case 'data-report':
         return <DataReportPage />;
       case 'defect-summary':
@@ -178,12 +183,12 @@ function SupportReviewLayout({ onBack }) {
                 {showBadge && Boolean(data) && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                      readyFilterCount === 5
+                      readyFilterCount === 6
                         ? 'bg-emerald-600 text-white'
                         : 'bg-[#006B81] text-white'
                     }`}
                   >
-                    {readyFilterCount}/5
+                    {readyFilterCount}/6
                   </span>
                 )}
               </button>

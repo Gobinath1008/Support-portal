@@ -4,12 +4,14 @@ import {
   MONTH_NAME_MAP,
   filterRecords,
   filterReleasedRecords,
+  aggregateTopIopCodes,
   aggregatePage3FromRecords,
   aggregateReleasedSummaryFromRecords,
 } from './filterAggregator';
 
 export const REPORT_PAGE_ORDER = [
   { key: 'defectSummary', label: 'Month-wise Defect Summary' },
+  { key: 'iop', filterKey: 'defectSummary', label: 'IOP (Top 5 Defect IOP Codes)' },
   { key: 'liveStatus', label: 'Live Stoppage Summary' },
   { key: 'releasedSummary', label: 'Released Summary' },
   { key: 'raisedVsReleased', label: 'Raised vs Released' },
@@ -32,7 +34,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
   const items = [];
 
   for (const page of REPORT_PAGE_ORDER) {
-    if (!isPageFilterApplied(filters?.[page.key])) {
+    if (!isPageFilterApplied(filters?.[page.filterKey || page.key])) {
       missingPages.push(page.label);
     }
   }
@@ -114,7 +116,43 @@ export function buildOrderedSupportReviewReport(data, filters) {
     });
   }
 
-  // 2. Live Status
+  // 2. IOP Top 5
+  {
+    const { years, months, fromDate, toDate } = filters.defectSummary;
+    const filtered = filterRecords(records, { years, months, fromDate, toDate });
+    const { totalDefects, topIops } = aggregateTopIopCodes(filtered);
+    const top5Total = topIops.reduce((sum, item) => sum + item.count, 0);
+
+    items.push({
+      id: 'iop',
+      sourceTab: 'IOP',
+      title: 'IOP (Top 5 Defect IOP Codes)',
+      kpis: [
+        { label: 'Total Defects', value: totalDefects.toLocaleString() },
+        {
+          label: 'Top #1 IOP Code',
+          value: topIops[0] ? topIops[0].count.toLocaleString() : '0',
+          badge: topIops[0]?.iopCode || 'No IOP Code',
+        },
+        { label: 'Top 5 Combined', value: top5Total.toLocaleString() },
+      ],
+      table: {
+        headers: ['Rank', 'IOP Code', 'Defect Count', 'Share of Defects'],
+        rows: [
+          ...topIops.map((item) => [
+            `#${item.rank}`,
+            item.iopCode,
+            item.count,
+            `${item.sharePct}%`,
+          ]),
+          ['', 'Top 5 Total', top5Total, `${totalDefects > 0 ? ((top5Total / totalDefects) * 100).toFixed(1) : '0.0'}%`],
+        ],
+        hasTotalRow: true,
+      },
+    });
+  }
+
+  // 3. Live Status
   {
     const { years, months, fromDate, toDate } = filters.liveStatus;
     const liveStoppageRecords = records.filter((r) => r.ls.toLowerCase() === 'yes');
@@ -184,7 +222,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
     });
   }
 
-  // 3. Released Summary
+  // 4. Released Summary
   {
     const { years, months } = filters.releasedSummary;
     const closedRecords = records.filter((r) => (r.st || '').toLowerCase() === 'closed');
@@ -231,7 +269,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
     });
   }
 
-  // 4. Raised vs Released
+  // 5. Raised vs Released
   {
     const { years, months } = filters.raisedVsReleased;
     const raisedRecords = filterRecords(records, { years, months });
@@ -282,7 +320,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
     });
   }
 
-  // 5. Monthly Ticket Tracker
+  // 6. Monthly Ticket Tracker
   {
     const { years, months } = filters.monthlyTracker;
     const raisedRecords = filterRecords(records, { years, months });

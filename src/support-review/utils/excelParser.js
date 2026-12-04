@@ -242,6 +242,7 @@ function buildNormalizedRecords(workbook, pointsRows) {
       rm,
       rd,
       mod: String(r['Module'] ?? '').trim(),
+      iop: String(r['IOP Code'] ?? '').trim(),
       nat: String(r['Nature'] ?? '').trim(),
       st: String(r['Status'] ?? '').trim(),
       ts: String(r['Ticket Status'] ?? '').trim(),

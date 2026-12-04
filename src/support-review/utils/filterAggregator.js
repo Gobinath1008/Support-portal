@@ -91,6 +91,29 @@ export function filterRecords(
   });
 }
 
+export function aggregateTopIopCodes(records = []) {
+  const defectRecords = records.filter((r) => (r.nat || '').toLowerCase() === 'defect');
+  const counts = new Map();
+
+  for (const record of defectRecords) {
+    const code = (record.iop || '').trim();
+    if (!code) continue;
+    counts.set(code, (counts.get(code) || 0) + 1);
+  }
+
+  const topIops = Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([iopCode, count], index) => ({
+      rank: index + 1,
+      iopCode,
+      count,
+      sharePct: defectRecords.length > 0 ? Number(((count / defectRecords.length) * 100).toFixed(1)) : 0,
+    }));
+
+  return { totalDefects: defectRecords.length, topIops };
+}
+
 function buildMonthlyPivot(records, modules, mapModuleFn) {
   const byMonth = new Map();
 
