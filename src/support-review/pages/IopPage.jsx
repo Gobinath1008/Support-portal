@@ -111,7 +111,7 @@ export default function IopPage() {
                   ) : (
                     top5Iops.map((item, index) => (
                       <tr key={item.iopCode} className={index % 2 === 0 ? 'bg-white' : 'bg-[#F4F8F2]'}>
-                        <td className="px-4 py-3 font-medium text-slate-900">#{item.rank}</td>
+                        <td className="px-4 py-3 text-center font-medium text-slate-900">{item.rank}</td>
                         <td className="px-4 py-3 text-left text-[#245E37]" style={{ fontFamily: 'Cambria, serif' }}>
                           {item.iopCode}
                         </td>

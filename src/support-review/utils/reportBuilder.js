@@ -140,7 +140,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
         headers: ['Rank', 'IOP Code', 'Defect Count', 'Share of Defects'],
         rows: [
           ...topIops.map((item) => [
-            `#${item.rank}`,
+            item.rank,
             item.iopCode,
             item.count,
             `${item.sharePct}%`,

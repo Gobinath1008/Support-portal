@@ -542,6 +542,7 @@ export async function exportReportToPpt(reportItems) {
       const bodyRows = rows.map((r, rIdx) =>
         r.map((cell, cIdx) => {
           const isFirstCol = cIdx === 0;
+          const isIopRankCol = isIopPage && headers[cIdx] === 'Rank';
           const isIopCodeCol = headers[cIdx] === 'IOP Code';
           const isLastCol = cIdx === headers.length - 1;
           const isTotalRow = rIdx === totalRowIdx;
@@ -595,7 +596,7 @@ export async function exportReportToPpt(reportItems) {
               bold,
               fontFace: FONT_FAMILY,
               fontSize: headers.length > 8 ? 10 : 11,
-              align: isFirstCol || isIopCodeCol ? 'left' : 'center',
+              align: isIopRankCol ? 'center' : isFirstCol || isIopCodeCol ? 'left' : 'center',
               valign: 'middle',
               border: { pt: 1.2, color: WHITE },
             },
