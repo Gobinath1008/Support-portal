@@ -1,19 +1,44 @@
-import React, { useEffect, useState } from 'react';
-import { FileDown, Trash2, FileText, Layers, Check } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { FileDown, FileText, Layers, Check, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
 import { exportReportToPpt } from '../utils/pptExporter';
+import {
+  REPORT_PAGE_ORDER,
+  isPageFilterApplied,
+  buildOrderedSupportReviewReport,
+} from '../utils/reportBuilder';
+import NoDataBanner from '../components/NoDataBanner';
 
 export default function DataReportPage() {
-  const { reportItems, removeReportItem, clearReportItems } = useDashboard();
+  const { data, filters } = useDashboard();
   const [pptDownloaded, setPptDownloaded] = useState(false);
+  const [alertMessage, setAlertMessage] = useState(null);
+
+  const { items: orderedItems, missingPages } = useMemo(
+    () => buildOrderedSupportReviewReport(data, filters),
+    [data, filters]
+  );
 
   useEffect(() => {
     setPptDownloaded(false);
-  }, [reportItems]);
+    setAlertMessage(null);
+  }, [filters, data]);
+
+  if (!data) {
+    return <NoDataBanner />;
+  }
+
+  const canDownload = missingPages.length === 0 && orderedItems.length === 5;
 
   const handleDownloadPpt = async () => {
-    if (reportItems.length === 0 || pptDownloaded) return;
-    await exportReportToPpt(reportItems);
+    if (missingPages.length > 0) {
+      const msg = `Filter apply pannala: ${missingPages.join(', ')}. Ella 5 pages-layum filter apply pannuna thaan PPT download panna mudiyum.`;
+      setAlertMessage(msg);
+      window.alert(msg);
+      return;
+    }
+    if (pptDownloaded) return;
+    await exportReportToPpt(orderedItems);
     setPptDownloaded(true);
   };
 
@@ -21,93 +46,110 @@ export default function DataReportPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Data Report</h2>
+          <h2 className="text-xl font-bold text-slate-900">Download Report</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Collected sections from your dashboard tabs. Exporting to PPT automatically includes the Cover, Client Information, and Thank You slides.
+            All 5 filtered sections are automatically combined in exact slide order for PPT export.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          {reportItems.length > 0 && (
-            <button
-              type="button"
-              onClick={clearReportItems}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-              Clear Report
-            </button>
+        <button
+          type="button"
+          onClick={handleDownloadPpt}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs shrink-0 ${
+            pptDownloaded
+              ? 'bg-emerald-600 text-white cursor-default'
+              : canDownload
+                ? 'bg-[#006B81] text-white hover:bg-[#005567] cursor-pointer'
+                : 'bg-slate-200 text-slate-600 hover:bg-slate-300 cursor-pointer'
+          }`}
+        >
+          {pptDownloaded ? (
+            <>
+              <Check className="w-4 h-4" />
+              <span>PPT Downloaded</span>
+            </>
+          ) : (
+            <>
+              <FileDown className="w-4 h-4" />
+              <span>Download PPT ({orderedItems.length}/5)</span>
+            </>
           )}
-          <button
-            type="button"
-            disabled={reportItems.length === 0 || pptDownloaded}
-            onClick={handleDownloadPpt}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-xs ${
-              pptDownloaded
-                ? 'bg-emerald-600 text-white cursor-default'
-                : 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
-            }`}
-          >
-            {pptDownloaded ? (
-              <>
-                <Check className="w-4 h-4" />
-                <span>PPT Downloaded</span>
-              </>
-            ) : (
-              <>
-                <FileDown className="w-4 h-4" />
-                <span>Download PPT ({reportItems.length})</span>
-              </>
-            )}
-          </button>
-        </div>
+        </button>
       </div>
 
-      {reportItems.length === 0 ? (
+      {/* Filter Completion Alert / Checklist */}
+      {missingPages.length > 0 && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-sm text-amber-900">
+              <p className="font-bold">
+                {alertMessage || 'Please apply filters on all 5 pages before downloading the PPT:'}
+              </p>
+              <p className="text-xs text-amber-800 mt-1">
+                Missing filters on: <strong>{missingPages.join(', ')}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1">
+            {REPORT_PAGE_ORDER.map((page, idx) => {
+              const ready = isPageFilterApplied(filters?.[page.key]);
+              return (
+                <div
+                  key={page.key}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium ${
+                    ready
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-white border-amber-300 text-amber-900'
+                  }`}
+                >
+                  {ready ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {idx + 1}. {page.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {orderedItems.length === 0 ? (
         <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center">
-          <div className="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 rounded-full bg-[#E6F3F6] text-[#006B81] flex items-center justify-center mx-auto mb-4">
             <FileText className="w-7 h-7" />
           </div>
-          <h3 className="text-base font-semibold text-slate-900">No Report Items Added Yet</h3>
-          <p className="mt-1.5 text-sm text-slate-500 max-w-md mx-auto">
-            Visit <strong>Month-wise Defect Summary</strong>, <strong>Live Status</strong>,{' '}
-            <strong>Released Summary</strong>, <strong>Raised vs Released</strong>, or{' '}
-            <strong>Monthly Ticket Tracker</strong> and click <strong>Download</strong> to collect
-            sections here for PPT export.
+          <h3 className="text-base font-semibold text-slate-900">Complete Filters on All 5 Pages</h3>
+          <p className="mt-1.5 text-sm text-slate-500 max-w-lg mx-auto">
+            Apply filters on <strong>1. Month-wise Defect Summary</strong>,{' '}
+            <strong>2. Live Stoppage Summary</strong>, <strong>3. Released Summary</strong>,{' '}
+            <strong>4. Raised vs Released</strong>, and <strong>5. Monthly Ticket Tracker</strong>.
+            Once all 5 have filters applied, you can download the ordered PPT here.
           </p>
         </div>
       ) : (
         <div className="space-y-5">
-          {reportItems.map((item, idx) => (
+          {orderedItems.map((item, idx) => (
             <section
               key={item.id}
               className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4"
             >
               <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
                 <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">
-                      <Layers className="w-3 h-3" />
-                      {item.sourceTab}
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      Added {new Date(item.addedAt).toLocaleTimeString()}
-                    </span>
-                  </div>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E6F3F6] text-[#006B81]">
+                    <Layers className="w-3 h-3" />
+                    Slide {idx + 1}: {item.sourceTab}
+                  </span>
                   <h3 className="mt-2 text-base font-bold text-slate-900">
                     {idx + 1}. {item.title}
                   </h3>
                   {item.subtitle && <p className="text-xs text-slate-500 mt-0.5">{item.subtitle}</p>}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => removeReportItem(item.id)}
-                  title="Remove from Data Report"
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
 
               {item.kpis && item.kpis.length > 0 && (
@@ -120,31 +162,34 @@ export default function DataReportPage() {
                       <p className="text-[11px] font-semibold uppercase text-slate-500">
                         {k.label}
                       </p>
-                      <p className="mt-1 text-lg font-bold text-slate-900 tabular-nums">
-                        {k.value}
-                      </p>
+                      <div className="flex items-baseline gap-2 mt-1">
+                        <span className="text-lg font-bold text-slate-900">{k.value}</span>
+                        {k.badge && (
+                          <span className="text-xs font-semibold text-slate-500">{k.badge}</span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
 
-              {item.table && item.table.headers && item.table.rows && (
+              {item.table && (
                 <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-600 font-semibold uppercase border-b border-slate-200">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-slate-900 text-white font-semibold">
                       <tr>
                         {item.table.headers.map((h, hIdx) => (
-                          <th key={hIdx} className="px-3 py-2 whitespace-nowrap">
+                          <th key={hIdx} className="py-2 px-3 border-r border-slate-800 whitespace-nowrap">
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200">
                       {item.table.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-slate-50">
+                        <tr key={rIdx} className={rIdx === item.table.rows.length - 1 ? 'bg-slate-100 font-bold' : ''}>
                           {row.map((cell, cIdx) => (
-                            <td key={cIdx} className="px-3 py-2 text-slate-700 whitespace-nowrap">
+                            <td key={cIdx} className="py-2 px-3 border-r border-slate-200 whitespace-nowrap">
                               {cell}
                             </td>
                           ))}
@@ -153,14 +198,6 @@ export default function DataReportPage() {
                     </tbody>
                   </table>
                 </div>
-              )}
-
-              {item.notes && item.notes.length > 0 && (
-                <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-5">
-                  {item.notes.map((n, nIdx) => (
-                    <li key={nIdx}>{n}</li>
-                  ))}
-                </ul>
               )}
             </section>
           ))}

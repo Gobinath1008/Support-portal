@@ -18,7 +18,6 @@ import {
 } from '../utils/filterAggregator';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
-import AddToReportButton from '../components/AddToReportButton';
 
 export default function MonthlyTicketTrackerPage() {
   const { data, filters, updateTabFilter, resetTabFilter } = useDashboard();
@@ -105,44 +104,6 @@ export default function MonthlyTicketTrackerPage() {
             Shows tickets <strong>Raised</strong> in each selected month and how many of those were <strong>Closed &amp; Released</strong> in the same month and year.
           </p>
         </div>
-        {hasFilter && tracker && (
-          <AddToReportButton
-            label="Download"
-            signature={`monthlyTracker|${years.join(',')}|${months.join(',')}`}
-            buildItem={() => ({
-              sourceTab: 'Monthly Ticket Tracker',
-              title: 'Monthly Ticket Tracker',
-              table: {
-                headers: ['Month', 'Raised', 'Closed (of Raised)', 'Open', 'Closure %'],
-                rows: [
-                  ...tracker.monthRows.map((r) => [
-                    r.monthName.slice(0, 3),
-                    r.raised,
-                    r.closed,
-                    r.open,
-                    `${r.rate.toFixed(1)}%`,
-                  ]),
-                  [
-                    'Grand Total',
-                    tracker.totalRaised,
-                    tracker.totalClosed,
-                    tracker.totalOpen,
-                    `${tracker.totalRate.toFixed(1)}%`,
-                  ],
-                ],
-                hasTotalRow: true,
-              },
-              chart: {
-                labels: tracker.monthRows.map((r) => r.monthName.slice(0, 3)),
-                series: [
-                  { name: 'Raised', values: tracker.monthRows.map((r) => r.raised) },
-                  { name: 'Closed', values: tracker.monthRows.map((r) => r.closed) },
-                  { name: 'Open', values: tracker.monthRows.map((r) => r.open) },
-                ],
-              },
-            })}
-          />
-        )}
       </div>
 
       {records.length > 0 && (

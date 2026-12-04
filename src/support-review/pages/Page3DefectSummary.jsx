@@ -10,7 +10,6 @@ import {
 import KpiCard from '../components/KpiCard';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
-import AddToReportButton from '../components/AddToReportButton';
 
 export default function Page3DefectSummary() {
   const { data, filters, updateTabFilter, resetTabFilter } = useDashboard();
@@ -85,77 +84,6 @@ export default function Page3DefectSummary() {
             Select Year, Month(s), or Date Range below to view month-wise defect counts across all modules.
           </p>
         </div>
-        {hasFilter && summary && (
-          <AddToReportButton
-            label="Download"
-            signature={`defectSummary|${years.join(',')}|${months.join(',')}|${fromDate}|${toDate}`}
-            buildItem={() => ({
-              sourceTab: 'Month-wise Defect Summary',
-              title: 'Month-wise Defect Summary',
-              hasHeatmap: true,
-              zeroAsDash: true,
-              kpis: [
-                ...activeMonths.map((m, idx) => {
-                  const prev = idx > 0 ? activeMonths[idx - 1] : null;
-                  let badge = null;
-                  if (prev && prev.total > 0) {
-                    const p = Math.round(((m.total - prev.total) / prev.total) * 100);
-                    badge = `${p > 0 ? '+' : ''}${p}% vs ${prev.monthName.slice(0, 3)}`;
-                  }
-                  return {
-                    label: `${m.monthName.slice(0, 3)} total`,
-                    value: m.total.toLocaleString(),
-                    badge,
-                  };
-                }),
-                ...(firstMonth && lastMonth && activeMonths.length >= 2
-                  ? [
-                      {
-                        label: `${firstMonth.monthName.slice(0, 3)} to ${lastMonth.monthName.slice(
-                          0,
-                          3
-                        )}`,
-                        value: compareDiff > 0 ? `+${compareDiff}` : String(compareDiff),
-                        badge:
-                          comparePct !== null
-                            ? `${comparePct > 0 ? '+' : ''}${Math.round(comparePct)}%`
-                            : null,
-                      },
-                    ]
-                  : []),
-              ],
-              table: {
-                headers: ['Month', ...PAGE3_MODULES, 'Total'],
-                rows: [
-                  ...activeMonths.map((r) => [
-                    r.monthName.slice(0, 3),
-                    ...PAGE3_MODULES.map((m) => r.counts[m] ?? 0),
-                    r.total,
-                  ]),
-                  [
-                    'Total',
-                    ...PAGE3_MODULES.map((m) => summary.grandTotalRow.counts[m] ?? 0),
-                    summary.grandTotalRow.total,
-                  ],
-                  ...(changeRow
-                    ? [
-                        [
-                          `${lastMonth.monthName.slice(0, 3)} vs ${firstMonth.monthName.slice(
-                            0,
-                            3
-                          )}`,
-                          ...PAGE3_MODULES.map((m) => changeRow.diffs[m]),
-                          changeRow.totalDiff,
-                        ],
-                      ]
-                    : []),
-                ],
-                hasTotalRow: true,
-                hasChangeRow: Boolean(changeRow),
-              },
-            })}
-          />
-        )}
       </div>
 
       {records.length > 0 && (

@@ -10,7 +10,6 @@ import {
 import KpiCard from '../components/KpiCard';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
-import AddToReportButton from '../components/AddToReportButton';
 
 function getHeatmapStyle(value, maxVal) {
   if (!maxVal || value === 0) return 'bg-slate-50 text-slate-500';
@@ -96,56 +95,6 @@ export default function ReleasedSummaryPage() {
             Module-wise count of <strong>Closed</strong> tickets for your selected Year, Month(s), or Date Range.
           </p>
         </div>
-        {hasFilter && summary && (
-          <AddToReportButton
-            label="Download"
-            signature={`releasedSummary|${years.join(',')}|${months.join(',')}`}
-            buildItem={() => ({
-              sourceTab: 'Released Summary',
-              title: 'Released Summary',
-              hasHeatmap: true,
-              zeroAsDash: true,
-              kpis: [
-                ...activeMonths.map((m) => ({
-                  label: `${m.monthName.slice(0, 3)} Released`,
-                  value: m.total.toLocaleString(),
-                })),
-                ...(firstMonth && lastMonth && activeMonths.length >= 2
-                  ? [
-                      {
-                        label: `${firstMonth.monthName.slice(0, 3)} to ${lastMonth.monthName.slice(
-                          0,
-                          3
-                        )}`,
-                        value: compareDiff > 0 ? `+${compareDiff}` : String(compareDiff),
-                        badge:
-                          comparePct !== null
-                            ? `${comparePct > 0 ? '+' : ''}${Math.round(comparePct)}%`
-                            : null,
-                      },
-                    ]
-                  : []),
-              ],
-              table: {
-                headers: ['Month', ...PAGE4_MODULES, 'Grand Total'],
-                rows: [
-                  ...activeMonths.map((r) => [
-                    r.monthName.slice(0, 3),
-                    ...PAGE4_MODULES.map((m) => r.counts[m] ?? 0),
-                    r.total,
-                  ]),
-                  [
-                    'Grand Total',
-                    ...PAGE4_MODULES.map((m) => summary.grandTotalRow.counts[m] ?? 0),
-                    summary.grandTotalRow.total,
-                  ],
-                ],
-                hasTotalRow: true,
-                highlightTotalCol: true,
-              },
-            })}
-          />
-        )}
       </div>
 
       {records.length > 0 && (

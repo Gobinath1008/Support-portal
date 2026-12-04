@@ -19,7 +19,6 @@ import {
 } from '../utils/filterAggregator';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
-import AddToReportButton from '../components/AddToReportButton';
 
 export default function RaisedVsReleasedPage() {
   const { data, filters, updateTabFilter, resetTabFilter } = useDashboard();
@@ -116,41 +115,6 @@ export default function RaisedVsReleasedPage() {
             <strong>Released</strong> tickets (Status = Closed, by Released Month/Year).
           </p>
         </div>
-        {hasFilter && comparison && (
-          <AddToReportButton
-            label="Download"
-            signature={`raisedVsReleased|${years.join(',')}|${months.join(',')}`}
-            buildItem={() => ({
-              sourceTab: 'Raised vs Released',
-              title: 'Raised vs Released',
-              table: {
-                headers: ['Month', 'Raised', 'Released', 'Release %'],
-                rows: [
-                  ...comparison.monthRows.map((r) => [
-                    r.monthName.slice(0, 3),
-                    r.raised,
-                    r.released,
-                    `${r.rate.toFixed(1)}%`,
-                  ]),
-                  [
-                    'Grand Total',
-                    comparison.totalRaised,
-                    comparison.totalReleased,
-                    `${comparison.totalRate.toFixed(1)}%`,
-                  ],
-                ],
-                hasTotalRow: true,
-              },
-              chart: {
-                labels: comparison.monthRows.map((r) => r.monthName.slice(0, 3)),
-                series: [
-                  { name: 'Raised', values: comparison.monthRows.map((r) => r.raised) },
-                  { name: 'Released', values: comparison.monthRows.map((r) => r.released) },
-                ],
-              },
-            })}
-          />
-        )}
       </div>
 
       {records.length > 0 && (

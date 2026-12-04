@@ -9,7 +9,6 @@ import {
 import KpiCard from '../components/KpiCard';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
-import AddToReportButton from '../components/AddToReportButton';
 
 export default function ReleaseStatusPage() {
   const { data, filters, updateTabFilter, resetTabFilter } = useDashboard();
@@ -109,59 +108,8 @@ export default function ReleaseStatusPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Live Status</h2>
+          <h2 className="text-xl font-bold text-slate-900">Live Stoppage Summary</h2>
         </div>
-        {hasFilter && liveStats && (
-          <AddToReportButton
-            label="Download"
-            signature={`liveStatus|${years.join(',')}|${months.join(',')}|${fromDate}|${toDate}`}
-            buildItem={() => ({
-              sourceTab: 'Live Status',
-              title: 'Live Stoppage Summary',
-              kpis: [
-                { label: 'Total', value: liveStats.total.toLocaleString() },
-                {
-                  label: 'Released',
-                  value: liveStats.closedCount.toLocaleString(),
-                  badge:
-                    liveStats.total > 0
-                      ? `${Math.round((liveStats.closedCount / liveStats.total) * 100)}%`
-                      : '0%',
-                  dotColor: '#1B4326',
-                },
-                {
-                  label: 'Ready for release',
-                  value: liveStats.readyForRelease.toLocaleString(),
-                  badge:
-                    liveStats.total > 0
-                      ? `${Math.round((liveStats.readyForRelease / liveStats.total) * 100)}%`
-                      : '0%',
-                  dotColor: '#2E7D4F',
-                },
-              ],
-              subTableTitle: 'Temporary Solution Summary',
-              table: {
-                headers: ['Raised month', 'Pending for Temp Sol', 'Temp Sol Given', 'Grand total'],
-                rows: [
-                  ...liveStats.tempRows.map((r) => [
-                    r.monthName.slice(0, 3),
-                    r.pending,
-                    r.given,
-                    r.total,
-                  ]),
-                  [
-                    'Grand total',
-                    liveStats.tempTotals.pending,
-                    liveStats.tempTotals.given,
-                    liveStats.tempTotals.total,
-                  ],
-                ],
-                hasTotalRow: true,
-                highlightTotalCol: true,
-              },
-            })}
-          />
-        )}
       </div>
 
       {records.length > 0 && (

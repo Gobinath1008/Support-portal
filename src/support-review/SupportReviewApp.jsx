@@ -25,14 +25,15 @@ import ReleaseStatusPage from './pages/ReleaseStatusPage';
 import RaisedVsReleasedPage from './pages/RaisedVsReleasedPage';
 import MonthlyTicketTrackerPage from './pages/MonthlyTicketTrackerPage';
 import DataReportPage from './pages/DataReportPage';
+import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
 
 const NAV_ITEMS = [
-  { id: 'defect-summary', label: 'Month-wise Defect Summary', icon: BarChart3 },
-  { id: 'release-status', label: 'Live Status', icon: PackageCheck },
-  { id: 'released-summary', label: 'Released Summary', icon: TrendingUp },
-  { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare },
-  { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck },
-  { id: 'data-report', label: 'Data Report', icon: FileText, showBadge: true },
+  { id: 'defect-summary', label: 'Month-wise Defect Summary', icon: BarChart3, filterKey: 'defectSummary' },
+  { id: 'release-status', label: 'Live Stoppage Summary', icon: PackageCheck, filterKey: 'liveStatus' },
+  { id: 'released-summary', label: 'Released Summary', icon: TrendingUp, filterKey: 'releasedSummary' },
+  { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare, filterKey: 'raisedVsReleased' },
+  { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck, filterKey: 'monthlyTracker' },
+  { id: 'data-report', label: 'Download Report', icon: FileText, showBadge: true },
 ];
 
 function SupportReviewLayout({ onBack }) {
@@ -45,8 +46,12 @@ function SupportReviewLayout({ onBack }) {
     clearData,
     triggerUpload,
     fileInputRef,
-    reportItems,
+    filters,
   } = useDashboard();
+
+  const readyFilterCount = data
+    ? REPORT_PAGE_ORDER.filter(p => isPageFilterApplied(filters?.[p.key])).length
+    : 0;
 
   const [activeTab, setActiveTab] = useState('defect-summary');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -146,8 +151,9 @@ function SupportReviewLayout({ onBack }) {
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map(({ id, label, icon: Icon, showBadge }) => {
+          {NAV_ITEMS.map(({ id, label, icon: Icon, showBadge, filterKey }) => {
             const isActive = activeTab === id;
+            const filterReady = Boolean(data) && filterKey ? isPageFilterApplied(filters?.[filterKey]) : false;
             return (
               <button
                 type="button"
@@ -166,9 +172,18 @@ function SupportReviewLayout({ onBack }) {
                   <Icon className="w-4 h-4 shrink-0" />
                   <span className="truncate">{label}</span>
                 </span>
-                {showBadge && reportItems.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#006B81] text-white">
-                    {reportItems.length}
+                {filterReady && (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                )}
+                {showBadge && Boolean(data) && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                      readyFilterCount === 5
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-[#006B81] text-white'
+                    }`}
+                  >
+                    {readyFilterCount}/5
                   </span>
                 )}
               </button>

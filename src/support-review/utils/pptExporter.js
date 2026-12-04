@@ -602,24 +602,26 @@ export async function exportReportToPpt(reportItems) {
       );
 
       const hasChart = Boolean(item.chart && item.chart.labels && item.chart.series);
-      const tableW = hasChart ? 4.45 : contentW;
+      const chartH = 3.65;
+      const totalTableRows = rows.length + 1;
+      const chartTableRowH = Math.max(0.42, Math.min(0.68, (chartH - 0.2) / totalTableRows));
+      const tableW = hasChart ? 4.65 : contentW;
       const firstColW = headers.length > 8 ? 0.9 : hasChart ? 1.15 : 1.75;
       const otherColW = (tableW - firstColW) / (headers.length - 1);
       const colW = [firstColW, ...Array(headers.length - 1).fill(otherColW)];
 
       slide.addTable([headerRow, ...bodyRows], {
         x: marginX,
-        y,
+        y: hasChart ? y + 0.1 : y,
         w: tableW,
         colW,
-        rowH: headers.length > 8 ? 0.46 : 0.42,
+        rowH: hasChart ? chartTableRowH : headers.length > 8 ? 0.46 : 0.42,
         autoPage: false,
       });
 
       if (hasChart) {
         const chartX = marginX + tableW + 0.25;
         const chartW = contentW - tableW - 0.25;
-        const chartH = 3.65;
 
         slide.addShape(pptx.ShapeType.roundRect, {
           x: chartX,
@@ -628,7 +630,7 @@ export async function exportReportToPpt(reportItems) {
           h: chartH,
           rectRadius: 0.12,
           fill: { color: WHITE },
-          line: { width: 0 },
+          line: { color: TEXT_DARK, width: 1.5 },
         });
 
         const chartData = item.chart.series.map((s) => ({
