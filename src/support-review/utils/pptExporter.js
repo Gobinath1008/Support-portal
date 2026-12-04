@@ -367,29 +367,42 @@ function addMeetingTextSlide(pptx, meetingSlide, slideNumber) {
     x: 0.5,
     y: 0.38,
     w: 9.0,
-    h: 0.62,
+    h: 0.55,
     fontFace: FONT_FAMILY,
     fontSize: 28,
     bold: true,
     color: FOREST_GREEN,
     margin: 0,
+    valign: 'middle',
     fit: 'shrink',
   });
 
-  if (meetingSlide.content.trim()) {
-    slide.addText(meetingSlide.content, {
-      x: 0.7,
-      y: 1.35,
-      w: 8.6,
-      h: 3.65,
-      fontFace: FONT_FAMILY,
-      fontSize: 18,
-      color: TEXT_DARK,
-      valign: 'top',
-      margin: 0,
-      paraSpaceAfterPt: 10,
-      fit: 'shrink',
-    });
+  const paragraphs = meetingSlide.content
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  if (paragraphs.length > 0) {
+    slide.addText(
+      paragraphs.map((paragraph, index) => ({
+        text: paragraph,
+        options: {
+          bullet: { indent: 22.5 },
+          paraSpaceBefore: index > 0 ? 14 : 0,
+        },
+      })),
+      {
+        x: 0.9,
+        y: 1.4,
+        w: 8.2,
+        h: 3.25,
+        fontFace: FONT_FAMILY,
+        fontSize: 17,
+        color: '374151',
+        valign: 'middle',
+        margin: 0,
+        fit: 'shrink',
+      }
+    );
   }
 
   slide.addText(String(slideNumber), {

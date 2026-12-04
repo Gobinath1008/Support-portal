@@ -24,7 +24,7 @@ function createDefaultMeetingSlides() {
       id: 'data-update-initiative',
       title: 'Data Update Initiative',
       content:
-        'Considering the Support team’s current workload, we have prioritized recurring issue fixes and postponed the Data Update initiative to next month.\n\nMeanwhile, based on PK Sir’s suggestion, we are tracking Worklist-based and query-based data update activities separately. We will present these findings in the next 15-day review.',
+        "Considering the Support team's current workload, we have prioritized recurring issue fixes and postponed the Data Update initiative to next month.\n\nMeanwhile, based on PK Sir's suggestion, we are tracking Worklist-based and query-based data update activities separately. We will present these findings in the next 15-day review.",
     },
   ];
 }
