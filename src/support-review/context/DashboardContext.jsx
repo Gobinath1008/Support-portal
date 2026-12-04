@@ -4,6 +4,56 @@ import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../../ut
 
 const SUPPORT_REVIEW_STORAGE_KEY = 'tactive_support_review_data_v1';
 const SUPPORT_REVIEW_FILTERS_KEY = 'tactive_support_review_filters_v1';
+const SUPPORT_REVIEW_MEETING_SLIDES_KEY = 'tactive_support_review_meeting_slides_v1';
+
+function createDefaultMeetingSlides() {
+  return [
+    {
+      id: 'ai-analysis',
+      title: 'AI Analysis – Support Issue Reduction',
+      content:
+        'We have started using AI analysis for critical, repeated, and reopened Support issues, with the AI team’s support. The findings are shared with the Development team, and we are awaiting their feedback to further strengthen this approach.\n\nA few fixes have been deployed to Live and monitored for 10–12 days, with no recurrence observed so far. The remaining fixes are under QA.\n\nOnce released, we will continue monitoring to assess the effectiveness of AI analysis in reducing recurring issues.',
+    },
+    {
+      id: 'post-publish-resolution',
+      title: 'Improved Post-Publish Issue Resolution',
+      content:
+        'To reduce delays in resolving post-publish issues, we have introduced a clear escalation process.\n\nAfter a publish update, teams are advised to monitor for 2–3 hours. If there is no progress on an issue, a meeting is immediately arranged with the respective Engineering Head to review and conclude the issue without further delays.\n\nThis approach helps reduce unnecessary handovers between Dev and QA and enables faster resolution.',
+    },
+    {
+      id: 'data-update-initiative',
+      title: 'Data Update Initiative',
+      content:
+        'Considering the Support team’s current workload, we have prioritized recurring issue fixes and postponed the Data Update initiative to next month.\n\nMeanwhile, based on PK Sir’s suggestion, we are tracking Worklist-based and query-based data update activities separately. We will present these findings in the next 15-day review.',
+    },
+  ];
+}
+
+function loadSupportReviewMeetingSlides() {
+  try {
+    const raw = localStorage.getItem(SUPPORT_REVIEW_MEETING_SLIDES_KEY);
+    if (!raw) return createDefaultMeetingSlides();
+
+    const parsed = JSON.parse(raw);
+    if (
+      !Array.isArray(parsed) ||
+      parsed.some(
+        (slide) =>
+          !slide ||
+          typeof slide.id !== 'string' ||
+          typeof slide.title !== 'string' ||
+          typeof slide.content !== 'string'
+      )
+    ) {
+      throw new Error('Saved meeting slides have an invalid format.');
+    }
+
+    return parsed;
+  } catch (err) {
+    console.warn('[SupportReview] Could not load meeting slides:', err);
+    return createDefaultMeetingSlides();
+  }
+}
 
 function loadSupportReviewCache() {
   try {
@@ -61,6 +111,7 @@ export function DashboardProvider({ children }) {
   const [error, setError] = useState(null);
   const [reportItems, setReportItems] = useState([]);
   const [filters, setFilters] = useState(() => loadSupportReviewFilters());
+  const [meetingSlides, setMeetingSlides] = useState(() => loadSupportReviewMeetingSlides());
   const fileInputRef = useRef(null);
 
   // Persist user's local filters in browser localStorage only (not shared to cloud)
@@ -71,6 +122,14 @@ export function DashboardProvider({ children }) {
       console.warn('[SupportReview] Could not persist filters:', err);
     }
   }, [filters]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SUPPORT_REVIEW_MEETING_SLIDES_KEY, JSON.stringify(meetingSlides));
+    } catch (err) {
+      console.warn('[SupportReview] Could not persist meeting slides:', err);
+    }
+  }, [meetingSlides]);
 
   // Hydrate latest shared Support Review sheet from Vercel Blob on mount
   useEffect(() => {
@@ -150,6 +209,25 @@ export function DashboardProvider({ children }) {
     }));
   }, []);
 
+  const updateMeetingSlide = useCallback((slideId, patch) => {
+    setMeetingSlides((prev) =>
+      prev.map((slide) => (slide.id === slideId ? { ...slide, ...patch } : slide))
+    );
+  }, []);
+
+  const addMeetingSlide = useCallback(() => {
+    const id = `meeting-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setMeetingSlides((prev) => [...prev, { id, title: '', content: '' }]);
+  }, []);
+
+  const removeMeetingSlide = useCallback((slideId) => {
+    setMeetingSlides((prev) => prev.filter((slide) => slide.id !== slideId));
+  }, []);
+
+  const resetMeetingSlides = useCallback(() => {
+    setMeetingSlides(createDefaultMeetingSlides());
+  }, []);
+
   const addReportItem = useCallback((item) => {
     setReportItems((prev) => [
       ...prev,
@@ -183,6 +261,11 @@ export function DashboardProvider({ children }) {
         filters,
         updateTabFilter,
         resetTabFilter,
+        meetingSlides,
+        updateMeetingSlide,
+        addMeetingSlide,
+        removeMeetingSlide,
+        resetMeetingSlides,
         reportItems,
         addReportItem,
         removeReportItem,

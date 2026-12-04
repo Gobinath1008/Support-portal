@@ -359,7 +359,53 @@ function addThankYouSlide(pptx) {
   });
 }
 
-export async function exportReportToPpt(reportItems) {
+function addMeetingTextSlide(pptx, meetingSlide, slideNumber) {
+  const slide = pptx.addSlide();
+  slide.background = { color: SLIDE_BG };
+
+  slide.addText(meetingSlide.title.trim() || 'Meeting Update', {
+    x: 0.5,
+    y: 0.38,
+    w: 9.0,
+    h: 0.62,
+    fontFace: FONT_FAMILY,
+    fontSize: 28,
+    bold: true,
+    color: FOREST_GREEN,
+    margin: 0,
+    fit: 'shrink',
+  });
+
+  if (meetingSlide.content.trim()) {
+    slide.addText(meetingSlide.content, {
+      x: 0.7,
+      y: 1.35,
+      w: 8.6,
+      h: 3.65,
+      fontFace: FONT_FAMILY,
+      fontSize: 18,
+      color: TEXT_DARK,
+      valign: 'top',
+      margin: 0,
+      paraSpaceAfterPt: 10,
+      fit: 'shrink',
+    });
+  }
+
+  slide.addText(String(slideNumber), {
+    x: 9.2,
+    y: 5.2,
+    w: 0.4,
+    h: 0.25,
+    fontFace: FONT_FAMILY,
+    fontSize: 10,
+    color: TEXT_MUTED,
+    align: 'right',
+    margin: 0,
+  });
+}
+
+export async function exportReportToPpt(reportItems, meetingSlides = []) {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9'; // 10 x 5.625 inches
   pptx.title = 'Tactive Review Meeting - Support';
@@ -682,6 +728,12 @@ export async function exportReportToPpt(reportItems) {
       margin: 0,
     });
   });
+
+  meetingSlides
+    .filter((meetingSlide) => meetingSlide.title.trim() || meetingSlide.content.trim())
+    .forEach((meetingSlide, idx) => {
+      addMeetingTextSlide(pptx, meetingSlide, reportItems.length + idx + 3);
+    });
 
   // Default Last Slide
   addThankYouSlide(pptx);

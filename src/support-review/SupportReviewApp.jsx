@@ -26,6 +26,7 @@ import ReleaseStatusPage from './pages/ReleaseStatusPage';
 import RaisedVsReleasedPage from './pages/RaisedVsReleasedPage';
 import MonthlyTicketTrackerPage from './pages/MonthlyTicketTrackerPage';
 import DataReportPage from './pages/DataReportPage';
+import MeetingSlidesPage from './pages/MeetingSlidesPage';
 import IopPage from './pages/IopPage';
 import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
 
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { id: 'released-summary', label: 'Released Summary', icon: TrendingUp, filterKey: 'releasedSummary' },
   { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare, filterKey: 'raisedVsReleased' },
   { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck, filterKey: 'monthlyTracker' },
+  { id: 'meeting-slides', label: 'Additional Slides', icon: FileText },
   { id: 'data-report', label: 'Download Report', icon: FileText, showBadge: true },
 ];
 
@@ -50,11 +52,17 @@ function SupportReviewLayout({ onBack }) {
     triggerUpload,
     fileInputRef,
     filters,
+    meetingSlides,
   } = useDashboard();
 
   const readyFilterCount = data
     ? REPORT_PAGE_ORDER.filter(p => isPageFilterApplied(filters?.[p.filterKey || p.key])).length
     : 0;
+  const meetingSlideCount = meetingSlides.filter(
+    (slide) => slide.title.trim() || slide.content.trim()
+  ).length;
+  const totalReportCount = REPORT_PAGE_ORDER.length + meetingSlideCount;
+  const readyReportCount = readyFilterCount + meetingSlideCount;
 
   const [activeTab, setActiveTab] = useState('defect-summary');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -92,6 +100,8 @@ function SupportReviewLayout({ onBack }) {
         return <IopPage />;
       case 'data-report':
         return <DataReportPage />;
+      case 'meeting-slides':
+        return <MeetingSlidesPage />;
       case 'defect-summary':
       default:
         return <Page3DefectSummary />;
@@ -183,12 +193,12 @@ function SupportReviewLayout({ onBack }) {
                 {showBadge && Boolean(data) && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                      readyFilterCount === 6
+                      readyReportCount === totalReportCount
                         ? 'bg-emerald-600 text-white'
                         : 'bg-[#006B81] text-white'
                     }`}
                   >
-                    {readyFilterCount}/6
+                    {readyReportCount}/{totalReportCount}
                   </span>
                 )}
               </button>

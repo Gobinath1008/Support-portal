@@ -10,7 +10,7 @@ import {
 import NoDataBanner from '../components/NoDataBanner';
 
 export default function DataReportPage() {
-  const { data, filters } = useDashboard();
+  const { data, filters, meetingSlides } = useDashboard();
   const [pptDownloaded, setPptDownloaded] = useState(false);
   const [alertMessage, setAlertMessage] = useState(null);
 
@@ -18,6 +18,15 @@ export default function DataReportPage() {
     () => buildOrderedSupportReviewReport(data, filters),
     [data, filters]
   );
+  const exportableMeetingSlides = meetingSlides.filter(
+    (slide) => slide.title.trim() || slide.content.trim()
+  );
+  const readyFilterCount = REPORT_PAGE_ORDER.filter((page) =>
+    isPageFilterApplied(filters?.[page.filterKey || page.key])
+  ).length;
+  const reportSectionCount = orderedItems.length || readyFilterCount;
+  const totalReportCount = REPORT_PAGE_ORDER.length + exportableMeetingSlides.length;
+  const readyReportCount = reportSectionCount + exportableMeetingSlides.length;
 
   useEffect(() => {
     setPptDownloaded(false);
@@ -38,7 +47,7 @@ export default function DataReportPage() {
       return;
     }
     if (pptDownloaded) return;
-    await exportReportToPpt(orderedItems);
+    await exportReportToPpt(orderedItems, meetingSlides);
     setPptDownloaded(true);
   };
 
@@ -48,7 +57,7 @@ export default function DataReportPage() {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Download Report</h2>
           <p className="mt-1 text-sm text-slate-600">
-            All 6 filtered sections are automatically combined in exact slide order for PPT export.
+            All 6 filtered sections and your editable meeting slides are combined in order for PPT export.
           </p>
         </div>
 
@@ -71,7 +80,7 @@ export default function DataReportPage() {
           ) : (
             <>
               <FileDown className="w-4 h-4" />
-              <span>Download PPT ({orderedItems.length}/6)</span>
+              <span>Download PPT ({readyReportCount}/{totalReportCount})</span>
             </>
           )}
         </button>
@@ -204,6 +213,35 @@ export default function DataReportPage() {
           ))}
         </div>
       )}
+
+      <section className="space-y-4">
+        <div>
+          <h3 className="text-base font-bold text-slate-900">Additional Slides Included in PPT</h3>
+          <p className="mt-1 text-sm text-slate-600">
+            {exportableMeetingSlides.length} editable meeting slide
+            {exportableMeetingSlides.length === 1 ? '' : 's'} will be added after the report sections.
+            Edit them from the Additional Slides tab.
+          </p>
+        </div>
+        {exportableMeetingSlides.map((slide, index) => (
+          <section
+            key={slide.id}
+            className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs"
+          >
+            <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E6F3F6] text-[#006B81]">
+              Slide {REPORT_PAGE_ORDER.length + index + 1}
+            </span>
+            <h4 className="mt-2 text-sm font-bold text-slate-900">
+              {slide.title.trim() || 'Meeting Update'}
+            </h4>
+            {slide.content.trim() && (
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+                {slide.content}
+              </p>
+            )}
+          </section>
+        ))}
+      </section>
     </div>
   );
 }
