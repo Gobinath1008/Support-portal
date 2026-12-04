@@ -11,7 +11,7 @@ import {
 
 export const REPORT_PAGE_ORDER = [
   { key: 'defectSummary', label: 'Month-wise Defect Summary' },
-  { key: 'iop', filterKey: 'defectSummary', label: 'IOP (Top 5 Defect IOP Codes)' },
+  { key: 'iop', label: 'IOP (Top 5 Defect IOP Codes)' },
   { key: 'liveStatus', label: 'Live Stoppage Summary' },
   { key: 'releasedSummary', label: 'Released Summary' },
   { key: 'raisedVsReleased', label: 'Raised vs Released' },
@@ -118,7 +118,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
 
   // 2. IOP Top 5
   {
-    const { years, months, fromDate, toDate } = filters.defectSummary;
+    const { years, months, fromDate, toDate } = filters.iop;
     const filtered = filterRecords(records, { years, months, fromDate, toDate });
     const { totalDefects, topIops } = aggregateTopIopCodes(filtered);
     const top5Total = topIops.reduce((sum, item) => sum + item.count, 0);

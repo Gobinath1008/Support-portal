@@ -11,7 +11,7 @@ export default function IopPage() {
   const records = data?.records || [];
   const availableYears = useMemo(() => getAvailableYears(records), [records]);
 
-  const { years, months, fromDate, toDate } = filters.defectSummary;
+  const { years, months, fromDate, toDate } = filters.iop;
   const hasFilter = Boolean(years.length > 0 || months.length > 0 || fromDate || toDate);
 
   const filteredRecords = useMemo(() => {
@@ -48,8 +48,8 @@ export default function IopPage() {
           months={months}
           fromDate={fromDate}
           toDate={toDate}
-          onApply={(next) => updateTabFilter('defectSummary', next)}
-          onReset={() => resetTabFilter('defectSummary')}
+          onApply={(next) => updateTabFilter('iop', next)}
+          onReset={() => resetTabFilter('iop')}
           recordCount={filteredRecords.length}
         />
       )}
@@ -96,7 +96,7 @@ export default function IopPage() {
                 <thead className="bg-[#B7DDB0] text-[#245E37] font-semibold border-b border-white">
                   <tr>
                     <th className="px-4 py-3 text-center">Rank</th>
-                    <th className="px-4 py-3 text-center">IOP Code</th>
+                    <th className="px-4 py-3 text-left" style={{ fontFamily: 'Cambria, serif' }}>IOP Code</th>
                     <th className="px-4 py-3 text-center">Defect Count</th>
                     <th className="px-4 py-3 text-center">Share of Defects</th>
                   </tr>
@@ -112,7 +112,9 @@ export default function IopPage() {
                     top5Iops.map((item, index) => (
                       <tr key={item.iopCode} className={index % 2 === 0 ? 'bg-white' : 'bg-[#F4F8F2]'}>
                         <td className="px-4 py-3 font-medium text-slate-900">#{item.rank}</td>
-                        <td className="px-4 py-3 text-center text-[#245E37]">{item.iopCode}</td>
+                        <td className="px-4 py-3 text-left text-[#245E37]" style={{ fontFamily: 'Cambria, serif' }}>
+                          {item.iopCode}
+                        </td>
                         <td className="px-4 py-3 text-center tabular-nums text-[#245E37]">
                           {item.count.toLocaleString()}
                         </td>
@@ -124,7 +126,9 @@ export default function IopPage() {
                   )}
                   <tr className="bg-[#D9EAD3] font-bold text-[#245E37]">
                     <td className="px-4 py-3" />
-                    <td className="px-4 py-3 text-center">Top 5 Total</td>
+                    <td className="px-4 py-3 text-left" style={{ fontFamily: 'Cambria, serif' }}>
+                      Top 5 Total
+                    </td>
                     <td className="px-4 py-3 text-center tabular-nums">{top5Total.toLocaleString()}</td>
                     <td className="px-4 py-3 text-center tabular-nums">{top5SharePct}%</td>
                   </tr>

@@ -21,6 +21,7 @@ function loadSupportReviewFilters() {
     const parsed = JSON.parse(raw);
     return {
       defectSummary: { ...INITIAL_FILTERS.defectSummary, ...(parsed.defectSummary || {}) },
+      iop: { ...INITIAL_FILTERS.iop, ...(parsed.iop || {}) },
       liveStatus: { ...INITIAL_FILTERS.liveStatus, ...(parsed.liveStatus || {}) },
       releasedSummary: { ...INITIAL_FILTERS.releasedSummary, ...(parsed.releasedSummary || {}) },
       raisedVsReleased: { ...INITIAL_FILTERS.raisedVsReleased, ...(parsed.raisedVsReleased || {}) },
@@ -47,6 +48,7 @@ const DashboardContext = createContext(null);
 
 const INITIAL_FILTERS = {
   defectSummary: { years: [], months: [], fromDate: '', toDate: '' },
+  iop: { years: [], months: [], fromDate: '', toDate: '' },
   liveStatus: { years: [], months: [], fromDate: '', toDate: '' },
   releasedSummary: { years: [], months: [], fromDate: '', toDate: '' },
   raisedVsReleased: { years: [], months: [], fromDate: '', toDate: '' },

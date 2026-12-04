@@ -376,6 +376,7 @@ export async function exportReportToPpt(reportItems) {
   reportItems.forEach((item, idx) => {
     const slide = pptx.addSlide();
     slide.background = { color: SLIDE_BG };
+    const isIopPage = item.id === 'iop';
 
     let y = 0.38;
 
@@ -410,7 +411,7 @@ export async function exportReportToPpt(reportItems) {
           h: cardH,
           rectRadius: 0.14,
           fill: { color: WHITE },
-          line: { width: 0 },
+          line: isIopPage ? { color: '3F3F3F', width: 1.2 } : { width: 0 },
         });
 
         slide.addText(String(kpi.label || ''), {
@@ -532,7 +533,7 @@ export async function exportReportToPpt(reportItems) {
           bold: true,
           fontFace: FONT_FAMILY,
           fontSize: headers.length > 8 ? 8.5 : 10.5,
-          align: 'center',
+          align: h === 'IOP Code' ? 'left' : 'center',
           valign: 'middle',
           border: { pt: 1.5, color: WHITE },
         },
@@ -541,6 +542,7 @@ export async function exportReportToPpt(reportItems) {
       const bodyRows = rows.map((r, rIdx) =>
         r.map((cell, cIdx) => {
           const isFirstCol = cIdx === 0;
+          const isIopCodeCol = headers[cIdx] === 'IOP Code';
           const isLastCol = cIdx === headers.length - 1;
           const isTotalRow = rIdx === totalRowIdx;
           const isChangeRow = rIdx === changeRowIdx;
@@ -593,7 +595,7 @@ export async function exportReportToPpt(reportItems) {
               bold,
               fontFace: FONT_FAMILY,
               fontSize: headers.length > 8 ? 10 : 11,
-              align: isFirstCol ? 'left' : 'center',
+              align: isFirstCol || isIopCodeCol ? 'left' : 'center',
               valign: 'middle',
               border: { pt: 1.2, color: WHITE },
             },
@@ -608,7 +610,10 @@ export async function exportReportToPpt(reportItems) {
       const tableW = hasChart ? 4.65 : contentW;
       const firstColW = headers.length > 8 ? 0.9 : hasChart ? 1.15 : 1.75;
       const otherColW = (tableW - firstColW) / (headers.length - 1);
-      const colW = [firstColW, ...Array(headers.length - 1).fill(otherColW)];
+      const colW =
+        isIopPage && headers.length === 4
+          ? [1.1, 3.1, 2.4, 2.4]
+          : [firstColW, ...Array(headers.length - 1).fill(otherColW)];
 
       slide.addTable([headerRow, ...bodyRows], {
         x: marginX,
