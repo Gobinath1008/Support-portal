@@ -40,6 +40,7 @@ export default function MonthlyTicketTrackerPage() {
     if (!hasFilter) return null;
 
     const byMonth = new Map();
+    const byNature = new Map();
     let totalRaised = 0;
     let totalClosed = 0;
 
@@ -57,6 +58,17 @@ export default function MonthlyTicketTrackerPage() {
       entry.raised += 1;
       totalRaised += 1;
 
+      const natureName = (r.nat || '').trim() || 'Unspecified';
+      if (!byNature.has(natureName)) {
+        byNature.set(natureName, {
+          nature: natureName,
+          raised: 0,
+          released: 0,
+        });
+      }
+      const natureEntry = byNature.get(natureName);
+      natureEntry.raised += 1;
+
       if (
         (r.st || '').toLowerCase() === 'closed' &&
         r.ry === r.y &&
@@ -64,6 +76,7 @@ export default function MonthlyTicketTrackerPage() {
       ) {
         entry.closed += 1;
         totalClosed += 1;
+        natureEntry.released += 1;
       }
     }
 
@@ -75,6 +88,10 @@ export default function MonthlyTicketTrackerPage() {
         rate: row.raised > 0 ? (row.closed / row.raised) * 100 : 0,
       }));
 
+    const natureRows = Array.from(byNature.values()).sort(
+      (a, b) => b.raised - a.raised || a.nature.localeCompare(b.nature)
+    );
+
     const totalOpen = totalRaised - totalClosed;
     const totalRate = totalRaised > 0 ? (totalClosed / totalRaised) * 100 : 0;
 
@@ -84,6 +101,7 @@ export default function MonthlyTicketTrackerPage() {
       totalOpen,
       totalRate,
       monthRows,
+      natureRows,
     };
   }, [hasFilter, raisedRecords]);
 
@@ -129,6 +147,7 @@ export default function MonthlyTicketTrackerPage() {
           </p>
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <section className="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200">
@@ -209,6 +228,46 @@ export default function MonthlyTicketTrackerPage() {
             </div>
           </section>
         </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200">
+            <h3 className="text-base font-bold text-slate-900">Nature-wise Raised &amp; Released</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-3">Nature</th>
+                  <th className="px-5 py-3 text-right">Raised</th>
+                  <th className="px-5 py-3 text-right">Released</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {tracker.natureRows.map((row) => (
+                  <tr key={row.nature} className="hover:bg-slate-50">
+                    <td className="px-5 py-3 font-semibold text-slate-900">{row.nature}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-slate-800 font-medium">
+                      {row.raised.toLocaleString()}
+                    </td>
+                    <td className="px-5 py-3 text-right tabular-nums text-emerald-700 font-semibold">
+                      {row.released.toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="bg-slate-100/80 font-bold border-t border-slate-200">
+                  <td className="px-5 py-3 text-slate-900">Grand Total</td>
+                  <td className="px-5 py-3 text-right tabular-nums text-slate-900">
+                    {tracker.totalRaised.toLocaleString()}
+                  </td>
+                  <td className="px-5 py-3 text-right tabular-nums text-emerald-800">
+                    {tracker.totalClosed.toLocaleString()}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </>
       )}
     </div>
   );
