@@ -634,6 +634,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
         assignedDepartment: getStringValue(headerMapping.assignedDepartment) || getStringValue(headerMapping.department) || 'General',
         client: getStringValue(headerMapping.client) || 'Internal',
         module: getStringValue(headerMapping.module) || 'General',
+        iopCode: String(rawRow['IOP Code'] ?? rawRow['IOP'] ?? '').trim(),
+        nature: String(rawRow['Nature'] ?? '').trim(),
         supportResource: getStringValue(headerMapping.supportResource) || 'Unassigned',
         supActionTakenTime: supActionTakenTimeVal || (rawRow['Sup Action Taken Time'] ? String(rawRow['Sup Action Taken Time']) : undefined),
         status: rawStatusCol || statusVal,

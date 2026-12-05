@@ -4,7 +4,7 @@ import {
   RotateCcw,
   Download,
   Eye,
-  ChevronLeft,
+  ChevronLeft, 
   ChevronRight,
   Filter,
   Users,
@@ -610,9 +610,6 @@ export const AllTicketsPage: React.FC = () => {
                             </span>
                           )}
                         </div>
-                      </td>
-                      <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
-                        <StatusBadge status={t.ticketStatus || t.status} />
                       </td>
                       <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                         {t.department}

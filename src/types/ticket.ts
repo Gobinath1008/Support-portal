@@ -33,6 +33,8 @@ export interface Ticket {
   fromTicketsDetails?: boolean;
   priority: string;
   priorityType: string;
+  iopCode?: string;
+  nature?: string;
   department: string;
   assignedDepartment: string;
   client: string;

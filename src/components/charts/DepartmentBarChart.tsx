@@ -10,7 +10,7 @@ export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics,
   const maxCount = Math.max(...metrics.map(m => m.count), 1);
 
   return (
-    <div className="w-full h-72 overflow-y-auto pr-1.5 space-y-1.5 custom-scrollbar">
+    <div className="w-full flex-1 flex flex-col justify-between overflow-y-auto pr-1.5 gap-2 custom-scrollbar">
       {metrics.length === 0 ? (
         <div className="h-full flex items-center justify-center text-xs text-slate-400">
           No department data available
