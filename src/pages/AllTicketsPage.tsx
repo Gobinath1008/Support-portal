@@ -601,7 +601,6 @@ export const AllTicketsPage: React.FC = () => {
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                     Ticket No
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
