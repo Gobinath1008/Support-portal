@@ -17,7 +17,7 @@ export function normalizeHeader(header: string): string {
 // Alias lookup maps
 const ALIAS_MAP: Record<string, string[]> = {
   ticketNo: ['ticket no', 'ticket id', 'ticket #', 'ticket number', 'id', 'ticketid', 'ticket_no'],
-  raisedDate: ['raised date', 'created date', 'date raised', 'open date', 'logged date', 'created on', 'date created'],
+  raisedDate: ['raised date', 'raise date', 'created date', 'date raised', 'open date', 'logged date', 'created on', 'date created'],
   priority: [
     'priority type',
     'priority_type',

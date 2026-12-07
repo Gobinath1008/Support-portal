@@ -422,7 +422,10 @@ export const TargetDateManagementPage: React.FC = () => {
                     <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap tabular-nums">
                       {t.raisedDateFormatted}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                    <td
+                      className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap max-w-[180px] truncate"
+                      title={t.supportResource}
+                    >
                       {t.supportResource}
                     </td>
                     <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
