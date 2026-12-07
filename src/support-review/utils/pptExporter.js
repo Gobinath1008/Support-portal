@@ -1,4 +1,5 @@
 import PptxGenJS from 'pptxgenjs';
+import { loadClientInfo } from './clientInfoStorage';
 
 const FONT_FAMILY = 'Cambria';
 const FOREST_GREEN = '245E37';
@@ -85,6 +86,11 @@ function addCoverSlide(pptx) {
 }
 
 function addClientInfoSlide(pptx) {
+  const clientInfo = loadClientInfo();
+  const webTotal = clientInfo.webSupport + clientInfo.webDelivery + clientInfo.webImplementation;
+  const windowsTotal = clientInfo.windowsSupport;
+  const totalClients = webTotal + windowsTotal;
+
   const slide = pptx.addSlide();
   slide.background = { color: SLIDE_BG };
 
@@ -110,7 +116,7 @@ function addClientInfoSlide(pptx) {
     fill: { color: HEADER_LIGHT_GREEN },
     line: { width: 0 },
   });
-  slide.addText('47', {
+  slide.addText(String(totalClients), {
     x: 0.6,
     y: 2.0,
     w: 2.7,
@@ -148,7 +154,7 @@ function addClientInfoSlide(pptx) {
   slide.addText(
     [
       { text: 'Web\n', options: { fontSize: 22, bold: true, color: FOREST_GREEN } },
-      { text: '42 clients', options: { fontSize: 14, bold: false, color: MEDIUM_GREEN } },
+      { text: `${webTotal} clients`, options: { fontSize: 14, bold: false, color: MEDIUM_GREEN } },
     ],
     {
       x: 3.9,
@@ -162,9 +168,9 @@ function addClientInfoSlide(pptx) {
   );
 
   const webCards = [
-    { x: 5.15, num: '24', label: 'Support', amc: '10 under AMC' },
-    { x: 6.6, num: '3', label: 'Delivery', amc: null },
-    { x: 8.05, num: '15', label: 'Implementation', amc: null },
+    { x: 5.15, num: String(clientInfo.webSupport), label: 'Support', amc: `${clientInfo.webSupportAmc} under AMC` },
+    { x: 6.6, num: String(clientInfo.webDelivery), label: 'Delivery', amc: null },
+    { x: 8.05, num: String(clientInfo.webImplementation), label: 'Implementation', amc: null },
   ];
 
   webCards.forEach((c) => {
@@ -241,7 +247,7 @@ function addClientInfoSlide(pptx) {
   slide.addText(
     [
       { text: 'Windows\n', options: { fontSize: 22, bold: true, color: FOREST_GREEN } },
-      { text: '5 clients', options: { fontSize: 14, bold: false, color: MEDIUM_GREEN } },
+      { text: `${windowsTotal} clients`, options: { fontSize: 14, bold: false, color: MEDIUM_GREEN } },
     ],
     {
       x: 3.9,
@@ -264,7 +270,7 @@ function addClientInfoSlide(pptx) {
     fill: { color: WHITE },
     line: { width: 0 },
   });
-  slide.addText('5', {
+  slide.addText(String(clientInfo.windowsSupport), {
     x: 5.15,
     y: 3.63,
     w: 1.35,
@@ -298,7 +304,7 @@ function addClientInfoSlide(pptx) {
     fill: { color: AMBER_PILL },
     line: { width: 0 },
   });
-  slide.addText('2 under AMC', {
+  slide.addText(`${clientInfo.windowsSupportAmc} under AMC`, {
     x: 5.25,
     y: 4.63,
     w: 1.15,

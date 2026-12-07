@@ -18,8 +18,10 @@ import {
   CalendarCheck,
   ArrowLeft,
   Layers,
+  Users,
 } from 'lucide-react';
 import { DashboardProvider, useDashboard } from './context/DashboardContext';
+import ClientDetailsPage from './pages/ClientDetailsPage';
 import Page3DefectSummary from './pages/Page3DefectSummary';
 import ReleasedSummaryPage from './pages/ReleasedSummaryPage';
 import ReleaseStatusPage from './pages/ReleaseStatusPage';
@@ -31,6 +33,7 @@ import IopPage from './pages/IopPage';
 import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
 
 const NAV_ITEMS = [
+  { id: 'client-details', label: 'Client Details', icon: Users },
   { id: 'defect-summary', label: 'Month-wise Defect Summary', icon: BarChart3, filterKey: 'defectSummary' },
   { id: 'iop', label: 'IOP List', icon: Layers, filterKey: 'iop' },
   { id: 'release-status', label: 'Live Stoppage Summary', icon: PackageCheck, filterKey: 'liveStatus' },
@@ -88,6 +91,8 @@ function SupportReviewLayout({ onBack }) {
 
   const renderPage = () => {
     switch (activeTab) {
+      case 'client-details':
+        return <ClientDetailsPage />;
       case 'release-status':
         return <ReleaseStatusPage />;
       case 'released-summary':
