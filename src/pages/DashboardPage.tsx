@@ -171,14 +171,20 @@ export const DashboardPage: React.FC = () => {
           title="Live Stoppage"
           value={dashboardKpis.liveStoppage}
           icon={AlertOctagon}
-          onClick={() => setActivePage('live-monitoring')}
+          onClick={() => {
+            setFilters({ ...INITIAL_FILTERS, status: 'ALL', liveStoppage: 'Yes' } as typeof INITIAL_FILTERS);
+            setActivePage('all-tickets');
+          }}
         />
 
         <KpiCard
           title="Temp Sol Given"
           value={dashboardKpis.tempSolution}
           icon={Wrench}
-          onClick={() => setActivePage('live-monitoring')}
+          onClick={() => {
+            setFilters({ ...INITIAL_FILTERS, status: 'ALL', temporarySolution: 'Yes' } as typeof INITIAL_FILTERS);
+            setActivePage('all-tickets');
+          }}
         />
 
         <KpiCard

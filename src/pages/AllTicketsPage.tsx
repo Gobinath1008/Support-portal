@@ -22,6 +22,7 @@ export const AllTicketsPage: React.FC = () => {
   const {
     tickets,
     allSupportTickets,
+    ticketsDetailsAll,
     rawHeaders,
     filters,
     setFilters,
@@ -29,10 +30,15 @@ export const AllTicketsPage: React.FC = () => {
     setSelectedTicket,
   } = useTickets();
 
+  const isLiveStoppageDrilldown = (filters as { liveStoppage?: string }).liveStoppage === 'Yes';
+  const isTempSolDrilldown = (filters as { temporarySolution?: string }).temporarySolution === 'Yes';
+
   // When drilling down from Dashboard Department-wise Tickets (assignedDepartment filter),
-  // use the active open `tickets` list so counts match Dashboard 100%
-  const sourceTickets =
-    filters.assignedDepartment !== 'ALL'
+  // use the active open `tickets` list so counts match Dashboard 100%;
+  // when drilling down from Live Stoppage or Temp Sol Given KPI, use `ticketsDetailsAll` so all 127 / 51 match.
+  const sourceTickets = isLiveStoppageDrilldown || isTempSolDrilldown
+    ? (ticketsDetailsAll.length > 0 ? ticketsDetailsAll : tickets)
+    : filters.assignedDepartment !== 'ALL'
       ? tickets
       : allSupportTickets.length > 0
         ? allSupportTickets
@@ -115,6 +121,20 @@ export const AllTicketsPage: React.FC = () => {
       if (filters.assignedDepartment !== 'ALL') {
         const curDept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
         if (curDept !== filters.assignedDepartment) return false;
+      }
+
+      // 3c. Live Stoppage (from Dashboard Live Stoppage click)
+      if (isLiveStoppageDrilldown && !t.isLiveStoppage) {
+        return false;
+      }
+
+      // 3d. Temp Sol Given (from Dashboard Temp Sol Given click: Live Stoppage + Temp Sol Given)
+      if (isTempSolDrilldown) {
+        if (!t.isLiveStoppage) return false;
+        const ts = (t.temporarySolution || '').trim().toLowerCase();
+        if (!ts || ts === 'no' || ts === 'n' || ts === 'false' || ts === '-' || ts === 'na' || ts === 'n/a') {
+          return false;
+        }
       }
 
       // 4. Client
@@ -216,6 +236,8 @@ export const AllTicketsPage: React.FC = () => {
     filters.priority !== 'ALL' ||
     filters.department !== 'ALL' ||
     filters.assignedDepartment !== 'ALL' ||
+    isLiveStoppageDrilldown ||
+    isTempSolDrilldown ||
     filters.client !== 'ALL' ||
     filters.module !== 'ALL' ||
     filters.status !== 'ALL' ||
@@ -227,6 +249,8 @@ export const AllTicketsPage: React.FC = () => {
     ...(filters.search ? [{ label: 'Search', value: `"${filters.search}"`, onRemove: () => { setFilters(p => ({ ...p, search: '' })); setCurrentPage(1); } }] : []),
     ...(filters.priority !== 'ALL' ? [{ label: 'Priority', value: filters.priority, onRemove: () => { setFilters(p => ({ ...p, priority: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.assignedDepartment !== 'ALL' ? [{ label: 'Current Dept', value: filters.assignedDepartment, onRemove: () => { setFilters(p => ({ ...p, assignedDepartment: 'ALL', status: 'ALL' })); setCurrentPage(1); } }] : []),
+    ...(isLiveStoppageDrilldown ? [{ label: 'Live Stoppage', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, liveStoppage: undefined })); setCurrentPage(1); } }] : []),
+    ...(isTempSolDrilldown ? [{ label: 'Temp Sol Given', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, temporarySolution: undefined })); setCurrentPage(1); } }] : []),
     ...(filters.department !== 'ALL' ? [{ label: 'Dept', value: filters.department, onRemove: () => { setFilters(p => ({ ...p, department: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.client !== 'ALL' ? [{ label: 'Client', value: filters.client, onRemove: () => { setFilters(p => ({ ...p, client: 'ALL' })); setCurrentPage(1); } }] : []),
     ...(filters.module !== 'ALL' ? [{ label: 'Module', value: filters.module, onRemove: () => { setFilters(p => ({ ...p, module: 'ALL' })); setCurrentPage(1); } }] : []),

@@ -106,7 +106,7 @@ export function computeDashboardKpis(
   const liveActive = tickets.filter(isTicketLiveOrActive).length;
   const tdSource =
     ticketsDetailsAll && ticketsDetailsAll.length > 0
-      ? ticketsDetailsAll.filter(t => !isExcludedStatus(t.ticketStatus))
+      ? ticketsDetailsAll
       : tickets;
   const liveStoppage = tdSource.filter(isTicketLiveStoppage).length;
   const tempSolution = tdSource.filter(t => isTicketLiveStoppage(t) && hasTemporarySolution(t)).length;
