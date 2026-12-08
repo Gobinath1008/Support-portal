@@ -833,14 +833,14 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Type</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Escalated On</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[200px]">Description</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Responsible Team</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap bg-[#006B81] text-white">
                     Current Dept (Live)
                   </th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Sheet Status</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Escalated On</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                  <th className="py-3 px-3 border-r border-slate-800 min-w-[200px]">Description</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Responsible Team</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap bg-[#006B81] text-white">
                     Current Status (Live)
                   </th>
@@ -875,6 +875,14 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     <td className="py-2.5 px-3 border-r border-[#E5ECF6] whitespace-nowrap">
                       <PriorityBadge priority={t.priority} />
                     </td>
+                    {/* Current Department (Live) */}
+                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap bg-[#F8FCFD]">
+                      <span className="font-bold text-slate-900">{t.currentDepartment}</span>
+                    </td>
+                    {/* Sheet Status */}
+                    <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
+                      {t.status}
+                    </td>
                     <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
                       {t.escalatedOn}
                     </td>
@@ -886,14 +894,6 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     </td>
                     <td className="py-2.5 px-3 font-semibold text-slate-800 border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.responsibleTeam}
-                    </td>
-                    {/* Current Department (Live) */}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap bg-[#F8FCFD]">
-                      <span className="font-bold text-slate-900">{t.currentDepartment}</span>
-                    </td>
-                    {/* Sheet Status */}
-                    <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
-                      {t.status}
                     </td>
                     {/* Current Status (Live) */}
                     <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap bg-[#F8FCFD]">

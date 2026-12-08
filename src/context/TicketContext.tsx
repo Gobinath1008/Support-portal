@@ -496,8 +496,8 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [fileMeta, setFileMeta] = useState<FileMeta | null>(cachedSession.fileMeta);
   const [warnings, setWarnings] = useState<string[]>(cachedSession.warnings);
 
-  const [activePage, setActivePageInternal] = useState<PageId>(cachedSession.activePage);
-  const [pageHistory, setPageHistory] = useState<PageId[]>([cachedSession.activePage || 'dashboard']);
+  const [activePage, setActivePageInternal] = useState<PageId>('dashboard');
+  const [pageHistory, setPageHistory] = useState<PageId[]>(['dashboard']);
 
   const setActivePage = useCallback((page: PageId) => {
     setActivePageInternal(page);
