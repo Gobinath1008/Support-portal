@@ -602,6 +602,7 @@ export const AllTicketsPage: React.FC = () => {
                     Ticket No
                   </th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
@@ -635,7 +636,10 @@ export const AllTicketsPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
-                        {t.department}
+                        {t.assignedDepartment || t.department}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                        {t.ticketStatus || '—'}
                       </td>
                       <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                         {t.raisedDateFormatted}

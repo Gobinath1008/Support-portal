@@ -707,7 +707,7 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
           ...tdTicket,
           fromTicketsDetails: true,
           status: saMatch.status || tdTicket.status,
-          ticketStatus: tdTicket.ticketStatus || tdTicket.status,
+          ticketStatus: saMatch.ticketStatus || tdTicket.ticketStatus || tdTicket.status,
           assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,
           supActionTakenTime: saMatch.supActionTakenTime || tdTicket.supActionTakenTime,
           priorityDate: tdTicket.priorityDate ?? saMatch.priorityDate,
