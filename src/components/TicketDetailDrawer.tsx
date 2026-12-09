@@ -11,7 +11,21 @@ import {
 import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from './StatusBadge';
 import { PriorityBadge } from './PriorityBadge';
-import { formatDateToDisplay } from '../utils/excelParser';
+import { formatDateToDisplay, parseDateToMidnight } from '../utils/excelParser';
+
+function formatRawFieldValue(key: string, val: unknown): string {
+  if (val === null || val === undefined || val === '') return '—';
+  const str = String(val).trim();
+  if (!str) return '—';
+  const lowerKey = key.toLowerCase();
+  const isDateKey = lowerKey.includes('date') || lowerKey.includes('parsed');
+  const num = Number(str);
+  if (!isNaN(num) && num >= 35000 && num <= 70000 && (isDateKey || /^\d{5}(\.\d+)?$/.test(str))) {
+    const parsed = parseDateToMidnight(num);
+    if (parsed) return formatDateToDisplay(parsed);
+  }
+  return str;
+}
 
 export const TicketDetailDrawer: React.FC = () => {
   const { selectedTicket, setSelectedTicket, rawHeaders } = useTickets();
@@ -44,7 +58,7 @@ export const TicketDetailDrawer: React.FC = () => {
       if (!standardKnownKeys.has(lower) && val !== null && val !== undefined && val !== '') {
         extraEntries.push({
           label: key,
-          value: String(val),
+          value: formatRawFieldValue(key, val),
         });
       }
     });
@@ -198,13 +212,13 @@ export const TicketDetailDrawer: React.FC = () => {
               <div>
                 <span className="text-slate-400 block mb-0.5">Dev Start Date</span>
                 <span className="font-medium text-slate-800">
-                  {String(t.rawRow['Dev Start Date'] || '—')}
+                  {formatRawFieldValue('Dev Start Date', t.rawRow['Dev Start Date'])}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 block mb-0.5">Dev Completion Date</span>
                 <span className="font-medium text-slate-800">
-                  {String(t.rawRow['Dev Completion Date'] || '—')}
+                  {formatRawFieldValue('Dev Completion Date', t.rawRow['Dev Completion Date'])}
                 </span>
               </div>
             </div>
@@ -278,13 +292,13 @@ export const TicketDetailDrawer: React.FC = () => {
               <div>
                 <span className="text-slate-400 block mb-0.5">Deployed Date</span>
                 <span className="font-medium text-slate-800">
-                  {String(t.rawRow['Deployed Date'] || '—')}
+                  {formatRawFieldValue('Deployed Date', t.rawRow['Deployed Date'])}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 block mb-0.5">Closure Date</span>
                 <span className="font-medium text-slate-800">
-                  {String(t.rawRow['Closure Date'] || '—')}
+                  {formatRawFieldValue('Closure Date', t.rawRow['Closure Date'])}
                 </span>
               </div>
               <div>
