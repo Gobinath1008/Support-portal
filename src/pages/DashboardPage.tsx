@@ -117,6 +117,8 @@ export const DashboardPage: React.FC = () => {
       .map(([iopCode, count], idx) => ({ rank: idx + 1, iopCode, count }));
   }, [allSupportTickets, iopSelectedYears, iopSelectedMonths]);
 
+  const monthModuleMatrix = useMemo(() => computeMonthModuleMatrix(tickets), [tickets]);
+
   if (tickets.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-slate-200 p-8 sm:p-12 max-w-xl mx-auto mt-10 text-center">
@@ -150,8 +152,6 @@ export const DashboardPage: React.FC = () => {
   }
 
   const supportAgingTotal = agingBuckets.reduce((acc, b) => acc + b.count, 0);
-
-  const monthModuleMatrix = useMemo(() => computeMonthModuleMatrix(tickets), [tickets]);
 
   return (
     <div className="space-y-4">
