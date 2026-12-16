@@ -169,7 +169,7 @@ export default function ReleasedSummaryPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm text-left">
-                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                <thead className="bg-slate-900 text-[11px] font-semibold uppercase tracking-wider text-white border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-3 whitespace-nowrap">Month</th>
                     {PAGE4_MODULES.map((mod) => (
@@ -177,7 +177,7 @@ export default function ReleasedSummaryPage() {
                         {mod}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right bg-slate-100/70 whitespace-nowrap">
+                    <th className="px-4 py-3 text-right whitespace-nowrap">
                       Grand Total
                     </th>
                   </tr>

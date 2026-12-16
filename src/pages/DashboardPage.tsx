@@ -8,13 +8,17 @@ import {
   AlertOctagon,
   Upload,
   Download,
+  History,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
+import type { Ticket as TicketT } from '../types/ticket';
 import { KpiCard } from '../components/KpiCard';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
-import { computeMonthModuleMatrix } from '../utils/ticketMetrics';
+import { computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -119,6 +123,82 @@ export const DashboardPage: React.FC = () => {
 
   const monthModuleMatrix = useMemo(() => computeMonthModuleMatrix(tickets), [tickets]);
 
+  // Action Pending - Aging: department selector ('SUPPORT' = Support Team default, 'ALL' = every department)
+  const [agingDept, setAgingDept] = useState<string>('SUPPORT');
+  const selectedAgingBuckets = useMemo(() => {
+    if (agingDept === 'SUPPORT') return agingBuckets;
+    if (agingDept === 'ALL') return computeAgingBuckets(tickets);
+    return computeAgingBuckets(tickets, { department: agingDept });
+  }, [agingDept, agingBuckets, tickets]);
+
+  // Previous week: from (today - 7 days) up to today
+  const previousWeek = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const from = new Date(today);
+    from.setDate(today.getDate() - 7);
+    const fromMs = from.getTime();
+    const toMs = today.getTime() + 86400000 - 1;
+    const ymd = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const fromYmd = ymd(from);
+    const toYmd = ymd(today);
+    const source = allSupportTickets && allSupportTickets.length > 0 ? allSupportTickets : tickets;
+
+    const inMap = new Map<string, TicketT>();
+    const outMap = new Map<string, TicketT>();
+    source.forEach(t => {
+      const key = (t.ticketNo || '').trim().toLowerCase();
+      if (!key) return;
+      if (t.raisedDate) {
+        const ms = t.raisedDate.getTime();
+        if (ms >= fromMs && ms <= toMs) inMap.set(key, t);
+      }
+      if (t.closedDateYMD && t.closedDateYMD >= fromYmd && t.closedDateYMD <= toYmd) outMap.set(key, t);
+    });
+    const isClosedT = (t: TicketT) => ['closed', 'close'].includes((t.status || '').toLowerCase().trim());
+    const inList = Array.from(inMap.values());
+    const closedList = inList.filter(isClosedT);
+    const openList = inList.filter(t => !isClosedT(t));
+    const received = inList.length;
+    const closed = closedList.length;
+    const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    return {
+      received,
+      closedOut: outMap.size,
+      open: received - closed,
+      closed,
+      label: `${fmt(from)} – ${fmt(today)}`,
+      lists: { in: inList, out: Array.from(outMap.values()), open: openList, closed: closedList },
+    };
+  }, [allSupportTickets, tickets]);
+
+  const openPrevWeekList = (title: string, list: TicketT[]) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const withDays = list.map(t => ({
+      ...t,
+      daysPending: t.raisedDate ? Math.max(0, Math.floor((today.getTime() - t.raisedDate.getTime()) / 86400000)) : 0,
+    }));
+    const deptCounts: Record<string, number> = {};
+    withDays.forEach(t => {
+      const d = t.assignedDepartment || t.department || 'General';
+      deptCounts[d] = (deptCounts[d] || 0) + 1;
+    });
+    const primary = Object.entries(deptCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+    setSelectedAgingBucket({
+      label: title,
+      minDays: 0,
+      maxDays: 7,
+      count: withDays.length,
+      sharePercent: 100,
+      primaryDepartment: primary,
+      color: '#006B81',
+      tickets: withDays,
+      titleOverride: `Previous Week (${previousWeek.label}) – ${title}`,
+    });
+  };
+
   if (tickets.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-slate-200 p-8 sm:p-12 max-w-xl mx-auto mt-10 text-center">
@@ -151,7 +231,7 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  const supportAgingTotal = agingBuckets.reduce((acc, b) => acc + b.count, 0);
+  const supportAgingTotal = selectedAgingBuckets.reduce((acc, b) => acc + b.count, 0);
 
   return (
     <div className="space-y-4">
@@ -210,6 +290,46 @@ export const DashboardPage: React.FC = () => {
           icon={AlertTriangle}
           onClick={() => setActivePage('overdue-tickets')}
         />
+      </div>
+
+      {/* Previous Week Tickets (today - 7 days) */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <History className="w-4 h-4 text-[#006B81]" />
+            <h3 className="text-sm font-bold text-slate-900">Previous Week Tickets</h3>
+            <span className="text-[11px] font-semibold text-slate-500">({previousWeek.label})</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActivePage('daily-reports')}
+            className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            View <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in)} className="rounded-lg border border-slate-200 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase">
+              <LogIn className="w-3.5 h-3.5 text-[#006B81]" /> Tickets In (Raised)
+            </div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{previousWeek.received}</div>
+          </div>
+          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Tickets Out (Closed)', previousWeek.lists.out)} className="rounded-lg border border-slate-200 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase">
+              <LogOut className="w-3.5 h-3.5 text-slate-900" /> Tickets Out (Closed)
+            </div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{previousWeek.closedOut}</div>
+          </div>
+          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Open (of Raised)', previousWeek.lists.open)} className="rounded-lg border border-[#006B81]/20 bg-[#E6F3F6] p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
+            <div className="text-[11px] font-semibold text-[#006B81] uppercase">Open (of Raised)</div>
+            <div className="text-2xl font-bold text-[#006B81] tabular-nums mt-1">{previousWeek.open}</div>
+          </div>
+          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Closed (of Raised)', previousWeek.lists.closed)} className="rounded-lg bg-slate-900 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
+            <div className="text-[11px] font-semibold text-slate-300 uppercase">Closed (of Raised)</div>
+            <div className="text-2xl font-bold text-white tabular-nums mt-1">{previousWeek.closed}</div>
+          </div>
+        </div>
       </div>
 
       {/* 2. Main Analytics: Department Breakdown & Action Pending Aging */}
@@ -420,17 +540,38 @@ export const DashboardPage: React.FC = () => {
           {/* Compact Action Pending - Aging (Support Team) */}
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-100">
-              <h2 className="text-sm font-bold text-slate-900">
-                Action Pending - Aging (Support Team)
-              </h2>
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="text-sm font-bold text-slate-900 whitespace-nowrap">Action Pending - Aging</h2>
+                <select
+                  value={agingDept}
+                  onChange={e => setAgingDept(e.target.value)}
+                  className="h-7 max-w-[180px] px-2 rounded-md border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006B81] cursor-pointer"
+                  title="Select department"
+                >
+                  <option value="SUPPORT">Support Team</option>
+                  <option value="ALL">All Departments</option>
+                  {departmentMetrics
+                    .filter(d => !['support', 'support pending'].includes(d.department.toLowerCase().trim()))
+                    .map(d => (
+                      <option key={d.department} value={d.department}>
+                        {d.department}
+                      </option>
+                    ))}
+                </select>
+              </div>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums">
                 {supportAgingTotal} Pending
               </span>
             </div>
 
             <SupportAgingBarChart
-              buckets={agingBuckets}
-              onBucketClick={bucket => setSelectedAgingBucket(bucket)}
+              buckets={selectedAgingBuckets}
+              onBucketClick={bucket =>
+                setSelectedAgingBucket({
+                  ...bucket,
+                  scopeLabel: agingDept === 'SUPPORT' ? 'Support Team' : agingDept === 'ALL' ? 'All Departments' : agingDept,
+                })
+              }
             />
           </div>
         </div>
@@ -467,7 +608,7 @@ export const DashboardPage: React.FC = () => {
                     {mod}
                   </th>
                 ))}
-                <th className="py-2.5 px-3.5 whitespace-nowrap text-center bg-[#006B81] text-white sticky right-0 z-30 min-w-[80px]">
+                <th className="py-2.5 px-3.5 whitespace-nowrap text-center bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
                   Total
                 </th>
               </tr>
@@ -491,7 +632,7 @@ export const DashboardPage: React.FC = () => {
                       </td>
                     );
                   })}
-                  <td className="py-2.5 px-3.5 text-center font-bold text-slate-900 bg-[#F8FCFD] border-l border-slate-200 tabular-nums sticky right-0 z-10">
+                  <td className="py-2.5 px-3.5 text-center font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
                     {row.total}
                   </td>
                 </tr>
@@ -509,7 +650,7 @@ export const DashboardPage: React.FC = () => {
                       {monthModuleMatrix.moduleTotals[mod] || 0}
                     </td>
                   ))}
-                  <td className="py-2.5 px-3.5 text-center bg-[#006B81] text-white tabular-nums sticky right-0 z-30">
+                  <td className="py-2.5 px-3.5 text-center bg-slate-900 text-white tabular-nums sticky right-0 z-30">
                     {monthModuleMatrix.grandTotal}
                   </td>
                 </tr>
@@ -550,7 +691,7 @@ export const DashboardPage: React.FC = () => {
                     {mod}
                   </th>
                 ))}
-                <th className="py-2.5 px-3.5 whitespace-nowrap text-center bg-[#006B81] text-white sticky right-0 z-30 min-w-[80px]">
+                <th className="py-2.5 px-3.5 whitespace-nowrap text-center bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
                   Total
                 </th>
               </tr>
@@ -589,7 +730,7 @@ export const DashboardPage: React.FC = () => {
                         </td>
                       );
                     })}
-                    <td className="py-2.5 px-3.5 text-center font-bold text-slate-900 bg-[#F8FCFD] border-l border-slate-200 tabular-nums sticky right-0 z-10">
+                    <td className="py-2.5 px-3.5 text-center font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
                       {row.total}
                     </td>
                   </tr>
@@ -607,7 +748,7 @@ export const DashboardPage: React.FC = () => {
                       {monthModuleMatrix.moduleTotals[mod] || 0}
                     </td>
                   ))}
-                  <td className="py-2.5 px-3.5 text-center bg-[#006B81] text-white tabular-nums sticky right-0 z-30">
+                  <td className="py-2.5 px-3.5 text-center bg-slate-900 text-white tabular-nums sticky right-0 z-30">
                     {monthModuleMatrix.grandTotal}
                   </td>
                 </tr>

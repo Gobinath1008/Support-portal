@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { saveTempSolRegistryFromWorkbook } from './tempSolRegistry';
 import { Ticket, ValidationResult, FileMeta, TargetDateAuditEntry } from '../types/ticket';
 import { isExcludedStatus } from './statusUtils';
 
@@ -257,6 +258,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   const arrayBuffer = await file.arrayBuffer();
   // Read without cellDates: true so Excel serial numbers stay exact (avoids UTC/10s rounding shifting dates by -1 day)
   const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+  // Side data: Client-wise Temp Sol Registry sheet (optional)
+  saveTempSolRegistryFromWorkbook(workbook);
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     return {
@@ -525,6 +528,12 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
         }
       });
 
+      const closedRaw = rawRow['Closed Date'] ?? rawRow['Close Date'];
+      const closedDateYMD = closedRaw ? formatDateToYMD(parseDateToMidnight(closedRaw, refYear)) : '';
+      const lastUpdRaw = rawRow['Last Updated Date'] ?? rawRow['Last Update Date'] ?? rawRow['Last Updated On'];
+      const lastUpdParsed = lastUpdRaw ? parseDateToMidnight(lastUpdRaw, refYear) : null;
+      const lastUpdatedFormatted = lastUpdParsed ? formatDateToDisplay(lastUpdParsed) : (lastUpdRaw ? String(lastUpdRaw).trim() : '');
+
       const statusVal = getStringValue(headerMapping.status) || 'Open';
       const rawStatusCol = rawRow['Status'] ? String(rawRow['Status']).trim() : '';
       const isRowExcluded = isExcludedStatus(statusVal) || Boolean(rawStatusCol && isExcludedStatus(rawStatusCol));
@@ -658,6 +667,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
         qa2TargetDate: parsedQa2Target,
         qa2RevisedDate: parsedQa2Revised,
         rawRow,
+        closedDateYMD,
+        lastUpdatedFormatted,
       };
 
       if (isRecentRow && isOpenOrClosed) {
@@ -706,6 +717,10 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
         mergedMap.set(key, {
           ...tdTicket,
           fromTicketsDetails: true,
+          // Priority shown in lists comes from Support Analysis 'Priority' (Low/High/Critical);
+          // Tickets Details 'Priority Type' stays in priorityType.
+          priority: saMatch.priority || tdTicket.priority,
+          lastUpdatedFormatted: saMatch.lastUpdatedFormatted || tdTicket.lastUpdatedFormatted,
           status: saMatch.status || tdTicket.status,
           ticketStatus: saMatch.ticketStatus || tdTicket.ticketStatus || tdTicket.status,
           assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,

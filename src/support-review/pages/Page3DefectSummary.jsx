@@ -158,7 +158,7 @@ export default function Page3DefectSummary() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-3">Month</th>
                     {PAGE3_MODULES.map((mod) => (
@@ -166,7 +166,7 @@ export default function Page3DefectSummary() {
                         {mod}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right bg-slate-100/70">Monthly Total</th>
+                    <th className="px-4 py-3 text-right">Monthly Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

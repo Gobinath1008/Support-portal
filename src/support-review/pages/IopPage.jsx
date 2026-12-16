@@ -97,7 +97,7 @@ export default function IopPage() {
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#B7DDB0] text-[#245E37] font-semibold border-b border-white">
+                <thead className="bg-slate-900 text-white font-semibold">
                   <tr>
                     <th className="px-4 py-3 text-center">Rank</th>
                     <th className="px-4 py-3 text-left" style={{ fontFamily: 'Cambria, serif' }}>IOP Code</th>

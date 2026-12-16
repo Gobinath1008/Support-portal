@@ -169,7 +169,7 @@ export default function ReleaseStatusPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-emerald-900 text-white text-xs font-semibold uppercase tracking-wider">
+                <thead className="bg-slate-900 text-white text-xs font-semibold uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3">Raised Month</th>
                     <th className="px-5 py-3 text-center">Pending for Temp Sol</th>

@@ -37,10 +37,11 @@ export const AgingDrillDownModal: React.FC = () => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-900">
-                Action Pending (Support Team) – {selectedAgingBucket.label}
+                {selectedAgingBucket.titleOverride ||
+                  `Action Pending (${selectedAgingBucket.scopeLabel || 'Support Team'}) – ${selectedAgingBucket.label}`}
               </h2>
               <p className="text-xs text-slate-500">
-                {selectedAgingBucket.count} tickets pending action • Primary Dept:{' '}
+                {selectedAgingBucket.count} tickets{selectedAgingBucket.titleOverride ? '' : ' pending action'} • Primary Dept:{' '}
                 <span className="font-semibold text-slate-700">
                   {selectedAgingBucket.primaryDepartment}
                 </span>
@@ -99,7 +100,7 @@ export const AgingDrillDownModal: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[45px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                     <button
-                      onClick={() => setSelectedTicket(t)}
+                      onClick={() => { setSelectedAgingBucket(null); setSelectedTicket(t); }}
                       className="text-[#006B81] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                     >
                       {t.ticketNo}
@@ -121,7 +122,7 @@ export const AgingDrillDownModal: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 text-right whitespace-nowrap">
                     <button
-                      onClick={() => setSelectedTicket(t)}
+                      onClick={() => { setSelectedAgingBucket(null); setSelectedTicket(t); }}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />

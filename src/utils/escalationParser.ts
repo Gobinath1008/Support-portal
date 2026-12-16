@@ -125,7 +125,8 @@ function parseEscalationSheet(
 
 
 
-    const priority = tdMatch?.priority || saMatch?.priority || rawPriority;
+    // Priority from Support Analysis 'Priority' (Low/High/Critical) first
+    const priority = saMatch?.priority || tdMatch?.priority || rawPriority;
     const publishDateStr = tdMatch?.publishDate ? formatDateToDisplay(tdMatch.publishDate) : '—';
     const targetDate = publishDateStr;
 
@@ -306,7 +307,7 @@ export function syncEscalationWithMainTickets(
       return {
         ...e,
         isMatchedWithMain: Boolean(saMatch || tdMatch),
-        priority: tdMatch?.priority || saMatch?.priority || e.priority,
+        priority: saMatch?.priority || tdMatch?.priority || e.priority,
         targetDate: publishDateStr || '—',
         currentStatus: saMatch?.status || tdMatch?.ticketStatus || e.currentStatus,
         currentDepartment: saMatch?.assignedDepartment || tdMatch?.assignedDepartment || saMatch?.department || e.currentDepartment,

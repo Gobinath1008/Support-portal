@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Calendar,
   BarChart3,
+  ClipboardList,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 
@@ -105,6 +106,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
               }`}
             />
             {!collapsed && <span className="truncate">Dashboard</span>}
+          </button>
+
+          {/* Client-wise Temp Sol Registry */}
+          <button
+            onClick={() => setActivePage('temp-sol-registry')}
+            title="Client-wise Registry"
+            className={`w-full flex items-center transition-colors cursor-pointer ${
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+            } ${
+              activePage === 'temp-sol-registry'
+                ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
+                : 'text-slate-700 hover:bg-slate-100 font-medium'
+            }`}
+          >
+            <ClipboardList
+              className={`w-4 h-4 shrink-0 ${
+                activePage === 'temp-sol-registry' ? 'text-[#006B81]' : 'text-slate-500'
+              }`}
+            />
+            {!collapsed && <span className="truncate">Client-wise Registry</span>}
           </button>
 
           {/* 2. Escalation Dashboard */}

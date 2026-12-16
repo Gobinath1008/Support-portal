@@ -32,6 +32,7 @@ export function exportTicketsToExcel(tickets: Ticket[], rawHeaders: string[], ba
     rows = tickets.map(t => ({
       'Ticket No': t.ticketNo,
       'Raised Date': t.raisedDateFormatted,
+      'Last Updated Date': t.lastUpdatedFormatted || '',
       'Priority': t.priority,
       'Department': t.department,
       'Assigned Department': t.assignedDepartment,

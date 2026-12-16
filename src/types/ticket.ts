@@ -63,6 +63,8 @@ export interface Ticket {
   qa2RevisedDate: Date | null;
   targetDatesMeta?: TicketTargetDates;
   rawRow: Record<string, unknown>;
+  lastUpdatedFormatted?: string; // 'Last Updated Date' (display format, e.g. 14 Aug 2025)
+  closedDateYMD?: string; // 'Closed Date' column as YYYY-MM-DD (kept even when rawRow is stripped)
 }
 
 export interface AgingBucket {
@@ -74,6 +76,8 @@ export interface AgingBucket {
   primaryDepartment: string;
   color: string;
   tickets: Array<Ticket & { daysPending: number }>;
+  scopeLabel?: string;
+  titleOverride?: string; // full modal title (used by non-aging drill-downs, e.g. Previous Week) // e.g. 'Support Team', 'All Departments', 'Development'
 }
 
 export interface OverdueRecord {
@@ -126,6 +130,7 @@ export interface FilterState {
 
 export type PageId =
   | 'dashboard'
+  | 'temp-sol-registry'
   | 'escalation-dashboard'
   | 'escalation-wednesday'
   | 'escalation-friday'

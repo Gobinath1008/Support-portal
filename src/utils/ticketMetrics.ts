@@ -138,7 +138,7 @@ export function computeDashboardKpis(
 
 export function computeAgingBuckets(
   tickets: Ticket[],
-  options?: { onlySupportPending?: boolean }
+  options?: { onlySupportPending?: boolean; department?: string; ageFrom?: (t: Ticket) => Date | null }
 ): AgingBucket[] {
   const today = getTodayMidnight();
   const pendingTickets = tickets.filter(t => {
@@ -146,6 +146,10 @@ export function computeAgingBuckets(
     if (options?.onlySupportPending) {
       const curDept = (t.assignedDepartment || t.department || '').toLowerCase().trim();
       return curDept === 'support pending' || curDept === 'support';
+    }
+    if (options?.department) {
+      const dept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
+      return dept.toLowerCase() === options.department.toLowerCase();
     }
     return true;
   });
@@ -214,7 +218,8 @@ export function computeAgingBuckets(
   candidateBrackets.forEach(def => {
     const matched: Array<Ticket & { daysPending: number }> = [];
     pendingTickets.forEach(t => {
-      const days = t.raisedDate ? differenceInDays(today, t.raisedDate) : 0;
+      const fromDate = options?.ageFrom ? options.ageFrom(t) : t.raisedDate;
+      const days = fromDate ? differenceInDays(today, fromDate) : 0;
       const inRange = def.max === null ? days >= def.min : days >= def.min && days <= def.max;
       if (inRange) {
         matched.push({ ...t, daysPending: days });

@@ -94,6 +94,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
   const [filterPriority, setFilterPriority] = useState('ALL');
   const [filterTeam, setFilterTeam] = useState('ALL');
   const [filterClient, setFilterClient] = useState('ALL');
+  const [filterDept, setFilterDept] = useState('ALL');
   const [clientQuickSearch, setClientQuickSearch] = useState('');
   const [filterOnlyNoTargetDate, setFilterOnlyNoTargetDate] = useState(false);
   const [filterOnlyOverdueTargetDate, setFilterOnlyOverdueTargetDate] = useState(false);
@@ -222,9 +223,19 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
   }, [syncedTickets, mainTicketMap]);
 
   // Compute aging buckets specifically for synced escalation tickets
+  // Ageing is measured ONLY from the "Escalated On" date (tickets without it are skipped)
   const escalationAgingBuckets = useMemo(() => {
-    return computeAgingBuckets(escalationMainTickets);
-  }, [escalationMainTickets]);
+    const escalatedOnMap = new Map<string, Date>();
+    syncedTickets.forEach(st => {
+      if (!st.escalatedOn || st.escalatedOn === '—') return;
+      const d = parseDateToMidnight(st.escalatedOn);
+      if (d) escalatedOnMap.set(st.ticketNo.toLowerCase().trim(), d);
+    });
+    const withEscalatedOn = escalationMainTickets.filter(t => escalatedOnMap.has(t.ticketNo.toLowerCase().trim()));
+    return computeAgingBuckets(withEscalatedOn, {
+      ageFrom: t => escalatedOnMap.get(t.ticketNo.toLowerCase().trim()) || null,
+    });
+  }, [escalationMainTickets, syncedTickets]);
 
   const escalationAgingPendingCount = useMemo(() => {
     return escalationAgingBuckets.reduce((acc, b) => acc + b.count, 0);
@@ -257,6 +268,24 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
   }, [ticketsDetailsAll]);
 
   // Returns > 0 days if ticket HAS a target date that has crossed today, else 0
+  // Escalation ageing: days elapsed since "Escalated On"
+  const getEscalationAgeDays = (t: EscalationTicket): number | null => {
+    if (!t.escalatedOn || t.escalatedOn === '—') return null;
+    const d = parseDateToMidnight(t.escalatedOn);
+    if (!d) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.max(0, Math.round((today.getTime() - d.getTime()) / 86400000));
+  };
+
+  const ageBadgeClass = (days: number | null): string => {
+    if (days === null) return 'bg-slate-100 text-slate-400';
+    if (days > 30) return 'bg-red-100 text-red-700';
+    if (days > 15) return 'bg-orange-100 text-orange-700';
+    if (days > 7) return 'bg-amber-100 text-amber-700';
+    return 'bg-emerald-100 text-emerald-700';
+  };
+
   const getTargetDateOverdueDays = (t: EscalationTicket): number => {
     if (isTicketMissingTargetDate(t)) return 0;
     const rawDate = tdPublishDateMap.get(t.ticketNo.toLowerCase().trim()) || parseDateToMidnight(t.targetDate);
@@ -338,8 +367,8 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
     };
   }, [syncedTickets]);
 
-  // Filtered tickets (strictly SYNCED only)
-  const filteredTickets = useMemo(() => {
+  // Filtered tickets (strictly SYNCED only) - before department chip filter
+  const baseFilteredTickets = useMemo(() => {
     return syncedTickets.filter(t => {
       if (filterOnlyNoTargetDate && !isTicketMissingTargetDate(t)) return false;
       if (filterOnlyOverdueTargetDate && getTargetDateOverdueDays(t) <= 0) return false;
@@ -362,6 +391,19 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
     });
   }, [syncedTickets, filterOnlyNoTargetDate, filterOnlyOverdueTargetDate, tdPublishDateMap, filterRegion, filterPriority, filterTeam, filterClient, searchQuery]);
 
+  // Department-wise counts for the register chips (respects all other filters)
+  const deptKey = (t: EscalationTicket) => (t.currentDepartment || '').trim() || 'Unassigned';
+  const registerDeptCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    baseFilteredTickets.forEach(t => map.set(deptKey(t), (map.get(deptKey(t)) || 0) + 1));
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [baseFilteredTickets]);
+
+  const filteredTickets = useMemo(() => {
+    if (filterDept === 'ALL') return baseFilteredTickets;
+    return baseFilteredTickets.filter(t => deptKey(t) === filterDept);
+  }, [baseFilteredTickets, filterDept]);
+
   // KPI calculations
   const totalUploaded = escalationTickets.length;
   const syncedCount = syncedTickets.length;
@@ -373,7 +415,11 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Escalations (Clickable to scroll to Register) */}
         <div
-          onClick={() => registerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onClick={() => {
+            setFilterOnlyNoTargetDate(false);
+            setFilterOnlyOverdueTargetDate(false);
+            setTimeout(() => registerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+          }}
           className="bg-white hover:bg-[#E6F3F6]/40 rounded-xl border border-slate-200 hover:border-[#006B81] p-4 flex items-center gap-3.5 cursor-pointer transition-all group select-none"
           title={`Click to scroll to ${activeDay === 'wednesday' ? 'Wednesday' : 'Friday'} Escalation Register`}
         >
@@ -399,11 +445,13 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
         {/* With Target Date Overdue Card (Clickable to view details) */}
         <div
           onClick={() => {
-            setModalSearchQuery('');
-            setTargetModalMode('overdue');
+            // Filter the register (no popup), same as Total Escalations scroll behaviour
+            setFilterOnlyOverdueTargetDate(true);
+            setFilterOnlyNoTargetDate(false);
+            setTimeout(() => registerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
           }}
           className="bg-white hover:bg-[#E6F3F6]/40 rounded-xl border border-slate-200 hover:border-[#006B81] p-4 flex items-center gap-3.5 cursor-pointer transition-all group relative select-none"
-          title="Click to view escalation tickets whose target date has crossed"
+          title="Click to show target-date-overdue tickets in the register"
         >
           <div className="w-10 h-10 rounded-xl bg-[#006B81] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <Clock className="w-5 h-5" />
@@ -437,11 +485,12 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
         {/* Without Target Date Card (Clickable to view details) */}
         <div
           onClick={() => {
-            setModalSearchQuery('');
-            setTargetModalMode('missing');
+            setFilterOnlyNoTargetDate(true);
+            setFilterOnlyOverdueTargetDate(false);
+            setTimeout(() => registerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
           }}
           className="bg-white hover:bg-[#E6F3F6]/40 rounded-xl border border-slate-200 hover:border-[#006B81] p-4 flex items-center gap-3.5 cursor-pointer transition-all group relative select-none"
-          title="Click to view all tickets without target date"
+          title="Click to show tickets without target date in the register"
         >
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <CalendarOff className="w-5 h-5" />
@@ -504,7 +553,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Days pending since ticket raised date (excludes resolved & closed)
+              Days pending since Escalated On date (excludes resolved & closed)
             </p>
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30">
@@ -515,128 +564,6 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           buckets={escalationAgingBuckets}
           onBucketClick={bucket => setSelectedAgingBucket(bucket)}
         />
-      </div>
-
-      {/* 3. Search & Filter Toolbar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Search Input */}
-          <div className="relative min-w-[240px] flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search Ticket No, Client, Description, Module..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-10 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#006B81]"
-            />
-          </div>
-
-          {/* Client Filter */}
-          <select
-            value={filterClient}
-            onChange={e => setFilterClient(e.target.value)}
-            className="h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 outline-none focus:border-[#006B81] max-w-[160px] truncate"
-          >
-            <option value="ALL">All Clients ({clientMetrics.length})</option>
-            {clientMetrics.map(cm => (
-              <option key={cm.client} value={cm.client}>
-                {cm.client} ({cm.count})
-              </option>
-            ))}
-          </select>
-
-          {/* Region */}
-          <select
-            value={filterRegion}
-            onChange={e => setFilterRegion(e.target.value)}
-            className="h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 outline-none focus:border-[#006B81]"
-          >
-            <option value="ALL">All Regions</option>
-            {filterOptions.regions.map(r => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-
-          {/* Priority */}
-          <select
-            value={filterPriority}
-            onChange={e => setFilterPriority(e.target.value)}
-            className="h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 outline-none focus:border-[#006B81]"
-          >
-            <option value="ALL">All Priorities</option>
-            {filterOptions.priorities.map(p => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-
-          {/* Team */}
-          <select
-            value={filterTeam}
-            onChange={e => setFilterTeam(e.target.value)}
-            className="h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 outline-none focus:border-[#006B81]"
-          >
-            <option value="ALL">All Teams</option>
-            {filterOptions.teams.map(t => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-
-          {/* Quick Filter: With Target Date Overdue */}
-          <button
-            type="button"
-            onClick={() => {
-              setFilterOnlyOverdueTargetDate(!filterOnlyOverdueTargetDate);
-              if (!filterOnlyOverdueTargetDate) setFilterOnlyNoTargetDate(false);
-            }}
-            className={`h-10 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
-              filterOnlyOverdueTargetDate
-                ? 'bg-[#006B81] text-white border-[#006B81]'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-            title="Toggle filter: Only show tickets with overdue target date"
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span>Target Overdue ({withTargetDateOverdueTickets.length})</span>
-            {filterOnlyOverdueTargetDate && <X className="w-3 h-3 ml-0.5" />}
-          </button>
-
-          {/* Quick Filter: Without Target Date */}
-          <button
-            type="button"
-            onClick={() => {
-              setFilterOnlyNoTargetDate(!filterOnlyNoTargetDate);
-              if (!filterOnlyNoTargetDate) setFilterOnlyOverdueTargetDate(false);
-            }}
-            className={`h-10 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border cursor-pointer ${
-              filterOnlyNoTargetDate
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-            title="Toggle filter: Only show tickets without target date"
-          >
-            <CalendarOff className="w-3.5 h-3.5" />
-            <span>Without Target ({withoutTargetDateTickets.length})</span>
-            {filterOnlyNoTargetDate && <X className="w-3 h-3 ml-0.5" />}
-          </button>
-
-          {(searchQuery || filterRegion !== 'ALL' || filterPriority !== 'ALL' || filterTeam !== 'ALL' || filterClient !== 'ALL' || filterOnlyNoTargetDate || filterOnlyOverdueTargetDate) && (
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setFilterRegion('ALL');
-                setFilterPriority('ALL');
-                setFilterTeam('ALL');
-                setFilterClient('ALL');
-                setFilterOnlyNoTargetDate(false);
-                setFilterOnlyOverdueTargetDate(false);
-              }}
-              className="h-10 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors cursor-pointer"
-            >
-              Reset
-            </button>
-          )}
-        </div>
       </div>
 
       {/* 4. Escalation Table */}
@@ -774,16 +701,28 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 ({filteredTickets.length} of {syncedCount} records)
               </span>
               {filterOnlyOverdueTargetDate && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#006B81] text-white text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setFilterOnlyOverdueTargetDate(false)}
+                  title="Clear filter"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#006B81] text-white text-[10px] font-bold cursor-pointer hover:opacity-90"
+                >
                   <Clock className="w-3 h-3" />
                   Showing Only Tickets With Target Date Overdue
-                </span>
+                  <X className="w-3 h-3" />
+                </button>
               )}
               {filterOnlyNoTargetDate && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setFilterOnlyNoTargetDate(false)}
+                  title="Clear filter"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold cursor-pointer hover:opacity-90"
+                >
                   <CalendarOff className="w-3 h-3 text-[#38BDF8]" />
                   Showing Only Tickets Without Target Date
-                </span>
+                  <X className="w-3 h-3" />
+                </button>
               )}
             </div>
 
@@ -816,6 +755,49 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             </div>
           </div>
 
+          {/* Department-wise ticket count chips (click to filter) */}
+          {registerDeptCounts.length > 0 && (
+            <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Department:</span>
+              <button
+                type="button"
+                onClick={() => setFilterDept('ALL')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  filterDept === 'ALL'
+                    ? 'bg-[#006B81] text-white border-[#006B81]'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                All
+                <span className={`px-1.5 rounded-full text-[10px] font-bold tabular-nums ${filterDept === 'ALL' ? 'bg-white/20' : 'bg-slate-100 text-slate-900'}`}>
+                  {baseFilteredTickets.length}
+                </span>
+              </button>
+              {registerDeptCounts.map(([dept, count]) => {
+                const active = filterDept === dept;
+                return (
+                  <button
+                    key={dept}
+                    type="button"
+                    onClick={() => setFilterDept(active ? 'ALL' : dept)}
+                    title={active ? 'Click to clear department filter' : `Show only ${dept} tickets`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#006B81] text-white border-[#006B81]'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-[#E6F3F6] hover:border-[#006B81]/40'
+                    }`}
+                  >
+                    {dept}
+                    <span className={`px-1.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-white/20' : 'bg-slate-900 text-white'}`}>
+                      {count}
+                    </span>
+                    {active && <X className="w-3 h-3" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div
             ref={tableContainerRef}
             className="overflow-x-auto max-h-[70vh] overflow-y-auto scroll-smooth"
@@ -831,17 +813,16 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   </th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Region</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Type</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap bg-[#006B81] text-white">
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">
                     Current Dept (Live)
                   </th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Sheet Status</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Escalated On</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Escalation Ageing</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
                   <th className="py-3 px-3 border-r border-slate-800 min-w-[200px]">Description</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Responsible Team</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap bg-[#006B81] text-white">
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">
                     Current Status (Live)
                   </th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
@@ -869,22 +850,26 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.client}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap">
-                      {t.type}
-                    </td>
                     <td className="py-2.5 px-3 border-r border-[#E5ECF6] whitespace-nowrap">
                       <PriorityBadge priority={t.priority} />
                     </td>
                     {/* Current Department (Live) */}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap bg-[#F8FCFD]">
+                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
                       <span className="font-bold text-slate-900">{t.currentDepartment}</span>
                     </td>
                     {/* Sheet Status */}
                     <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                       {t.status}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
-                      {t.escalatedOn}
+                    <td className="py-2.5 px-3 border-r border-[#E5ECF6] whitespace-nowrap" title={`Escalated On: ${t.escalatedOn}`}>
+                      {(() => {
+                        const age = getEscalationAgeDays(t);
+                        return (
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${ageBadgeClass(age)}`}>
+                            {age === null ? '—' : `${age}d`}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-2.5 px-3 text-slate-500 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
                       {t.ticketRaisedDate}
@@ -896,7 +881,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       {t.responsibleTeam}
                     </td>
                     {/* Current Status (Live) */}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap bg-[#F8FCFD]">
+                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.currentStatus} />
                     </td>
                     <td className="py-2.5 px-3 text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">

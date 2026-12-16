@@ -604,6 +604,7 @@ export const AllTicketsPage: React.FC = () => {
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Last Updated Date</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
@@ -643,6 +644,9 @@ export const AllTicketsPage: React.FC = () => {
                       </td>
                       <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                         {t.raisedDateFormatted}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
+                        {t.lastUpdatedFormatted || '—'}
                       </td>
                       <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
                         <PriorityBadge priority={t.priority} />

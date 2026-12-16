@@ -14,6 +14,7 @@ import { DailyReportsPage } from './pages/DailyReportsPage';
 import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
 import { OverdueTicketsPage } from './pages/OverdueTicketsPage';
 import { TargetDateManagementPage } from './pages/TargetDateManagementPage';
+import { TempSolRegistryPage } from './pages/TempSolRegistryPage';
 import SupportReviewApp from './support-review/SupportReviewApp';
 
 const MainPortalLayout: React.FC = () => {
@@ -40,6 +41,8 @@ const MainPortalLayout: React.FC = () => {
     switch (activePage) {
       case 'dashboard':
         return <DashboardPage />;
+      case 'temp-sol-registry':
+        return <TempSolRegistryPage />;
       case 'escalation-dashboard':
       case 'escalation-wednesday':
         return <EscalationDashboardPage key="wednesday" initialDay="wednesday" />;

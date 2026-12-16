@@ -155,7 +155,7 @@ export default function MonthlyTicketTrackerPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-600 border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-3">Month</th>
                     <th className="px-5 py-3 text-right">Raised</th>
@@ -235,7 +235,7 @@ export default function MonthlyTicketTrackerPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-600 border-b border-slate-200">
+              <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
                 <tr>
                   <th className="px-5 py-3">Nature</th>
                   <th className="px-5 py-3 text-right">Raised</th>

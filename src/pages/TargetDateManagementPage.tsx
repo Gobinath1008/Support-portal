@@ -330,7 +330,7 @@ export const TargetDateManagementPage: React.FC = () => {
           className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
         >
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-900 text-slate-100 font-semibold text-xs sticky top-0 z-20">
+            <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
                 <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
                   Sl No
@@ -348,30 +348,30 @@ export const TargetDateManagementPage: React.FC = () => {
                 <th id="target-dates-module-col" className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
 
                 {/* Dev Target Milestones */}
-                <th id="dev1-target-col" className="py-3 px-3 bg-[#006B81] text-white border-r border-[#005567] whitespace-nowrap text-center">
+                <th id="dev1-target-col" className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 1 Target
                 </th>
-                <th className="py-3 px-3 bg-[#006B81] text-white border-r border-[#005567] whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 1 Revised
                 </th>
-                <th className="py-3 px-3 bg-[#005567] text-slate-100 border-r border-[#004554] whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 2 Target
                 </th>
-                <th className="py-3 px-3 bg-[#005567] text-slate-100 border-r border-[#004554] whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 2 Revised
                 </th>
 
                 {/* QA Target Milestones */}
-                <th className="py-3 px-3 bg-slate-800 text-white border-r border-slate-700 whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 1 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-800 text-white border-r border-slate-700 whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 1 Revised
                 </th>
-                <th className="py-3 px-3 bg-slate-800 text-slate-200 border-r border-slate-700 whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 2 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-800 text-slate-200 border-r border-slate-700 whitespace-nowrap text-center">
+                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 2 Revised
                 </th>
               </tr>

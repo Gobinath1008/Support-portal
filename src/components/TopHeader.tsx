@@ -41,6 +41,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
         return 'Overdue Tickets';
       case 'target-dates':
         return 'Target Date Management';
+      case 'temp-sol-registry':
+        return 'Client-wise Temp Sol Registry';
       case 'support-review':
         return 'Support Review';
       default:
