@@ -11,6 +11,8 @@ import {
   History,
   LogIn,
   LogOut,
+  FolderOpen,
+  CheckCircle2,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import type { Ticket as TicketT } from '../types/ticket';
@@ -103,6 +105,10 @@ export const DashboardPage: React.FC = () => {
       const leaf = ts.includes(' - ') ? ts.split(' - ').pop()!.trim() : ts;
       if (ts === 'clarified' || leaf === 'clarified') return;
 
+      // Skip when Support Analysis 'Rootcause Reason' contains "clarified" (e.g. "Clarified By Support Team")
+      const rcr = String(t.rootcauseReason ?? t.rawRow?.['Rootcause Reason'] ?? '').toLowerCase();
+      if (rcr.includes('clarified')) return;
+
       if (iopSelectedYears.length > 0) {
         if (!t.raisedDate || !iopSelectedYears.includes(String(t.raisedDate.getFullYear()))) return;
       }
@@ -162,6 +168,10 @@ export const DashboardPage: React.FC = () => {
     const closedList = inList.filter(isClosedT);
     const openList = inList.filter(t => !isClosedT(t));
     const received = inList.length;
+    const natureOf = (t: TicketT) =>
+      String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const defectList = inList.filter(t => natureOf(t) === 'defect');
+    const dataUpdateList = inList.filter(t => natureOf(t) === 'data update');
     const closed = closedList.length;
     const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
     return {
@@ -170,7 +180,10 @@ export const DashboardPage: React.FC = () => {
       open: received - closed,
       closed,
       label: `${fmt(from)} – ${fmt(today)}`,
-      lists: { in: inList, out: Array.from(outMap.values()), open: openList, closed: closedList },
+      defect: defectList.length,
+      dataUpdate: dataUpdateList.length,
+      others: received - defectList.length - dataUpdateList.length,
+      lists: { defect: defectList, dataUpdate: dataUpdateList, in: inList, out: Array.from(outMap.values()), open: openList, closed: closedList },
     };
   }, [allSupportTickets, tickets]);
 
@@ -274,7 +287,7 @@ export const DashboardPage: React.FC = () => {
           icon={CalendarDays}
           onClick={() => setActivePage('daily-reports')}
           rightContent={
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums">
+            <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums">
               <span className="px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81]">
                 Open: {dashboardKpis.yesterdayOpen}
               </span>
@@ -293,44 +306,76 @@ export const DashboardPage: React.FC = () => {
         />
       </div>
 
-      {/* Previous Week Tickets (today - 7 days) */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-[#006B81]" />
-            <h3 className="text-sm font-bold text-slate-900">Previous Week Tickets</h3>
-            <span className="text-[11px] font-semibold text-slate-500">({previousWeek.label})</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActivePage('daily-reports')}
-            className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            View <ArrowRight className="w-3 h-3" />
-          </button>
+      {/* Previous Week Tickets (today - 7 days): section header + KPI cards styled like the top row */}
+      <div className="flex items-center gap-3 pt-1">
+        <div className="flex items-center gap-2 shrink-0">
+          <History className="w-4 h-4 text-[#006B81]" />
+          <h3 className="text-base font-bold text-slate-900">Previous Week Tickets</h3>
+          <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-500 tabular-nums">
+            {previousWeek.label}
+          </span>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in)} className="rounded-lg border border-slate-200 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase">
-              <LogIn className="w-3.5 h-3.5 text-[#006B81]" /> Tickets In (Raised)
+        <div className="flex-1 h-px bg-slate-200" />
+        <button
+          type="button"
+          onClick={() => setActivePage('daily-reports')}
+          className="shrink-0 text-xs font-semibold text-[#006B81] hover:underline flex items-center gap-1 cursor-pointer"
+        >
+          View <ArrowRight className="w-3 h-3" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <KpiCard
+          className="sm:col-span-2"
+          title="Tickets In (Raised)"
+          value={previousWeek.received}
+          icon={LogIn}
+          onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in)}
+          rightContent={
+            <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap">
+              <span
+                role="button"
+                title="View Defect tickets"
+                onClick={e => { e.stopPropagation(); openPrevWeekList('Tickets In – Defect', previousWeek.lists.defect); }}
+                className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 hover:ring-1 hover:ring-rose-300"
+              >
+                Defect: {previousWeek.defect}
+              </span>
+              <span
+                role="button"
+                title="View Data Update tickets"
+                onClick={e => { e.stopPropagation(); openPrevWeekList('Tickets In – Data Update', previousWeek.lists.dataUpdate); }}
+                className="px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81] hover:ring-1 hover:ring-[#006B81]/40"
+              >
+                Data Update: {previousWeek.dataUpdate}
+              </span>
+              {previousWeek.others > 0 && (
+                <span title="Other natures / no nature in sheet" className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                  Others: {previousWeek.others}
+                </span>
+              )}
             </div>
-            <div className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{previousWeek.received}</div>
-          </div>
-          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Tickets Out (Released)', previousWeek.lists.out)} className="rounded-lg border border-slate-200 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase">
-              <LogOut className="w-3.5 h-3.5 text-slate-900" /> Tickets Out (Released)
-            </div>
-            <div className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{previousWeek.closedOut}</div>
-          </div>
-          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Open (of Raised)', previousWeek.lists.open)} className="rounded-lg border border-[#006B81]/20 bg-[#E6F3F6] p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
-            <div className="text-[11px] font-semibold text-[#006B81] uppercase">Open (of Raised)</div>
-            <div className="text-2xl font-bold text-[#006B81] tabular-nums mt-1">{previousWeek.open}</div>
-          </div>
-          <div role="button" title="Click to view tickets" onClick={() => openPrevWeekList('Closed (of Raised)', previousWeek.lists.closed)} className="rounded-lg bg-slate-900 p-3 cursor-pointer hover:ring-2 hover:ring-[#006B81]/40 transition-shadow">
-            <div className="text-[11px] font-semibold text-slate-300 uppercase">Closed (of Raised)</div>
-            <div className="text-2xl font-bold text-white tabular-nums mt-1">{previousWeek.closed}</div>
-          </div>
-        </div>
+          }
+        />
+        <KpiCard
+          title="Tickets Out (Released)"
+          value={previousWeek.closedOut}
+          icon={LogOut}
+          onClick={() => openPrevWeekList('Tickets Out (Released)', previousWeek.lists.out)}
+        />
+        <KpiCard
+          title="Open (of Raised)"
+          value={previousWeek.open}
+          icon={FolderOpen}
+          onClick={() => openPrevWeekList('Open (of Raised)', previousWeek.lists.open)}
+        />
+        <KpiCard
+          title="Closed (of Raised)"
+          value={previousWeek.closed}
+          icon={CheckCircle2}
+          onClick={() => openPrevWeekList('Closed (of Raised)', previousWeek.lists.closed)}
+        />
       </div>
 
       {/* 2. Main Analytics: Department Breakdown & Action Pending Aging */}
@@ -338,7 +383,7 @@ export const DashboardPage: React.FC = () => {
         {/* Left Card: Department-wise Tickets */}
         <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-start">
           <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Department-wise Tickets
             </h2>
             <button
@@ -372,10 +417,10 @@ export const DashboardPage: React.FC = () => {
           <div className="bg-white rounded-xl border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100 flex-wrap">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
                   Top 5 IOP (Support Analysis)
                 </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums">
                   Total: {top5IopMetrics.reduce((sum, i) => sum + i.count, 0)}
                 </span>
               </div>
@@ -385,7 +430,7 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIopDropdownOpen(prev => (prev === 'year' ? null : 'year'))}
-                    className={`h-7 px-2.5 text-[11px] font-medium rounded-md border cursor-pointer transition-colors ${
+                    className={`h-7 px-2.5 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
                       iopSelectedYears.length > 0
                         ? 'bg-[#E6F3F6] border-[#006B81] text-[#006B81] font-semibold'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -395,7 +440,7 @@ export const DashboardPage: React.FC = () => {
                   </button>
                   {iopDropdownOpen === 'year' && (
                     <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2.5 space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">
+                      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-0.5">
                         <span>Select Years</span>
                         {iopSelectedYears.length > 0 && (
                           <button
@@ -439,7 +484,7 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIopDropdownOpen(prev => (prev === 'month' ? null : 'month'))}
-                    className={`h-7 px-2.5 text-[11px] font-medium rounded-md border cursor-pointer transition-colors ${
+                    className={`h-7 px-2.5 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
                       iopSelectedMonths.length > 0
                         ? 'bg-[#E6F3F6] border-[#006B81] text-[#006B81] font-semibold'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -461,7 +506,7 @@ export const DashboardPage: React.FC = () => {
                   </button>
                   {iopDropdownOpen === 'month' && (
                     <div className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2.5 space-y-2">
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">
+                      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-0.5">
                         <span>Select Months</span>
                         {iopSelectedMonths.length > 0 && (
                           <button
@@ -519,7 +564,7 @@ export const DashboardPage: React.FC = () => {
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`w-5 h-5 rounded text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                        className={`w-5 h-5 rounded text-xs font-bold flex items-center justify-center shrink-0 ${
                           item.rank === 1 ? 'bg-[#006B81] text-white' : 'bg-slate-200 text-slate-700'
                         }`}
                       >
@@ -542,7 +587,7 @@ export const DashboardPage: React.FC = () => {
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-sm font-bold text-slate-900 whitespace-nowrap">Action Pending - Aging</h2>
+                <h2 className="text-base font-bold text-slate-900 whitespace-nowrap">Action Pending - Aging</h2>
                 <select
                   value={agingDept}
                   onChange={e => setAgingDept(e.target.value)}
@@ -582,7 +627,7 @@ export const DashboardPage: React.FC = () => {
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Month-wise Pending Tickets (Module Breakdown)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -665,7 +710,7 @@ export const DashboardPage: React.FC = () => {
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Month-wise Highest Pending (Module &amp; Month)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">

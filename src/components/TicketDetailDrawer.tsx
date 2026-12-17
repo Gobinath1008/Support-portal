@@ -322,7 +322,7 @@ export const TicketDetailDrawer: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
                   {extraEntries.map(e => (
                     <div key={e.label} className="truncate">
-                      <span className="text-slate-400 block text-[11px] truncate">{e.label}</span>
+                      <span className="text-slate-400 block text-xs truncate">{e.label}</span>
                       <span className="font-medium text-slate-800 truncate block">{e.value}</span>
                     </div>
                   ))}

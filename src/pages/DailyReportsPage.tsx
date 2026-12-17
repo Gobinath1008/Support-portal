@@ -187,7 +187,7 @@ export const DailyReportsPage: React.FC = () => {
         >
           <div className="text-xs font-semibold text-slate-500 mb-1">Total Raised</div>
           <div className="text-2xl font-bold text-slate-900">{report.totalRaised}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Logged on {dateLabel}</div>
+          <div className="text-xs text-slate-400 mt-1">Logged on {dateLabel}</div>
         </div>
 
         {/* Pending / Open (Clickable) */}
@@ -204,7 +204,7 @@ export const DailyReportsPage: React.FC = () => {
             <Clock className="w-3.5 h-3.5" /> Pending Support
           </div>
           <div className="text-2xl font-bold text-[#006B81]">{report.pending}</div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-xs text-slate-400 mt-1">
             {statusFilter === 'OPEN' ? 'Showing Open only (click to reset)' : 'Click to view Open tickets'}
           </div>
         </div>
@@ -223,7 +223,7 @@ export const DailyReportsPage: React.FC = () => {
             <CheckCircle2 className="w-3.5 h-3.5" /> Resolved / Closed
           </div>
           <div className="text-2xl font-bold text-slate-900">{report.resolved}</div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-xs text-slate-400 mt-1">
             {statusFilter === 'CLOSED' ? 'Showing Closed only (click to reset)' : 'Click to view Closed tickets'}
           </div>
         </div>
@@ -234,7 +234,7 @@ export const DailyReportsPage: React.FC = () => {
             <RotateCcw className="w-3.5 h-3.5 text-[#006B81]" /> Reopened
           </div>
           <div className="text-2xl font-bold text-slate-900">{report.reopened}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Repeated incidents</div>
+          <div className="text-xs text-slate-400 mt-1">Repeated incidents</div>
         </div>
       </div>
 
@@ -251,14 +251,14 @@ export const DailyReportsPage: React.FC = () => {
                 Tickets Raised on {dateLabel}
                 {statusFilter === 'OPEN' ? ' (Open)' : statusFilter === 'CLOSED' ? ' (Closed)' : ''}
               </span>
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 ({displayedTickets.length} records)
               </span>
             </div>
 
             {/* Easy Horizontal Scroll Controls */}
             <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
                 Quick Scroll:
               </span>
               <button
@@ -310,7 +310,7 @@ export const DailyReportsPage: React.FC = () => {
                 {displayedTickets.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {t.slNo || idx + 1}
+                      {idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button

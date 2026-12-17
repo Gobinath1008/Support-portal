@@ -117,7 +117,7 @@ export default function MonthlyTicketTrackerPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Monthly Ticket Tracker</h2>
+          <h2 className="text-lg font-bold text-slate-900">Monthly Ticket Tracker</h2>
           <p className="mt-1 text-sm text-slate-600">
             Shows tickets <strong>Raised</strong> in each selected month and how many of those were <strong>Closed &amp; Released</strong> in the same month and year.
           </p>
@@ -155,7 +155,7 @@ export default function MonthlyTicketTrackerPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-1.5">Month</th>
                     <th className="px-5 py-1.5 text-right">Raised</th>
@@ -216,10 +216,10 @@ export default function MonthlyTicketTrackerPage() {
                   margin={{ top: 10, right: 12, left: 0, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#475569' }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#475569' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
                   <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar dataKey="Raised" fill="#86efac" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Closed" fill="#16a34a" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Open" fill="#f59e0b" radius={[4, 4, 0, 0]} />
@@ -235,7 +235,7 @@ export default function MonthlyTicketTrackerPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
+              <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
                 <tr>
                   <th className="px-5 py-1.5">Nature</th>
                   <th className="px-5 py-1.5 text-right">Raised</th>

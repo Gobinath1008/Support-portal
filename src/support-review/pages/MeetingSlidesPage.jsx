@@ -21,7 +21,7 @@ export default function MeetingSlidesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Additional Slides</h2>
+          <h2 className="text-lg font-bold text-slate-900">Additional Slides</h2>
           <p className="mt-1 text-sm text-slate-600">
             Edit the meeting update slides. Changes save automatically in this browser and are included
             after the six report slides in the PPT.
@@ -54,7 +54,7 @@ export default function MeetingSlidesPage() {
 
       {meetingSlides.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h3 className="text-base font-semibold text-slate-900">No meeting slides</h3>
+          <h3 className="text-base font-semibold text-slate-900">No Meeting Slides</h3>
           <p className="mt-1 text-sm text-slate-500">Add a slide or restore the original slides 9–11.</p>
         </div>
       ) : (
@@ -65,7 +65,7 @@ export default function MeetingSlidesPage() {
               className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4"
             >
               <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-bold text-slate-800">Slide {index + 9}</h3>
+                <h3 className="text-base font-bold text-slate-800">Slide {index + 9}</h3>
                 <button
                   type="button"
                   onClick={() => removeMeetingSlide(slide.id)}

@@ -157,7 +157,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
             <div className="w-14 h-14 rounded-full bg-[#E6F3F6] text-[#006B81] mx-auto flex items-center justify-center mb-3">
               <UploadCloud className="w-7 h-7" />
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-slate-900">
               Drag & Drop the As on Date Support Status sheet here
             </h3>
             <p className="text-xs text-slate-400 mt-1">or click to browse (.xlsx, .xls)</p>
@@ -174,7 +174,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
                   <div className="text-xs font-semibold text-slate-900 truncate">
                     {stagedFile.name}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-500">
                     {formatFileSize(stagedFile.size)}
                   </div>
                 </div>

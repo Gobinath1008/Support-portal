@@ -163,7 +163,7 @@ export const LiveMonitoringPage: React.FC = () => {
         </div>
         <div className="flex items-center gap-2 sm:shrink-0">
           <span className="w-2 h-2 rounded-full bg-[#006B81]" />
-          <span className="font-semibold text-slate-700">Workbook snapshot</span>
+          <span className="font-semibold text-slate-700">Workbook Snapshot</span>
         </div>
       </div>
 
@@ -275,14 +275,14 @@ export const LiveMonitoringPage: React.FC = () => {
               <span className="text-xs font-bold text-slate-800">
                 Stoppage Register
               </span>
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 ({activeTickets.length} active records)
               </span>
             </div>
 
             {/* Easy Horizontal Scroll Controls */}
             <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
                 Quick Scroll:
               </span>
               <button
@@ -336,7 +336,7 @@ export const LiveMonitoringPage: React.FC = () => {
                 {activeTickets.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {t.slNo || idx + 1}
+                      {idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <div className="flex items-center gap-1.5">
@@ -347,7 +347,7 @@ export const LiveMonitoringPage: React.FC = () => {
                           {t.ticketNo}
                         </button>
                         {t.isLiveStoppage && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white">
+                          <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white">
                             Stoppage
                           </span>
                         )}
@@ -367,13 +367,13 @@ export const LiveMonitoringPage: React.FC = () => {
                     <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                       {formatDateToDisplay(t.devRevisedDate ?? t.devTargetDate)}
                       {t.devRevisedDate && (
-                        <span className="ml-1 text-[10px] text-[#006B81] font-semibold">(Rev)</span>
+                        <span className="ml-1 text-xs text-[#006B81] font-semibold">(Rev)</span>
                       )}
                     </td>
                     <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                       {formatDateToDisplay(t.qaRevisedDate ?? t.qaTargetDate)}
                       {t.qaRevisedDate && (
-                        <span className="ml-1 text-[10px] text-[#006B81] font-semibold">(Rev)</span>
+                        <span className="ml-1 text-xs text-[#006B81] font-semibold">(Rev)</span>
                       )}
                     </td>
                     <td className="py-1 px-3 text-right whitespace-nowrap">

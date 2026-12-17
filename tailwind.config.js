@@ -5,6 +5,23 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    // One font for the whole app (also used for mono/serif so nothing falls back to another typeface)
+    fontFamily: {
+      sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+      serif: ['Inter', 'system-ui', 'sans-serif'],
+      mono: ['Inter', 'system-ui', 'sans-serif'],
+    },
+    // Fixed type scale (px) used everywhere
+    fontSize: {
+      xs: ['11px', { lineHeight: '16px' }],
+      sm: ['13px', { lineHeight: '18px' }],
+      base: ['14px', { lineHeight: '20px' }],
+      lg: ['16px', { lineHeight: '24px' }],
+      xl: ['18px', { lineHeight: '26px' }],
+      '2xl': ['22px', { lineHeight: '28px' }],
+      '3xl': ['26px', { lineHeight: '32px' }],
+      '4xl': ['30px', { lineHeight: '36px' }],
+    },
     extend: {
       colors: {
         brand: {

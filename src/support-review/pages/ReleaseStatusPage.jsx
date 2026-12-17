@@ -108,7 +108,7 @@ export default function ReleaseStatusPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Live Stoppage Summary</h2>
+          <h2 className="text-lg font-bold text-slate-900">Live Stoppage Summary</h2>
         </div>
       </div>
 
@@ -169,7 +169,7 @@ export default function ReleaseStatusPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-white text-xs font-semibold uppercase tracking-wider">
+                <thead className="bg-slate-900 text-white text-xs font-semibold">
                   <tr>
                     <th className="px-5 py-1.5">Raised Month</th>
                     <th className="px-5 py-1.5 text-center">Pending for Temp Sol</th>

@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
         {/* Navigation Section Label */}
         {!collapsed && (
-          <div className="px-4 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-4 pt-4 pb-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
             Navigation
           </div>
         )}
@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             onClick={() => openRootPage('dashboard')}
             title="Dashboard"
             className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
             } ${
               activePage === 'dashboard'
                 ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -111,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             onClick={() => openRootPage('temp-sol-registry')}
             title="Client-wise Registry"
             className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
             } ${
               activePage === 'temp-sol-registry'
                 ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
               onClick={handleEscalationToggle}
               title="Escalation Dashboard"
               className={`flex items-center transition-colors cursor-pointer ${
-                collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full justify-between gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+                collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full justify-between gap-2.5 px-3 py-2 rounded-lg text-sm'
               } ${
                 isEscalationActive
                   ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -192,7 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             onClick={() => openRootPage('overdue-tickets')}
             title="Overdue Tickets"
             className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
             } ${
               activePage === 'overdue-tickets'
                 ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -212,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             onClick={() => openRootPage('target-dates')}
             title="Target Date Management"
             className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
             } ${
               activePage === 'target-dates'
                 ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -232,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             onClick={() => openRootPage('support-review')}
             title="Support Review"
             className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-[13px]'
+              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
             } ${
               activePage === 'support-review'
                 ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -252,12 +252,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
       {/* Bottom Footer Section */}
       <div className={`p-3 border-t border-slate-200 ${collapsed ? 'flex justify-center' : ''}`}>
         {!collapsed ? (
-          <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
             <span className="font-medium text-slate-600">Tactive Portal</span>
-            <span className="font-mono text-slate-400">v1.2</span>
+            <span className=" text-slate-400">v1.2</span>
           </div>
         ) : (
-          <span className="text-[10px] font-mono text-slate-400">v1.2</span>
+          <span className="text-xs text-slate-400">v1.2</span>
         )}
       </div>
     </aside>

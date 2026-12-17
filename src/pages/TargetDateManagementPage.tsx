@@ -133,7 +133,7 @@ export const TargetDateManagementPage: React.FC = () => {
       {/* Top Bar */}
       <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">
+          <h2 className="text-base font-bold text-slate-900">
             Target Date Management
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -224,7 +224,7 @@ export const TargetDateManagementPage: React.FC = () => {
                   setDateFrom(val);
                 }}
                 title="Raised Date From"
-                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-[11px] text-slate-700 outline-none focus:border-[#006B81] ${
+                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-xs text-slate-700 outline-none focus:border-[#006B81] ${
                   dateRangeError ? 'border-slate-900' : 'border-slate-200'
                 }`}
               />
@@ -243,7 +243,7 @@ export const TargetDateManagementPage: React.FC = () => {
                   setDateTo(val);
                 }}
                 title="Raised Date To"
-                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-[11px] text-slate-700 outline-none focus:border-[#006B81] ${
+                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-xs text-slate-700 outline-none focus:border-[#006B81] ${
                   dateRangeError ? 'border-slate-900' : 'border-slate-200'
                 }`}
               />
@@ -267,7 +267,7 @@ export const TargetDateManagementPage: React.FC = () => {
               )}
             </div>
             {dateRangeError && (
-              <p className="text-[10px] font-semibold text-slate-900 mt-1">{dateRangeError}</p>
+              <p className="text-xs font-semibold text-slate-900 mt-1">{dateRangeError}</p>
             )}
           </div>
         </div>
@@ -280,13 +280,13 @@ export const TargetDateManagementPage: React.FC = () => {
             <span className="text-xs font-bold text-slate-900">
               Target Milestones Matrix
             </span>
-            <span className="text-[11px] text-slate-500 font-medium tabular-nums">
+            <span className="text-xs text-slate-500 font-medium tabular-nums">
               ({filteredTickets.length} records)
             </span>
           </div>
 
           <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-lg">
-            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2">
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">
               Quick Scroll:
             </span>
 
@@ -405,7 +405,7 @@ export const TargetDateManagementPage: React.FC = () => {
                 return (
                   <tr key={t.ticketNo} className="hover:bg-slate-50 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
-                      {t.slNo || idx + 1}
+                      {idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button

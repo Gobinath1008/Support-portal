@@ -145,7 +145,7 @@ function SupportReviewLayout({ onBack }) {
             </div>
             <div>
               <p className="text-sm font-bold text-slate-900 leading-tight">Support Review</p>
-              <p className="text-[11px] font-medium text-slate-500">Daily Defect Summary</p>
+              <p className="text-xs font-medium text-slate-500">Daily Defect Summary</p>
             </div>
           </div>
           <button
@@ -197,7 +197,7 @@ function SupportReviewLayout({ onBack }) {
                 )}
                 {showBadge && Boolean(data) && (
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       readyReportCount === totalReportCount
                         ? 'bg-emerald-600 text-white'
                         : 'bg-[#006B81] text-white'

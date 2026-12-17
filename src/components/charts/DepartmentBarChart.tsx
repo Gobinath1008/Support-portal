@@ -37,7 +37,7 @@ export const DepartmentBarChart: React.FC<DepartmentBarChartProps> = ({ metrics,
                 </span>
                 <div className="flex items-center gap-2 shrink-0 tabular-nums">
                   <span className="font-bold text-slate-900">{m.count}</span>
-                  <span className="text-[11px] text-slate-500 w-10 text-right">
+                  <span className="text-xs text-slate-500 w-10 text-right">
                     {m.percentage}%
                   </span>
                 </div>

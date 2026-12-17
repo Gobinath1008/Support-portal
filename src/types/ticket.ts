@@ -35,6 +35,7 @@ export interface Ticket {
   priorityType: string;
   iopCode?: string;
   nature?: string;
+  rootcauseReason?: string;
   department: string;
   assignedDepartment: string;
   client: string;

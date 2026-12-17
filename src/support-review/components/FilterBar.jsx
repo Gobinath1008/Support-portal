@@ -144,7 +144,7 @@ export default function FilterBar({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
         {/* Multi-Select Years Popover */}
         <div className="lg:col-span-2 relative" ref={yearRef}>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
             {yearLabel} <span className="text-rose-500">*</span>
           </label>
           <button
@@ -171,7 +171,7 @@ export default function FilterBar({
                 <button
                   type="button"
                   onClick={toggleAllDraftYears}
-                  className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
                 >
                   {allDraftYearsSelected ? 'Clear All' : 'Select All'}
                 </button>
@@ -205,7 +205,7 @@ export default function FilterBar({
           className={`${hideDateRange ? 'lg:col-span-4' : 'lg:col-span-3'} relative`}
           ref={monthRef}
         >
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
             {monthLabel}
           </label>
           <button
@@ -243,7 +243,7 @@ export default function FilterBar({
                         allDraftMonthsSelected ? [] : MONTHS_META.map((m) => m.code)
                       )
                     }
-                    className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
                   >
                     {allDraftMonthsSelected ? 'Clear All' : 'Select All'}
                   </button>
@@ -251,7 +251,7 @@ export default function FilterBar({
                     <button
                       type="button"
                       onClick={() => setDraftMonths([])}
-                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                      className="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       Clear
                     </button>
@@ -286,7 +286,7 @@ export default function FilterBar({
         {!hideDateRange && (
           <>
             <div className="lg:col-span-2">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 From Date
               </label>
               <input
@@ -298,7 +298,7 @@ export default function FilterBar({
             </div>
 
             <div className="lg:col-span-2">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 To Date
               </label>
               <input
@@ -348,7 +348,7 @@ export default function FilterBar({
       {/* Removable Active Applied Filter Chips */}
       {hasApplied && (
         <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 text-xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">
             Applied:
           </span>
           {years.length > 0 && (

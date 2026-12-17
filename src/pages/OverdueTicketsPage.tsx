@@ -62,14 +62,14 @@ export const OverdueTicketsPage: React.FC = () => {
             <span className="text-xs font-bold text-slate-800">
               {label} Overdue Register
             </span>
-            <span className="text-[11px] text-slate-500 font-medium">
+            <span className="text-xs text-slate-500 font-medium">
               ({records.length} records)
             </span>
           </div>
 
           {/* Easy Horizontal Scroll Controls */}
           <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
               Quick Scroll:
             </span>
             <button
@@ -122,7 +122,7 @@ export const OverdueTicketsPage: React.FC = () => {
               {records.map((r, idx) => (
                 <tr key={`${r.ticket.ticketNo}-${r.milestoneType}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                   <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                    {r.ticket.slNo || idx + 1}
+                    {idx + 1}
                   </td>
                   <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                     <button
@@ -147,13 +147,13 @@ export const OverdueTicketsPage: React.FC = () => {
                         {formatDateToDisplay(r.applicableDate)}
                       </span>
                       {r.isRevised && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30">
+                        <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30">
                           Revised
                         </span>
                       )}
                     </div>
                     {r.isRevised && r.originalTargetDate && (
-                      <span className="text-[10px] text-slate-400 block line-through">
+                      <span className="text-xs text-slate-400 block line-through">
                         Orig: {formatDateToDisplay(r.originalTargetDate)}
                       </span>
                     )}
@@ -197,7 +197,7 @@ export const OverdueTicketsPage: React.FC = () => {
           <p className="text-xs text-slate-500 max-w-xl">
             Tickets Details Publish Date (&lt; Today, blank, or #N/A), excluding Client - Need Clarification, Delivery Hold, Delivery - To be Verified, Support Solved, and Support Closed.
           </p>
-          <p className="text-[11px] text-slate-400 mt-1 tabular-nums">
+          <p className="text-xs text-slate-400 mt-1 tabular-nums">
             Source: {stats.sourceCount} • Status Excluded: {stats.statusExcludedCount} • Future/Today Publish Date: {stats.futurePublishDateCount}
           </p>
         </div>

@@ -43,7 +43,7 @@ export const ClientSidePanel: React.FC<ClientSidePanelProps> = ({ clients, selec
           <button
             type="button"
             onClick={() => onSelect('ALL')}
-            className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+            className="text-xs font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
           >
             <span>Clear</span>
             <X className="w-3 h-3" />
@@ -76,7 +76,7 @@ export const ClientSidePanel: React.FC<ClientSidePanelProps> = ({ clients, selec
         >
           <span>All Clients</span>
           <span
-            className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+            className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums ${
               selected === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
             }`}
           >
@@ -100,7 +100,7 @@ export const ClientSidePanel: React.FC<ClientSidePanelProps> = ({ clients, selec
               >
                 <span className="truncate flex-1">{m.client}</span>
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
+                  className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums shrink-0 ${
                     isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800'
                   }`}
                 >

@@ -13,7 +13,7 @@ export default function KpiCard({ title, value, subtitle, icon: Icon, trend, acc
     <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:shadow-sm transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 leading-snug">
+          <p className="text-xs font-semibold text-slate-500 leading-snug">
             {title}
           </p>
           <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{value}</p>

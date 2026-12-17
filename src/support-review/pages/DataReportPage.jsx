@@ -55,7 +55,7 @@ export default function DataReportPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Download Report</h2>
+          <h2 className="text-lg font-bold text-slate-900">Download Report</h2>
           <p className="mt-1 text-sm text-slate-600">
             All 6 filtered sections and your editable meeting slides are combined in order for PPT export.
           </p>
@@ -169,7 +169,7 @@ export default function DataReportPage() {
                       key={kIdx}
                       className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5"
                     >
-                      <p className="text-[11px] font-semibold uppercase text-slate-500">
+                      <p className="text-xs font-semibold text-slate-500">
                         {k.label}
                       </p>
                       <div className="flex items-baseline gap-2 mt-1">

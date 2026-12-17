@@ -41,7 +41,7 @@ export const Toast: React.FC = () => {
               <span>Import Notice ({warnings.length})</span>
             </div>
           </div>
-          <div className="max-h-32 overflow-y-auto space-y-1 pr-1 text-[11px] text-slate-600">
+          <div className="max-h-32 overflow-y-auto space-y-1 pr-1 text-xs text-slate-600">
             {warnings.map((w, idx) => (
               <div key={idx} className="flex items-start justify-between gap-2">
                 <span>• {w}</span>

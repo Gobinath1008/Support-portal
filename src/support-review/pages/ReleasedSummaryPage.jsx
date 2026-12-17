@@ -90,7 +90,7 @@ export default function ReleasedSummaryPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Released Summary</h2>
+          <h2 className="text-lg font-bold text-slate-900">Released Summary</h2>
           <p className="mt-1 text-sm text-slate-600">
             Module-wise count of <strong>Closed</strong> tickets for your selected Year, Month(s), or Date Range.
           </p>
@@ -169,7 +169,7 @@ export default function ReleasedSummaryPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs sm:text-sm text-left">
-                <thead className="bg-slate-900 text-[11px] font-semibold uppercase tracking-wider text-white border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-1.5 whitespace-nowrap">Month</th>
                     {PAGE4_MODULES.map((mod) => (

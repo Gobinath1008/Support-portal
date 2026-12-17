@@ -313,7 +313,7 @@ export const AllTicketsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
           {/* 1. Priority */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Priority</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Priority</label>
             <select
               value={filters.priority}
               onChange={e => {
@@ -331,7 +331,7 @@ export const AllTicketsPage: React.FC = () => {
 
           {/* 2. Department */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Department</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Department</label>
             <select
               value={filters.department}
               onChange={e => {
@@ -349,7 +349,7 @@ export const AllTicketsPage: React.FC = () => {
 
           {/* 3. Status (Open / Closed) */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Status</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Status</label>
             <select
               value={filters.status}
               onChange={e => {
@@ -366,7 +366,7 @@ export const AllTicketsPage: React.FC = () => {
 
           {/* 4. Client */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Client</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Client</label>
             <select
               value={filters.client}
               onChange={e => {
@@ -384,7 +384,7 @@ export const AllTicketsPage: React.FC = () => {
 
           {/* 5. Module */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Module</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Module</label>
             <select
               value={filters.module}
               onChange={e => {
@@ -402,7 +402,7 @@ export const AllTicketsPage: React.FC = () => {
 
           {/* 6. Raised Date Range */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-1">Date Range</label>
+            <label className="text-xs font-semibold text-slate-500 block mb-1">Date Range</label>
             <div className="flex min-w-0 items-center gap-2">
               <input
                 type="date"
@@ -444,7 +444,7 @@ export const AllTicketsPage: React.FC = () => {
               />
             </div>
             {dateRangeError && (
-              <p className="text-[11px] font-semibold text-slate-900 mt-1">{dateRangeError}</p>
+              <p className="text-xs font-semibold text-slate-900 mt-1">{dateRangeError}</p>
             )}
           </div>
         </div>
@@ -469,7 +469,7 @@ export const AllTicketsPage: React.FC = () => {
                     setFilters(p => ({ ...p, client: 'ALL' }));
                     setCurrentPage(1);
                   }}
-                  className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+                  className="text-xs font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                 >
                   <span>Clear</span>
                   <X className="w-3 h-3" />
@@ -507,7 +507,7 @@ export const AllTicketsPage: React.FC = () => {
               >
                 <span>All Clients</span>
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                  className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums ${
                     filters.client === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >
@@ -539,7 +539,7 @@ export const AllTicketsPage: React.FC = () => {
                     >
                       <span className="truncate flex-1">{cm.client}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
+                        className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums shrink-0 ${
                           isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800'
                         }`}
                       >
@@ -562,14 +562,14 @@ export const AllTicketsPage: React.FC = () => {
               <span className="text-xs font-bold text-slate-800">
                 {getAllTicketsTitle(filters)} Register
               </span>
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 ({filteredTickets.length} records)
               </span>
             </div>
 
             {/* Easy Horizontal Scroll Controls */}
             <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
                 Quick Scroll:
               </span>
               <button
@@ -626,7 +626,7 @@ export const AllTicketsPage: React.FC = () => {
                   return (
                     <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                       <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                        {t.slNo || rowSlNo}
+                        {rowSlNo}
                       </td>
                       <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                         <div className="flex items-center gap-1.5">
@@ -637,7 +637,7 @@ export const AllTicketsPage: React.FC = () => {
                             {t.ticketNo}
                           </button>
                           {t.isLiveStoppage && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white">
+                            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white">
                               Stoppage
                             </span>
                           )}

@@ -79,7 +79,7 @@ export default function Page3DefectSummary() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Month-wise Defect Summary</h2>
+          <h2 className="text-lg font-bold text-slate-900">Month-wise Defect Summary</h2>
           <p className="mt-1 text-sm text-slate-600">
             Select Year, Month(s), or Date Range below to view month-wise defect counts across all modules.
           </p>
@@ -158,7 +158,7 @@ export default function Page3DefectSummary() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-xs font-semibold uppercase tracking-wider text-white border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
                   <tr>
                     <th className="px-4 py-1.5">Month</th>
                     {PAGE3_MODULES.map((mod) => (

@@ -71,7 +71,7 @@ export const TicketListPage: React.FC = () => {
           <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-800">{bucket.label}</span>
-              <span className="text-[11px] text-slate-500 font-medium">({shown.length} records)</span>
+              <span className="text-xs text-slate-500 font-medium">({shown.length} records)</span>
             </div>
             <div className="relative w-72 max-w-full">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -119,7 +119,7 @@ export const TicketListPage: React.FC = () => {
                     <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">{t.raisedDateFormatted}</td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <span
-                        className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white"
+                        className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold text-white"
                         style={{ backgroundColor: bucket.color }}
                       >
                         {t.daysPending} Days

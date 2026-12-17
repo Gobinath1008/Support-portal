@@ -87,10 +87,10 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
             </svg>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center">
-              <span className="text-3xl font-bold text-slate-900 tracking-tight leading-none tabular-nums">
+              <span className="text-2xl font-bold text-slate-900 tracking-tight leading-none tabular-nums">
                 {totalPending}
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mt-1">
+              <span className="text-xs font-semibold text-slate-500 mt-1">
                 Pending
               </span>
             </div>
@@ -128,7 +128,7 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
                   <span className="text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
                     {b.count}
                   </span>
-                  <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums shrink-0">
+                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums shrink-0">
                     {b.sharePercent}%
                   </span>
                 </div>

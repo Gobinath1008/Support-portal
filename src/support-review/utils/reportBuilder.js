@@ -203,7 +203,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
           dotColor: '#1B4326',
         },
         {
-          label: 'Ready for release',
+          label: 'Ready for Release',
           value: readyForRelease.toLocaleString(),
           badge: total > 0 ? `${Math.round((readyForRelease / total) * 100)}%` : '0%',
           dotColor: '#2E7D4F',

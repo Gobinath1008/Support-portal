@@ -427,15 +427,15 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             <TrendingUp className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-slate-500 block">
               Total Escalations
             </span>
             <span className="text-xl font-black text-slate-900">{totalSheetCount}</span>
             <div className="flex items-center justify-between mt-0.5">
-              <span className="text-[10px] text-slate-500 block">
+              <span className="text-xs text-slate-500 block">
                 {totalSheetCount} in {activeDay === 'wednesday' ? 'Wednesday' : 'Friday'} Excel sheet
               </span>
-              <span className="text-[10px] font-bold text-[#006B81] group-hover:underline">
+              <span className="text-xs font-bold text-[#006B81] group-hover:underline">
                 Register ↓
               </span>
             </div>
@@ -458,10 +458,10 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider block truncate">
+              <span className="text-xs font-semibold text-slate-700 block truncate">
                 With Target Date Overdue
               </span>
-              <span className="text-[10px] font-bold text-white bg-slate-900 px-2 py-0.5 rounded-full shrink-0">
+              <span className="text-xs font-bold text-white bg-slate-900 px-2 py-0.5 rounded-full shrink-0">
                 Overdue
               </span>
             </div>
@@ -472,10 +472,10 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               <span className="text-xs text-slate-400">/ {syncedCount} tickets</span>
             </div>
             <div className="flex items-center justify-between mt-0.5">
-              <span className="text-[10px] text-slate-500 font-medium block">
+              <span className="text-xs text-slate-500 font-medium block">
                 Target date crossed
               </span>
-              <span className="text-[10px] font-bold text-[#006B81] group-hover:underline flex items-center gap-0.5">
+              <span className="text-xs font-bold text-[#006B81] group-hover:underline flex items-center gap-0.5">
                 View Details →
               </span>
             </div>
@@ -497,10 +497,10 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider block truncate">
+              <span className="text-xs font-semibold text-slate-700 block truncate">
                 Without Target Date
               </span>
-              <span className="text-[10px] font-bold text-[#006B81] bg-[#E6F3F6] px-2 py-0.5 rounded-full border border-[#006B81]/30 shrink-0">
+              <span className="text-xs font-bold text-[#006B81] bg-[#E6F3F6] px-2 py-0.5 rounded-full border border-[#006B81]/30 shrink-0">
                 Action Needed
               </span>
             </div>
@@ -511,10 +511,10 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               <span className="text-xs text-slate-400">/ {syncedCount} tickets</span>
             </div>
             <div className="flex items-center justify-between mt-0.5">
-              <span className="text-[10px] text-slate-500 font-medium block">
+              <span className="text-xs text-slate-500 font-medium block">
                 Target date not committed
               </span>
-              <span className="text-[10px] font-bold text-[#006B81] group-hover:underline flex items-center gap-0.5">
+              <span className="text-xs font-bold text-[#006B81] group-hover:underline flex items-center gap-0.5">
                 View Details →
               </span>
             </div>
@@ -527,13 +527,13 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-slate-400 block">
               Active Sheet
             </span>
             <span className="text-xs font-bold text-slate-900 truncate block">
               {fileMeta?.fileName || 'No file uploaded'}
             </span>
-            <span className="text-[10px] text-slate-500 block">
+            <span className="text-xs text-slate-500 block">
               {fileMeta ? `Uploaded ${fileMeta.uploadedAt}` : 'Upload Escalation Sheet to start'}
             </span>
           </div>
@@ -548,7 +548,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Escalation Pending - Aging Details
               </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white uppercase tracking-wider">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">
                 Aging Risk
               </span>
             </div>
@@ -613,7 +613,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <button
                     type="button"
                     onClick={() => setFilterClient('ALL')}
-                    className="text-[11px] font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+                    className="text-xs font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                   >
                     <span>Clear</span>
                     <X className="w-3 h-3" />
@@ -648,7 +648,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 >
                   <span>All Clients</span>
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
+                    className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums ${
                       filterClient === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                     }`}
                   >
@@ -677,7 +677,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       >
                         <span className="truncate flex-1">{cm.client}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
+                          className={`px-2 py-0.5 rounded-md text-xs font-bold tabular-nums shrink-0 ${
                             isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800'
                           }`}
                         >
@@ -697,7 +697,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               <span className="text-xs font-bold text-slate-800">
                 {activeDay === 'wednesday' ? 'Wednesday' : 'Friday'} Escalation Register
               </span>
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 ({filteredTickets.length} of {syncedCount} records)
               </span>
               {filterOnlyOverdueTargetDate && (
@@ -705,7 +705,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   type="button"
                   onClick={() => setFilterOnlyOverdueTargetDate(false)}
                   title="Clear filter"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#006B81] text-white text-[10px] font-bold cursor-pointer hover:opacity-90"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#006B81] text-white text-xs font-bold cursor-pointer hover:opacity-90"
                 >
                   <Clock className="w-3 h-3" />
                   Showing Only Tickets With Target Date Overdue
@@ -717,7 +717,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   type="button"
                   onClick={() => setFilterOnlyNoTargetDate(false)}
                   title="Clear filter"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold cursor-pointer hover:opacity-90"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-bold cursor-pointer hover:opacity-90"
                 >
                   <CalendarOff className="w-3 h-3 text-[#38BDF8]" />
                   Showing Only Tickets Without Target Date
@@ -728,7 +728,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
 
             {/* Easy Horizontal Scroll Controls */}
             <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
                 Quick Scroll:
               </span>
               <button
@@ -758,18 +758,18 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           {/* Department-wise ticket count chips (click to filter) */}
           {registerDeptCounts.length > 0 && (
             <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Department:</span>
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Department:</span>
               <button
                 type="button"
                 onClick={() => setFilterDept('ALL')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   filterDept === 'ALL'
                     ? 'bg-[#006B81] text-white border-[#006B81]'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 All
-                <span className={`px-1.5 rounded-full text-[10px] font-bold tabular-nums ${filterDept === 'ALL' ? 'bg-white/20' : 'bg-slate-100 text-slate-900'}`}>
+                <span className={`px-1.5 rounded-full text-xs font-bold tabular-nums ${filterDept === 'ALL' ? 'bg-white/20' : 'bg-slate-100 text-slate-900'}`}>
                   {baseFilteredTickets.length}
                 </span>
               </button>
@@ -781,14 +781,14 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     type="button"
                     onClick={() => setFilterDept(active ? 'ALL' : dept)}
                     title={active ? 'Click to clear department filter' : `Show only ${dept} tickets`}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#006B81] text-white border-[#006B81]'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-[#E6F3F6] hover:border-[#006B81]/40'
                     }`}
                   >
                     {dept}
-                    <span className={`px-1.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-white/20' : 'bg-slate-900 text-white'}`}>
+                    <span className={`px-1.5 rounded-full text-xs font-bold tabular-nums ${active ? 'bg-white/20' : 'bg-slate-900 text-white'}`}>
                       {count}
                     </span>
                     {active && <X className="w-3 h-3" />}
@@ -839,7 +839,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     className="hover:bg-[#E6F3F6]/40 transition-colors group"
                   >
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {t.slNo || idx + 1}
+                      {idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <span className="text-[#006B81] font-bold">{t.ticketNo}</span>
@@ -865,13 +865,13 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       {(() => {
                         const age = getEscalationAgeDays(t);
                         return (
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${ageBadgeClass(age)}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${ageBadgeClass(age)}`}>
                             {age === null ? '—' : `${age}d`}
                           </span>
                         );
                       })()}
                     </td>
-                    <td className="py-1 px-3 text-slate-500 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-500 border-r border-[#E5ECF6] whitespace-nowrap text-xs">
                       {t.ticketRaisedDate}
                     </td>
                     <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.description}>
@@ -887,7 +887,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     <td className="py-1 px-3 text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.module}
                     </td>
-                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap text-xs">
                       {t.targetDate}
                     </td>
                     <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.costcenterTeamRemarks}>
@@ -896,7 +896,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.operationsTeamRemarks}>
                       {t.operationsTeamRemarks}
                     </td>
-                    <td className="py-1 px-3 text-slate-900 font-bold whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-900 font-bold whitespace-nowrap text-xs">
                       {t.newTargetDate}
                     </td>
                   </tr>
@@ -978,7 +978,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 <div className="w-14 h-14 rounded-full bg-[#E6F3F6] text-[#006B81] mx-auto flex items-center justify-center mb-3">
                   <UploadCloud className="w-7 h-7" />
                 </div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900">
                   Drag &amp; Drop the Escalation Sheet here
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">or click to browse (.xlsx, .xls)</p>
@@ -995,7 +995,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       <div className="text-xs font-semibold text-slate-900 truncate">
                         {stagedFile.name}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         {(stagedFile.size / 1024).toFixed(1)} KB
                       </div>
                     </div>
@@ -1133,7 +1133,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-10">
                       <tr>
-                        <th className="py-1.5 px-3 border-r border-slate-800">#</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sl No</th>
                         <th className="py-1.5 px-3 border-r border-slate-800">Ticket No</th>
                         <th className="py-1.5 px-3 border-r border-slate-800">Client</th>
                         <th className="py-1.5 px-3 border-r border-slate-800">Priority</th>
@@ -1167,17 +1167,17 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                           </td>
                           {targetModalMode === 'overdue' && (
                             <>
-                              <td className="py-1 px-3 font-mono text-[11px] font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
+                              <td className="py-1 px-3 text-xs font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
                                 {t.targetDate}
                               </td>
                               <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">
+                                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
                                   {getTargetDateOverdueDays(t)}d
                                 </span>
                               </td>
                             </>
                           )}
-                          <td className="py-1 px-3 font-mono text-[11px] text-slate-500 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-xs text-slate-500 border-r border-slate-100 whitespace-nowrap">
                             {t.escalatedOn}
                           </td>
                           <td className="py-1 px-3 font-medium text-slate-700 border-r border-slate-100 whitespace-nowrap">

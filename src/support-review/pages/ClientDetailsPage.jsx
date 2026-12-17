@@ -51,7 +51,7 @@ export default function ClientDetailsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Client Details</h2>
+          <h2 className="text-lg font-bold text-slate-900">Client Details</h2>
           <p className="mt-1 text-sm text-slate-600">
             Client Information summary across Web and Windows deployments (used in PPT Slide 2).
           </p>
@@ -99,7 +99,7 @@ export default function ClientDetailsPage() {
       </div>
 
       <div className="bg-[#f3f7ef] rounded-2xl border border-[#d6e4cc] p-6 sm:p-10 shadow-xs">
-        <h3 className="text-2xl sm:text-3xl font-bold text-[#1f5132] mb-8 font-serif">
+        <h3 className="text-lg font-bold text-[#1f5132] mb-8">
           Client Information
         </h3>
 

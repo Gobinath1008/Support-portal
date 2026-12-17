@@ -109,7 +109,7 @@ export default function RaisedVsReleasedPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Raised vs Released</h2>
+          <h2 className="text-lg font-bold text-slate-900">Raised vs Released</h2>
           <p className="mt-1 text-sm text-slate-600">
             Compares <strong>Raised</strong> tickets (by Raised Month/Year) against{' '}
             <strong>Released</strong> tickets (Status = Closed, by Released Month/Year).
@@ -147,7 +147,7 @@ export default function RaisedVsReleasedPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
+                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
                   <tr>
                     <th className="px-5 py-1.5">Month</th>
                     <th className="px-5 py-1.5 text-right">Raised</th>
@@ -200,10 +200,10 @@ export default function RaisedVsReleasedPage() {
                   margin={{ top: 10, right: 12, left: 0, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#475569' }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#475569' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
                   <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar dataKey="Raised" fill="#86efac" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Released" fill="#16a34a" radius={[4, 4, 0, 0]} />
                 </BarChart>

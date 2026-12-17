@@ -7,6 +7,7 @@ interface KpiCardProps {
   icon: LucideIcon;
   onClick?: () => void;
   rightContent?: React.ReactNode;
+  className?: string;
 }
 
 export const KpiCard: React.FC<KpiCardProps> = ({
@@ -15,11 +16,12 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   icon: Icon,
   onClick,
   rightContent,
+  className = '',
 }) => {
   return (
     <div
       onClick={onClick}
-      className={`group bg-white rounded-xl border border-slate-200 p-4 transition-all duration-150 flex flex-col justify-between ${
+      className={`group bg-white rounded-xl border border-slate-200 p-4 transition-all duration-150 flex flex-col justify-between ${className} ${
         onClick
           ? 'cursor-pointer hover:border-[#006B81] hover:shadow-xs'
           : ''
