@@ -4,7 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { TopHeader } from './components/TopHeader';
 import { UploadModal } from './components/UploadModal';
 import { TicketDetailDrawer } from './components/TicketDetailDrawer';
-import { AgingDrillDownModal } from './components/AgingDrillDownModal';
+import { TicketListPage } from './pages/TicketListPage';
 import { Toast } from './components/Toast';
 
 import { DashboardPage } from './pages/DashboardPage';
@@ -58,6 +58,8 @@ const MainPortalLayout: React.FC = () => {
         return <OverdueTicketsPage />;
       case 'target-dates':
         return <TargetDateManagementPage />;
+      case 'ticket-list':
+        return <TicketListPage />;
       default:
         return <DashboardPage />;
     }
@@ -90,7 +92,6 @@ const MainPortalLayout: React.FC = () => {
         onClose={() => setIsUploadModalOpen(false)}
       />
       <TicketDetailDrawer />
-      <AgingDrillDownModal />
       <Toast />
     </div>
   );

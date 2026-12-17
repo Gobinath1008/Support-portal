@@ -140,7 +140,7 @@ export const AllTicketsPage: React.FC = () => {
       }
 
       // 4. Client
-      if (filters.client !== 'ALL' && t.client !== filters.client) return false;
+      if (filters.client !== 'ALL' && ((t.client || '').trim() || 'Internal') !== filters.client) return false;
 
       // 5. Module
       if (filters.module !== 'ALL' && t.module !== filters.module) return false;
@@ -189,6 +189,12 @@ export const AllTicketsPage: React.FC = () => {
       if (filters.assignedDepartment !== 'ALL') {
         const curDept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
         if (curDept !== filters.assignedDepartment) return false;
+      }
+      if (isLiveStoppageDrilldown && !t.isLiveStoppage) return false;
+      if (isTempSolDrilldown) {
+        if (!t.isLiveStoppage) return false;
+        const ts = (t.temporarySolution || '').trim().toLowerCase();
+        if (!ts || ts === 'no' || ts === 'n' || ts === 'false' || ts === '-' || ts === 'na' || ts === 'n/a') return false;
       }
       if (filters.module !== 'ALL' && t.module !== filters.module) return false;
       if (filters.status !== 'ALL') {
@@ -447,7 +453,7 @@ export const AllTicketsPage: React.FC = () => {
 
       {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}
       <div className="flex flex-col lg:flex-row gap-4 items-start">
-        {(isTotalTicketsDrilldown || filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
+        {(isTotalTicketsDrilldown || isLiveStoppageDrilldown || isTempSolDrilldown || filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
           <aside className="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden lg:sticky lg:top-4">
             <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
               <div className="flex items-center gap-2 min-w-0">

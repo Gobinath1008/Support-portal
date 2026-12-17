@@ -1,7 +1,9 @@
 # Support Portal – Change History (Claude Code session, Dec 2026)
 
 Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
-Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 Dec 2026), commit `6d7cbec` (17 Dec 2026).
+Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
+- 16 Dec 2026: `418398b`
+- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon)
 
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
@@ -83,8 +85,19 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 
 - Overdue Tickets menu item no longer shows the count badge.
 
 ## Brand logo redesign (17 Dec)
-- New SVG mark `src/components/BrandLogo.tsx` (navy→teal tile, bold geometric T, light-teal accent), 34px, used in sidebar expanded and collapsed.
+- Sidebar mark `src/components/BrandLogo.tsx`: bold geometric "T" on navy→teal tile with light-teal accent, 34px, expanded and collapsed. (TS monogram options tried and dropped on request.)
 - Browser favicon = company logo from `..\favicon.jpg` → `public/favicon.png` (64), `favicon-32.png`, `apple-touch-icon.png` (180); replaces /vite.svg. White background removed (transparent PNG, solid body + soft un-mixed edges).
+
+## Client-wise panel on more screens (17 Dec)
+- Reusable `src/components/ClientSidePanel.tsx` (+ `clientKey`, blank client → "Internal"): count per client, search, click to filter, Clear.
+- All Tickets: panel now also for Live Stoppage and Temp Sol Given drill-downs (client counts apply those filters); client filter matches "Internal".
+- Daily Reports (Yesterday Tickets): panel by client for the selected date + status; Client chip in banner; resets on date change.
+- Overdue Tickets: panel by client for the active tab (Development / QA); resets on tab change.
+
+## Popups → pages (17 Dec)
+- Drill-down popup removed (`AgingDrillDownModal.tsx` deleted). New page `src/pages/TicketListPage.tsx` (PageId `ticket-list`) opens instead — header shows the box/bar name, Back button, client side panel, search, same table (Days Pending, View → ticket drawer).
+- Used by: Dashboard Previous Week boxes (Tickets In / Out / Open / Closed), Dashboard Action Pending – Aging bars, Escalation Pending – Aging bars. `setSelectedAgingBucket(bucket)` in TicketContext now navigates to `ticket-list`.
+- Ticket detail side drawer (View / Ticket No click) kept as is.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).

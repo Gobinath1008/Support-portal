@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   CalendarDays,
   Download,
@@ -15,6 +15,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
+import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import {
   getTodayMidnight,
   getYesterdayMidnight,
@@ -60,7 +61,8 @@ export const DailyReportsPage: React.FC = () => {
     return computeDailyReport(reportSourceTickets, selectedDate);
   }, [reportSourceTickets, selectedDate]);
 
-  const displayedTickets = useMemo(() => {
+  // Status-filtered tickets (scope for the client panel)
+  const statusTickets = useMemo(() => {
     if (statusFilter === 'ALL') return report.tickets;
     return report.tickets.filter(t => {
       const s = (t.status || '').toLowerCase().trim();
@@ -68,6 +70,14 @@ export const DailyReportsPage: React.FC = () => {
       return statusFilter === 'CLOSED' ? isClosed : !isClosed;
     });
   }, [report.tickets, statusFilter]);
+
+  const [clientFilter, setClientFilter] = useState<string>('ALL');
+  useEffect(() => { setClientFilter('ALL'); }, [selectedDate]);
+
+  const displayedTickets = useMemo(
+    () => (clientFilter === 'ALL' ? statusTickets : statusTickets.filter(t => clientKey(t.client) === clientFilter)),
+    [statusTickets, clientFilter]
+  );
 
   const dateLabel = formatDateToDisplay(selectedDate);
 
@@ -101,8 +111,11 @@ export const DailyReportsPage: React.FC = () => {
                 onRemove: () => setStatusFilter('ALL'),
               }]
             : []),
+          ...(clientFilter !== 'ALL'
+            ? [{ label: 'Client', value: clientFilter, onRemove: () => setClientFilter('ALL') }]
+            : []),
         ]}
-        onClearAll={statusFilter !== 'ALL' ? () => setStatusFilter('ALL') : undefined}
+        onClearAll={statusFilter !== 'ALL' || clientFilter !== 'ALL' ? () => { setStatusFilter('ALL'); setClientFilter('ALL'); } : undefined}
       />
 
       {/* Date Switcher & Export Header */}
@@ -225,7 +238,10 @@ export const DailyReportsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Ticket Table or Empty State */}
+      {/* Client panel + Ticket Table or Empty State */}
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+      <ClientSidePanel clients={statusTickets.map(t => t.client)} selected={clientFilter} onSelect={setClientFilter} />
+      <div className="flex-1 min-w-0 w-full">
       {displayedTickets.length > 0 ? (
         <div className="bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col justify-between">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
@@ -334,6 +350,8 @@ export const DailyReportsPage: React.FC = () => {
           message="No ticket records match this specific Raised Date in the uploaded Excel sheet. Please select a different date or verify the date values in your source register."
         />
       )}
+      </div>
+      </div>
     </div>
   );
 };

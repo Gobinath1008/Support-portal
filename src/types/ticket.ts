@@ -140,4 +140,5 @@ export type PageId =
   | 'daily-reports'
   | 'live-monitoring'
   | 'target-dates'
+  | 'ticket-list'
   | 'support-review';

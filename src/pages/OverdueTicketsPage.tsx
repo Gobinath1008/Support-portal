@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   AlertTriangle,
   Download,
@@ -13,6 +13,7 @@ import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { EmptyState } from '../components/EmptyState';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
+import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import { exportOverdueReportToExcel } from '../utils/excelExporter';
 import { formatDateToDisplay } from '../utils/excelParser';
 import { OverdueRecord } from '../types/ticket';
@@ -20,6 +21,8 @@ import { OverdueRecord } from '../types/ticket';
 export const OverdueTicketsPage: React.FC = () => {
   const { overdueData, rawHeaders, setSelectedTicket } = useTickets();
   const [activeTab, setActiveTab] = useState<'dev' | 'qa'>('dev');
+  const [clientFilter, setClientFilter] = useState<string>('ALL');
+  useEffect(() => { setClientFilter('ALL'); }, [activeTab]);
 
   const { devOverdue, qaOverdue, uniqueOverdueCount, stats } = overdueData;
 
@@ -234,10 +237,19 @@ export const OverdueTicketsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === 'dev'
-        ? renderOverdueTable(devOverdue, 'Development')
-        : renderOverdueTable(qaOverdue, 'QA')}
+      {/* Client panel + Tab Content */}
+      {(() => {
+        const tabRecords = activeTab === 'dev' ? devOverdue : qaOverdue;
+        const shown = clientFilter === 'ALL' ? tabRecords : tabRecords.filter(r => clientKey(r.ticket.client) === clientFilter);
+        return (
+          <div className="flex flex-col lg:flex-row gap-4 items-start">
+            <ClientSidePanel clients={tabRecords.map(r => r.ticket.client)} selected={clientFilter} onSelect={setClientFilter} />
+            <div className="flex-1 min-w-0 w-full">
+              {renderOverdueTable(shown, activeTab === 'dev' ? 'Development' : 'QA')}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

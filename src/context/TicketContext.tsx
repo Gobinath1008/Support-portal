@@ -538,7 +538,12 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [filters]);
 
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [selectedAgingBucket, setSelectedAgingBucket] = useState<AgingBucket | null>(null);
+  const [selectedAgingBucket, setSelectedAgingBucketState] = useState<AgingBucket | null>(null);
+  // Opening a bucket/box drill-down navigates to the Ticket List page (no popup)
+  const setSelectedAgingBucket = useCallback((bucket: AgingBucket | null) => {
+    setSelectedAgingBucketState(bucket);
+    if (bucket) setActivePage('ticket-list');
+  }, [setActivePage]);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const shouldSyncMainToCloudRef = useRef<boolean>(false);
