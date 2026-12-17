@@ -214,7 +214,7 @@ export const LiveMonitoringPage: React.FC = () => {
         </div>
 
         {/* Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 pt-4 border-t border-slate-100 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -263,17 +263,6 @@ export const LiveMonitoringPage: React.FC = () => {
             ))}
           </select>
 
-          <select
-            value={filterResource}
-            aria-label="Filter by assignee"
-            onChange={e => setFilterResource(e.target.value)}
-            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-          >
-            <option value="ALL">All Assignees</option>
-            {filterOptions.resources.map(r => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -327,30 +316,29 @@ export const LiveMonitoringPage: React.FC = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
                     Sl No
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                     Ticket No
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Assigned Dept</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Support Resource</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Dev Target Date</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">QA Target Date</th>
-                  <th className="py-3 px-3 text-right whitespace-nowrap">Action</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Assigned Dept</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Dev Target Date</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">QA Target Date</th>
+                  <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {activeTickets.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                    <td className="py-2.5 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                       {t.slNo || idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                    <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => setSelectedTicket(t)}
@@ -365,31 +353,30 @@ export const LiveMonitoringPage: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <PriorityBadge priority={t.priority} />
                     </td>
-                    <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                       {t.raisedDateFormatted}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">{t.assignedDepartment}</td>
-                    <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.supportResource}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
+                    <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">{t.assignedDepartment}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.status} />
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                       {formatDateToDisplay(t.devRevisedDate ?? t.devTargetDate)}
                       {t.devRevisedDate && (
                         <span className="ml-1 text-[10px] text-[#006B81] font-semibold">(Rev)</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                       {formatDateToDisplay(t.qaRevisedDate ?? t.qaTargetDate)}
                       {t.qaRevisedDate && (
                         <span className="ml-1 text-[10px] text-[#006B81] font-semibold">(Rev)</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <td className="py-1 px-3 text-right whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

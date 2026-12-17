@@ -196,39 +196,39 @@ export const TempSolRegistryPage: React.FC = () => {
             <table className="w-full text-xs">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20 text-left">
                 <tr>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Sl No</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket No</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Current Status (Live)</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Current Dept (Live)</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Available Hotfix</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">File Type</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">File Version</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Received Team</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Received Resource</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[160px]">Mail Subject</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[160px]">SP Name</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[160px]">Remark</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sl No</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Ticket No</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Status (Live)</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Dept (Live)</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Available Hotfix</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Type</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Version</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Team</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Resource</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">Mail Subject</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">SP Name</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">Remark</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((r, idx) => (
                   <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 align-top">
-                    <td className="py-2.5 px-3 border-r border-slate-200 text-slate-500">{r.slNo || idx + 1}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-500">{r.slNo || idx + 1}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       {(() => {
                         const live = getLive(r.ticketNo);
                         return live ? (
                           <button
                             type="button"
                             onClick={() => setSelectedTicket(live.ticket)}
-                            className="font-mono font-bold text-[#006B81] hover:underline cursor-pointer"
+                            className="font-bold text-[#006B81] hover:underline cursor-pointer"
                             title="Click to view ticket details"
                           >
                             {r.ticketNo}
                           </button>
                         ) : (
-                          <span className="font-mono font-bold text-slate-500" title="Ticket not found in uploaded data">
+                          <span className="font-bold text-slate-500" title="Ticket not found in uploaded data">
                             {r.ticketNo || '—'}
                           </span>
                         );
@@ -238,7 +238,7 @@ export const TempSolRegistryPage: React.FC = () => {
                       const live = getLive(r.ticketNo);
                       return (
                         <>
-                          <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap" title={live ? `From ${live.source}` : 'Ticket not found in Support Analysis / Tickets Details'}>
+                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap" title={live ? `From ${live.source}` : 'Ticket not found in Support Analysis / Tickets Details'}>
                             {live?.status ? (
                               <div className="flex items-center gap-1.5">
                                 <StatusBadge status={live.status} />
@@ -252,23 +252,23 @@ export const TempSolRegistryPage: React.FC = () => {
                               <span className="text-slate-400">Not Found</span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{live?.department || '—'}</td>
+                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{live?.department || '—'}</td>
                         </>
                       );
                     })()}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{r.clientName || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{r.clientName || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       {r.availableHotfix ? (
                         <span className="px-2 py-0.5 rounded-full bg-[#E6F3F6] text-[#006B81] font-bold text-[11px]">{r.availableHotfix}</span>
                       ) : '—'}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileType || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileVersion || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedTeam || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedResource || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.mailSubject}>{r.mailSubject || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate font-mono text-[11px]" title={r.spName}>{r.spName || '—'}</td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.remark}>{r.remark || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileType || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileVersion || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedTeam || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedResource || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.mailSubject}>{r.mailSubject || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate font-mono text-[11px]" title={r.spName}>{r.spName || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.remark}>{r.remark || '—'}</td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (

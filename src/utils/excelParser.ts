@@ -530,6 +530,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
 
       const closedRaw = rawRow['Closed Date'] ?? rawRow['Close Date'];
       const closedDateYMD = closedRaw ? formatDateToYMD(parseDateToMidnight(closedRaw, refYear)) : '';
+      const releasedRaw = rawRow['Released Date'];
+      const releasedDateYMD = releasedRaw ? formatDateToYMD(parseDateToMidnight(releasedRaw, refYear)) : '';
       const lastUpdRaw = rawRow['Last Updated Date'] ?? rawRow['Last Update Date'] ?? rawRow['Last Updated On'];
       const lastUpdParsed = lastUpdRaw ? parseDateToMidnight(lastUpdRaw, refYear) : null;
       const lastUpdatedFormatted = lastUpdParsed ? formatDateToDisplay(lastUpdParsed) : (lastUpdRaw ? String(lastUpdRaw).trim() : '');
@@ -668,6 +670,7 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
         qa2RevisedDate: parsedQa2Revised,
         rawRow,
         closedDateYMD,
+        releasedDateYMD,
         lastUpdatedFormatted,
       };
 
@@ -721,6 +724,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
           // Tickets Details 'Priority Type' stays in priorityType.
           priority: saMatch.priority || tdTicket.priority,
           lastUpdatedFormatted: saMatch.lastUpdatedFormatted || tdTicket.lastUpdatedFormatted,
+          closedDateYMD: saMatch.closedDateYMD || tdTicket.closedDateYMD,
+          releasedDateYMD: saMatch.releasedDateYMD || tdTicket.releasedDateYMD,
           status: saMatch.status || tdTicket.status,
           ticketStatus: saMatch.ticketStatus || tdTicket.ticketStatus || tdTicket.status,
           assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,

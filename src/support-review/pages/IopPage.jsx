@@ -99,10 +99,10 @@ export default function IopPage() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-900 text-white font-semibold">
                   <tr>
-                    <th className="px-4 py-3 text-center">Rank</th>
-                    <th className="px-4 py-3 text-left" style={{ fontFamily: 'Cambria, serif' }}>IOP Code</th>
-                    <th className="px-4 py-3 text-center">Defect Count</th>
-                    <th className="px-4 py-3 text-center">Share of Defects</th>
+                    <th className="px-4 py-1.5 text-center">Rank</th>
+                    <th className="px-4 py-1.5 text-left" style={{ fontFamily: 'Cambria, serif' }}>IOP Code</th>
+                    <th className="px-4 py-1.5 text-center">Defect Count</th>
+                    <th className="px-4 py-1.5 text-center">Share of Defects</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white">
@@ -115,26 +115,26 @@ export default function IopPage() {
                   ) : (
                     top5Iops.map((item, index) => (
                       <tr key={item.iopCode} className={index % 2 === 0 ? 'bg-white' : 'bg-[#F4F8F2]'}>
-                        <td className="px-4 py-3 text-center font-medium text-slate-900">{item.rank}</td>
-                        <td className="px-4 py-3 text-left text-[#245E37]" style={{ fontFamily: 'Cambria, serif' }}>
+                        <td className="px-4 py-1 text-center font-medium text-slate-900">{item.rank}</td>
+                        <td className="px-4 py-1 text-left text-[#245E37]" style={{ fontFamily: 'Cambria, serif' }}>
                           {item.iopCode}
                         </td>
-                        <td className="px-4 py-3 text-center tabular-nums text-[#245E37]">
+                        <td className="px-4 py-1 text-center tabular-nums text-[#245E37]">
                           {item.count.toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 text-center font-semibold tabular-nums bg-[#E2F0DB] text-[#245E37]">
+                        <td className="px-4 py-1 text-center font-semibold tabular-nums bg-[#E2F0DB] text-[#245E37]">
                           {item.sharePct}%
                         </td>
                       </tr>
                     ))
                   )}
                   <tr className="bg-[#D9EAD3] font-bold text-[#245E37]">
-                    <td className="px-4 py-3" />
-                    <td className="px-4 py-3 text-left" style={{ fontFamily: 'Cambria, serif' }}>
+                    <td className="px-4 py-1" />
+                    <td className="px-4 py-1 text-left" style={{ fontFamily: 'Cambria, serif' }}>
                       Top 5 Total
                     </td>
-                    <td className="px-4 py-3 text-center tabular-nums">{top5Total.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-center tabular-nums">{top5SharePct}%</td>
+                    <td className="px-4 py-1 text-center tabular-nums">{top5Total.toLocaleString()}</td>
+                    <td className="px-4 py-1 text-center tabular-nums">{top5SharePct}%</td>
                   </tr>
                 </tbody>
               </table>

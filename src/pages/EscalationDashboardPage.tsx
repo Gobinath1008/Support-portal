@@ -805,31 +805,31 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
                     Sl No
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                     Ticket No
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Region</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Region</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">
                     Current Dept (Live)
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Sheet Status</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Escalation Ageing</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[200px]">Description</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Responsible Team</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sheet Status</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Escalation Ageing</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[200px]">Description</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Responsible Team</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">
                     Current Status (Live)
                   </th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
-                  <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Target Date</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[180px]">Costcenter Remarks</th>
-                  <th className="py-3 px-3 border-r border-slate-800 min-w-[180px]">Operations Remarks</th>
-                  <th className="py-3 px-3 whitespace-nowrap">New Target Date</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Target Date</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[180px]">Costcenter Remarks</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[180px]">Operations Remarks</th>
+                  <th className="py-1.5 px-3 whitespace-nowrap">New Target Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -838,30 +838,30 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     key={`${t.ticketNo}-${idx}`}
                     className="hover:bg-[#E6F3F6]/40 transition-colors group"
                   >
-                    <td className="py-2.5 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                       {t.slNo || idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
-                      <span className="font-mono text-[#006B81] font-bold">{t.ticketNo}</span>
+                    <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                      <span className="text-[#006B81] font-bold">{t.ticketNo}</span>
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">
+                    <td className="py-1 px-3 font-semibold text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.region}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-[#E5ECF6] whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 font-medium border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.client}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-[#E5ECF6] whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-[#E5ECF6] whitespace-nowrap">
                       <PriorityBadge priority={t.priority} />
                     </td>
                     {/* Current Department (Live) */}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <span className="font-bold text-slate-900">{t.currentDepartment}</span>
                     </td>
                     {/* Sheet Status */}
-                    <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                       {t.status}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-[#E5ECF6] whitespace-nowrap" title={`Escalated On: ${t.escalatedOn}`}>
+                    <td className="py-1 px-3 border-r border-[#E5ECF6] whitespace-nowrap" title={`Escalated On: ${t.escalatedOn}`}>
                       {(() => {
                         const age = getEscalationAgeDays(t);
                         return (
@@ -871,32 +871,32 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                         );
                       })()}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-500 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-500 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
                       {t.ticketRaisedDate}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.description}>
+                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.description}>
                       {t.description}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-slate-800 border-r border-[#E5ECF6] whitespace-nowrap">
+                    <td className="py-1 px-3 font-semibold text-slate-800 border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.responsibleTeam}
                     </td>
                     {/* Current Status (Live) */}
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.currentStatus} />
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 border-r border-[#E5ECF6] whitespace-nowrap">
                       {t.module}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] whitespace-nowrap font-mono text-[11px]">
                       {t.targetDate}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.costcenterTeamRemarks}>
+                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.costcenterTeamRemarks}>
                       {t.costcenterTeamRemarks}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.operationsTeamRemarks}>
+                    <td className="py-1 px-3 text-slate-600 border-r border-[#E5ECF6] max-w-xs truncate" title={t.operationsTeamRemarks}>
                       {t.operationsTeamRemarks}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-900 font-bold whitespace-nowrap font-mono text-[11px]">
+                    <td className="py-1 px-3 text-slate-900 font-bold whitespace-nowrap font-mono text-[11px]">
                       {t.newTargetDate}
                     </td>
                   </tr>
@@ -1133,63 +1133,63 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-10">
                       <tr>
-                        <th className="py-2.5 px-3 border-r border-slate-800">#</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Ticket No</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Client</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Priority</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">#</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Ticket No</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Client</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Priority</th>
                         {targetModalMode === 'overdue' && (
                           <>
-                            <th className="py-2.5 px-3 border-r border-slate-800">Target Date</th>
-                            <th className="py-2.5 px-3 border-r border-slate-800">Overdue By</th>
+                            <th className="py-1.5 px-3 border-r border-slate-800">Target Date</th>
+                            <th className="py-1.5 px-3 border-r border-slate-800">Overdue By</th>
                           </>
                         )}
-                        <th className="py-2.5 px-3 border-r border-slate-800">Escalated On</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Department</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Current Status</th>
-                        <th className="py-2.5 px-3 border-r border-slate-800">Module</th>
-                        <th className="py-2.5 px-3 min-w-[200px]">Description</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Escalated On</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Department</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Current Status</th>
+                        <th className="py-1.5 px-3 border-r border-slate-800">Module</th>
+                        <th className="py-1.5 px-3 min-w-[200px]">Description</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filteredModalTickets.map((t, idx) => (
                         <tr key={`${t.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors">
-                          <td className="py-2.5 px-3 text-slate-400 font-medium border-r border-slate-100">
+                          <td className="py-1 px-3 text-slate-400 font-medium border-r border-slate-100">
                             {idx + 1}
                           </td>
-                          <td className="py-2.5 px-3 font-mono font-bold text-[#006B81] border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 font-bold text-[#006B81] border-r border-slate-100 whitespace-nowrap">
                             {t.ticketNo}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-800 font-semibold border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-slate-800 font-semibold border-r border-slate-100 whitespace-nowrap">
                             {t.client}
                           </td>
-                          <td className="py-2.5 px-3 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
                             <PriorityBadge priority={t.priority} />
                           </td>
                           {targetModalMode === 'overdue' && (
                             <>
-                              <td className="py-2.5 px-3 font-mono text-[11px] font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
+                              <td className="py-1 px-3 font-mono text-[11px] font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
                                 {t.targetDate}
                               </td>
-                              <td className="py-2.5 px-3 border-r border-slate-100 whitespace-nowrap">
+                              <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
                                 <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">
                                   {getTargetDateOverdueDays(t)}d
                                 </span>
                               </td>
                             </>
                           )}
-                          <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 font-mono text-[11px] text-slate-500 border-r border-slate-100 whitespace-nowrap">
                             {t.escalatedOn}
                           </td>
-                          <td className="py-2.5 px-3 font-medium text-slate-700 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 font-medium text-slate-700 border-r border-slate-100 whitespace-nowrap">
                             {t.currentDepartment}
                           </td>
-                          <td className="py-2.5 px-3 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
                             <StatusBadge status={t.currentStatus} />
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-slate-600 border-r border-slate-100 whitespace-nowrap">
                             {t.module}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 max-w-sm truncate" title={t.description}>
+                          <td className="py-1 px-3 text-slate-600 max-w-sm truncate" title={t.description}>
                             {t.description}
                           </td>
                         </tr>

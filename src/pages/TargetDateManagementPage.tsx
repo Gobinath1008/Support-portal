@@ -332,46 +332,45 @@ export const TargetDateManagementPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
                   Sl No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                   Ticket No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Support Resource</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Sup Action Time</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap min-w-[200px]">Detail</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                <th id="target-dates-module-col" className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sup Action Time</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap min-w-[200px]">Detail</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
+                <th id="target-dates-module-col" className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
 
                 {/* Dev Target Milestones */}
-                <th id="dev1-target-col" className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th id="dev1-target-col" className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 1 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 1 Revised
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 2 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   Dev 2 Revised
                 </th>
 
                 {/* QA Target Milestones */}
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 1 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 1 Revised
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 2 Target
                 </th>
-                <th className="py-3 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
                   QA 2 Revised
                 </th>
               </tr>
@@ -405,10 +404,10 @@ export const TargetDateManagementPage: React.FC = () => {
 
                 return (
                   <tr key={t.ticketNo} className="hover:bg-slate-50 transition-colors group">
-                    <td className="py-2.5 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
                       {t.slNo || idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                    <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button
                         onClick={() => setSelectedTicket(t)}
                         className="text-[#006B81] hover:underline font-bold cursor-pointer"
@@ -416,31 +415,25 @@ export const TargetDateManagementPage: React.FC = () => {
                         {t.ticketNo}
                       </button>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 border-r border-slate-200 whitespace-nowrap">
                       {t.department}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap tabular-nums">
+                    <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap tabular-nums">
                       {t.raisedDateFormatted}
                     </td>
-                    <td
-                      className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap max-w-[180px] truncate"
-                      title={t.supportResource}
-                    >
-                      {t.supportResource}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                       {t.supActionTakenTime || '—'}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.status} />
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 border-r border-slate-200 max-w-xs truncate" title={t.details}>
+                    <td className="py-1 px-3 text-slate-600 border-r border-slate-200 max-w-xs truncate" title={t.details}>
                       {t.details || '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 border-r border-slate-200 whitespace-nowrap">
                       {t.client}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                       {t.module}
                     </td>
 

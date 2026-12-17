@@ -149,36 +149,36 @@ export default function RaisedVsReleasedPage() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-900 text-xs font-semibold uppercase text-white border-b border-slate-200">
                   <tr>
-                    <th className="px-5 py-3">Month</th>
-                    <th className="px-5 py-3 text-right">Raised</th>
-                    <th className="px-5 py-3 text-right">Released</th>
-                    <th className="px-5 py-3 text-right">Release %</th>
+                    <th className="px-5 py-1.5">Month</th>
+                    <th className="px-5 py-1.5 text-right">Raised</th>
+                    <th className="px-5 py-1.5 text-right">Released</th>
+                    <th className="px-5 py-1.5 text-right">Release %</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {comparison.monthRows.map((row) => (
                     <tr key={row.monthCode} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-semibold text-slate-900">{row.monthName}</td>
-                      <td className="px-5 py-3 text-right tabular-nums text-slate-800 font-medium">
+                      <td className="px-5 py-1 font-semibold text-slate-900">{row.monthName}</td>
+                      <td className="px-5 py-1 text-right tabular-nums text-slate-800 font-medium">
                         {row.raised.toLocaleString()}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-emerald-700 font-semibold">
+                      <td className="px-5 py-1 text-right tabular-nums text-emerald-700 font-semibold">
                         {row.released.toLocaleString()}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums font-semibold text-blue-700">
+                      <td className="px-5 py-1 text-right tabular-nums font-semibold text-blue-700">
                         {row.rate.toFixed(1)}%
                       </td>
                     </tr>
                   ))}
                   <tr className="bg-slate-100/80 font-bold border-t border-slate-200">
-                    <td className="px-5 py-3 text-slate-900">Grand Total</td>
-                    <td className="px-5 py-3 text-right tabular-nums text-slate-900">
+                    <td className="px-5 py-1 text-slate-900">Grand Total</td>
+                    <td className="px-5 py-1 text-right tabular-nums text-slate-900">
                       {comparison.totalRaised.toLocaleString()}
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-emerald-800">
+                    <td className="px-5 py-1 text-right tabular-nums text-emerald-800">
                       {comparison.totalReleased.toLocaleString()}
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums text-blue-700">
+                    <td className="px-5 py-1 text-right tabular-nums text-blue-700">
                       {comparison.totalRate.toFixed(1)}%
                     </td>
                   </tr>

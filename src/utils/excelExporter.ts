@@ -38,7 +38,6 @@ export function exportTicketsToExcel(tickets: Ticket[], rawHeaders: string[], ba
       'Assigned Department': t.assignedDepartment,
       'Client': t.client,
       'Module': t.module,
-      'Support Resource': t.supportResource,
       'Ticket Status': t.status,
       'Ticket Details': t.details,
       'Temporary Solution': t.temporarySolution,
@@ -81,7 +80,6 @@ export function exportOverdueReportToExcel(
         'Is Revised': r.isRevised ? 'Yes' : 'No',
         'Days Overdue': r.daysOverdue,
         'Status': r.ticket.status,
-        'Support Resource': r.ticket.supportResource,
       };
 
       // Also append extra original columns if available

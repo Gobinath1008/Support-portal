@@ -171,38 +171,38 @@ export default function ReleaseStatusPage() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-900 text-white text-xs font-semibold uppercase tracking-wider">
                   <tr>
-                    <th className="px-5 py-3">Raised Month</th>
-                    <th className="px-5 py-3 text-center">Pending for Temp Sol</th>
-                    <th className="px-5 py-3 text-center">Temp Sol Given</th>
-                    <th className="px-5 py-3 text-center">Grand Total</th>
+                    <th className="px-5 py-1.5">Raised Month</th>
+                    <th className="px-5 py-1.5 text-center">Pending for Temp Sol</th>
+                    <th className="px-5 py-1.5 text-center">Temp Sol Given</th>
+                    <th className="px-5 py-1.5 text-center">Grand Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {liveStats.tempRows.map((row) => (
                     <tr key={row.monthCode} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-semibold text-slate-900">
+                      <td className="px-5 py-1 font-semibold text-slate-900">
                         {row.monthName.slice(0, 3)}
                       </td>
-                      <td className="px-5 py-3 text-center tabular-nums text-slate-800">
+                      <td className="px-5 py-1 text-center tabular-nums text-slate-800">
                         {row.pending.toLocaleString()}
                       </td>
-                      <td className="px-5 py-3 text-center tabular-nums text-slate-800">
+                      <td className="px-5 py-1 text-center tabular-nums text-slate-800">
                         {row.given.toLocaleString()}
                       </td>
-                      <td className="px-5 py-3 text-center font-bold tabular-nums text-slate-900 bg-emerald-50/70">
+                      <td className="px-5 py-1 text-center font-bold tabular-nums text-slate-900 bg-emerald-50/70">
                         {row.total.toLocaleString()}
                       </td>
                     </tr>
                   ))}
                   <tr className="bg-emerald-100/70 font-bold border-t border-emerald-200">
-                    <td className="px-5 py-3 text-slate-900">Grand Total</td>
-                    <td className="px-5 py-3 text-center tabular-nums text-slate-900">
+                    <td className="px-5 py-1 text-slate-900">Grand Total</td>
+                    <td className="px-5 py-1 text-center tabular-nums text-slate-900">
                       {liveStats.tempTotals.pending.toLocaleString()}
                     </td>
-                    <td className="px-5 py-3 text-center tabular-nums text-slate-900">
+                    <td className="px-5 py-1 text-center tabular-nums text-slate-900">
                       {liveStats.tempTotals.given.toLocaleString()}
                     </td>
-                    <td className="px-5 py-3 text-center tabular-nums text-slate-900">
+                    <td className="px-5 py-1 text-center tabular-nums text-slate-900">
                       {liveStats.tempTotals.total.toLocaleString()}
                     </td>
                   </tr>

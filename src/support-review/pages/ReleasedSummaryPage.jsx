@@ -171,13 +171,13 @@ export default function ReleasedSummaryPage() {
               <table className="w-full text-xs sm:text-sm text-left">
                 <thead className="bg-slate-900 text-[11px] font-semibold uppercase tracking-wider text-white border-b border-slate-200">
                   <tr>
-                    <th className="px-4 py-3 whitespace-nowrap">Month</th>
+                    <th className="px-4 py-1.5 whitespace-nowrap">Month</th>
                     {PAGE4_MODULES.map((mod) => (
-                      <th key={mod} className="px-3 py-3 text-right min-w-24">
+                      <th key={mod} className="px-3 py-1.5 text-right min-w-24">
                         {mod}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right whitespace-nowrap">
+                    <th className="px-4 py-1.5 text-right whitespace-nowrap">
                       Grand Total
                     </th>
                   </tr>
@@ -185,7 +185,7 @@ export default function ReleasedSummaryPage() {
                 <tbody className="divide-y divide-slate-100">
                   {activeMonths.map((row) => (
                     <tr key={row.monthCode}>
-                      <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="px-4 py-1 font-semibold text-slate-900 whitespace-nowrap">
                         {row.monthName}
                       </td>
                       {PAGE4_MODULES.map((mod) => {
@@ -193,7 +193,7 @@ export default function ReleasedSummaryPage() {
                         return (
                           <td
                             key={mod}
-                            className={`px-3 py-3 text-right tabular-nums border-l border-white ${getHeatmapStyle(
+                            className={`px-3 py-1 text-right tabular-nums border-l border-white ${getHeatmapStyle(
                               val,
                               maxCellVal
                             )}`}
@@ -202,19 +202,19 @@ export default function ReleasedSummaryPage() {
                           </td>
                         );
                       })}
-                      <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums bg-slate-50">
+                      <td className="px-4 py-1 text-right font-bold text-slate-900 tabular-nums bg-slate-50">
                         {row.total.toLocaleString()}
                       </td>
                     </tr>
                   ))}
                   <tr className="bg-slate-100/80 font-bold border-t border-slate-200">
-                    <td className="px-4 py-3 text-slate-900">Grand Total</td>
+                    <td className="px-4 py-1 text-slate-900">Grand Total</td>
                     {PAGE4_MODULES.map((mod) => (
-                      <td key={mod} className="px-3 py-3 text-right tabular-nums text-slate-900">
+                      <td key={mod} className="px-3 py-1 text-right tabular-nums text-slate-900">
                         {(summary?.grandTotalRow.counts[mod] ?? 0).toLocaleString()}
                       </td>
                     ))}
-                    <td className="px-4 py-3 text-right tabular-nums text-blue-700 bg-blue-50">
+                    <td className="px-4 py-1 text-right tabular-nums text-blue-700 bg-blue-50">
                       {(summary?.grandTotalRow.total ?? 0).toLocaleString()}
                     </td>
                   </tr>

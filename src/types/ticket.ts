@@ -65,6 +65,7 @@ export interface Ticket {
   rawRow: Record<string, unknown>;
   lastUpdatedFormatted?: string; // 'Last Updated Date' (display format, e.g. 14 Aug 2025)
   closedDateYMD?: string; // 'Closed Date' column as YYYY-MM-DD (kept even when rawRow is stripped)
+  releasedDateYMD?: string; // 'Released Date' column (Support Analysis) as YYYY-MM-DD
 }
 
 export interface AgingBucket {

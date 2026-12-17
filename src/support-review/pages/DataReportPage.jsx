@@ -189,7 +189,7 @@ export default function DataReportPage() {
                     <thead className="bg-slate-900 text-white font-semibold">
                       <tr>
                         {item.table.headers.map((h, hIdx) => (
-                          <th key={hIdx} className="py-2 px-3 border-r border-slate-800 whitespace-nowrap">
+                          <th key={hIdx} className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">
                             {h}
                           </th>
                         ))}

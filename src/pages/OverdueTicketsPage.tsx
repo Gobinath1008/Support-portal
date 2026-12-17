@@ -100,28 +100,28 @@ export const OverdueTicketsPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
                   Sl No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">
                   Ticket No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Target Date</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Days Overdue</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                <th className="py-3 px-3 text-right whitespace-nowrap">Action</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Target Date</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Overdue</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
+                <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {records.map((r, idx) => (
                 <tr key={`${r.ticket.ticketNo}-${r.milestoneType}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                  <td className="py-2.5 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                  <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                     {r.ticket.slNo || idx + 1}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                  <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                     <button
                       onClick={() => setSelectedTicket(r.ticket)}
                       className="text-[#006B81] hover:underline flex items-center gap-1 font-bold cursor-pointer"
@@ -129,16 +129,16 @@ export const OverdueTicketsPage: React.FC = () => {
                       {r.ticket.ticketNo}
                     </button>
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                     {r.ticket.client}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                     {r.ticket.department}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
                     {r.ticket.module}
                   </td>
-                  <td className="py-2.5 px-3 whitespace-nowrap border-r border-slate-200">
+                  <td className="py-1 px-3 whitespace-nowrap border-r border-slate-200">
                     <div className="flex items-center gap-1.5">
                       <span className="font-semibold text-slate-800">
                         {formatDateToDisplay(r.applicableDate)}
@@ -155,16 +155,16 @@ export const OverdueTicketsPage: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
                       <AlertTriangle className="w-3 h-3 text-[#38BDF8]" />
                       {r.applicableDate ? `${r.daysOverdue} Days Overdue` : 'No Publish Date'}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                     <StatusBadge status={r.ticket.status} />
                   </td>
-                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <td className="py-1 px-3 text-right whitespace-nowrap">
                     <button
                       onClick={() => setSelectedTicket(r.ticket)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

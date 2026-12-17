@@ -148,10 +148,6 @@ export const TicketDetailDrawer: React.FC = () => {
                 <span className="font-medium text-slate-800">{t.assignedDepartment}</span>
               </div>
               <div>
-                <span className="text-slate-400 block mb-0.5">Support Resource</span>
-                <span className="font-medium text-slate-800">{t.supportResource}</span>
-              </div>
-              <div>
                 <span className="text-slate-400 block mb-0.5">Reopened</span>
                 <span className="font-medium text-slate-800">{t.reopened}</span>
               </div>

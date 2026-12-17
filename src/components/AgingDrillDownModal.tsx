@@ -78,27 +78,27 @@ export const AgingDrillDownModal: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[45px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[45px]">
                   Sl No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[45px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[140px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[45px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[140px]">
                   Ticket No
                 </th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>
-                <th className="py-3 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                <th className="py-3 px-3 text-right whitespace-nowrap">Action</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
+                <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {filteredTickets.map((t, idx) => (
                 <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                  <td className="py-2.5 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                  <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                     {t.slNo || idx + 1}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[45px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                  <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[45px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                     <button
                       onClick={() => { setSelectedAgingBucket(null); setSelectedTicket(t); }}
                       className="text-[#006B81] hover:underline flex items-center gap-1 font-bold cursor-pointer"
@@ -106,10 +106,10 @@ export const AgingDrillDownModal: React.FC = () => {
                       {t.ticketNo}
                     </button>
                   </td>
-                  <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.client}</td>
-                  <td className="py-2.5 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
-                  <td className="py-2.5 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">{t.raisedDateFormatted}</td>
-                  <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.client}</td>
+                  <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
+                  <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">{t.raisedDateFormatted}</td>
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                     <span
                       className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold text-white shadow-xs"
                       style={{ backgroundColor: selectedAgingBucket.color }}
@@ -117,10 +117,10 @@ export const AgingDrillDownModal: React.FC = () => {
                       {t.daysPending} Days
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 border-r border-slate-200 whitespace-nowrap">
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                     <StatusBadge status={t.status} />
                   </td>
-                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <td className="py-1 px-3 text-right whitespace-nowrap">
                     <button
                       onClick={() => { setSelectedAgingBucket(null); setSelectedTicket(t); }}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

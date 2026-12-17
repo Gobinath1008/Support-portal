@@ -1,0 +1,56 @@
+# Support Portal – Change History (Claude Code session, Dec 2026)
+
+Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
+Pushed to GitHub `Gobinath1008/Support-portal` → `main`, commit `418398b` (16 Dec 2026).
+
+> Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
+
+## Dashboard (`src/pages/DashboardPage.tsx`)
+- **Previous Week Tickets** card (today − 7 days → today): Tickets In (raised), Tickets Out (Released — by Support Analysis 'Released Date', any raised date; changed 17 Dec), Open & Closed (of raised). Each box is clickable → ticket list popup.
+- **Action Pending – Aging**: dropdown (Support Team / All Departments / each department) instead of fixed "(Support Team)".
+- Total column header/rows use the common dark header colour.
+
+## Client-wise Registry (new page)
+- Files: `src/pages/TempSolRegistryPage.tsx`, `src/utils/tempSolRegistry.ts`; sidebar item above Escalations; route `temp-sol-registry`.
+- Source: "Clientwise Temp Sol Registry" sheet (read during Excel upload, stored in localStorage).
+- Clients grouped by client code (B####), client search, pill-style list.
+- Live **Current Status** and **Current Dept** taken from Tickets Details / Support Analysis.
+- Description column removed; Ticket No is clickable → ticket detail drawer.
+- Layout matches All Tickets (toolbar with record count, 70vh inner scroll, sticky header, column borders).
+
+## Escalation (`src/pages/EscalationDashboardPage.tsx`, `src/utils/escalationParser.ts`)
+- **Escalation Ageing** column (days since Escalated On) replaces Escalated On display.
+- Escalation Pending – Aging Details: age calculated only from Escalated On.
+- Priority from Support Analysis "Priority" (Low/High/Critical); Type column removed.
+- Department chips with counts above register; click to filter.
+- With / Without Target Date cards: no popup — filter the register and scroll to it (same as Total Escalations).
+- Removed: Department-wise Pending & Escalation Ageing section; Search & Filter toolbar below aging chart.
+
+## All Tickets (`src/pages/AllTicketsPage.tsx`, `src/utils/excelExporter.ts`)
+- **Last Updated Date** column after Raised Date (from Support Analysis), also in Excel export.
+- Priority from Support Analysis instead of Tickets Details "Priority Type".
+
+## Parser / Types
+- `excelParser.ts`: parses `closedDateYMD`, `lastUpdatedFormatted`; merge prefers Support Analysis priority & last-updated; triggers Temp Sol Registry extraction.
+- `ticketMetrics.ts`: `computeAgingBuckets` options `{ onlySupportPending, department, ageFrom }`.
+- `types/ticket.ts`: new Ticket fields, AgingBucket `scopeLabel` / `titleOverride`, PageId `temp-sol-registry`.
+
+## Common UI
+- Aging/ticket popups: clicking View closes the popup first, then opens ticket details (all screens).
+- All table headers same colour (`bg-slate-900 text-white`), including Target Date and Support Review pages.
+
+## Support Resource removed (17 Dec)
+- Column removed from All Tickets, Daily Reports, Live Monitoring, Target Date Management; field removed from ticket detail drawer and Excel exports; Live Monitoring "All Assignees" filter removed.
+
+## Compact table rows (17 Dec)
+- All tables (main portal + Support Review): body cells py-3/py-2.5 → py-1, header cells → py-1.5 (font size unchanged).
+
+## Ticket No readability (17 Dec)
+- Escalation Register, escalation drill-down, and Client-wise Temp Sol Registry: Ticket No no longer monospace (same font as All Tickets).
+
+## Reverted
+- 9-row fixed-height table change (reverted on request).
+
+## Open items / notes
+- **Month-wise Pending (Module Breakdown) "Unknown" row**: ticket `C3_E_B1195-001072` — Raised Date blank in Tickets Details (row 360, likely merged cell); Support Analysis has 22 Oct 2026. Fix options: fill Excel, or code fallback to Support Analysis Raised Date (not done yet).
+- **Security review (no changes made)**: no login/auth; `/api/blob-upload` is unauthenticated with overwrite allowed; blobs are public; `npm audit` shows 7 high (xlsx, image-size, zod). Suggested: Vercel Deployment Protection / auth on upload API. Not decided yet.
