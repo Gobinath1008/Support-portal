@@ -17,6 +17,7 @@ export const TopHeader: React.FC = () => {
     setIsUploadModalOpen,
     goBack,
     canGoBack,
+    previousPage,
     filters,
     selectedAgingBucket,
   } = useTickets();
@@ -51,6 +52,52 @@ export const TopHeader: React.FC = () => {
     }
   };
 
+  // Short names for the page the Back button returns to
+  const PAGE_LABELS: Record<string, string> = {
+    dashboard: 'Dashboard',
+    'escalation-dashboard': 'Wednesday Escalations',
+    'escalation-wednesday': 'Wednesday Escalations',
+    'escalation-friday': 'Friday Escalations',
+    'all-tickets': 'Tickets',
+    'ticket-list': 'Ticket List',
+    'daily-reports': 'Daily Reports',
+    'live-monitoring': 'Live Stoppage',
+    'overdue-tickets': 'Overdue Tickets',
+    'target-dates': 'Target Date Management',
+    'temp-sol-registry': 'Temp Sol Registry',
+    'support-review': 'Support Review',
+  };
+  const backLabel = previousPage ? PAGE_LABELS[previousPage] || 'Previous Page' : '';
+
+  // Keyboard (Alt + ←) and mouse side "back" button go back inside the portal
+  // instead of leaving the site.
+  useEffect(() => {
+    if (!canGoBack) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goBack();
+      }
+    };
+    const onMouse = (e: MouseEvent) => {
+      if (e.button === 3) {
+        e.preventDefault();
+        goBack();
+      }
+    };
+    const blockMouseDown = (e: MouseEvent) => {
+      if (e.button === 3) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mouseup', onMouse);
+    window.addEventListener('mousedown', blockMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mouseup', onMouse);
+      window.removeEventListener('mousedown', blockMouseDown);
+    };
+  }, [canGoBack, goBack]);
+
   const isEscalationPage =
     activePage === 'escalation-dashboard' ||
     activePage === 'escalation-wednesday' ||
@@ -84,18 +131,25 @@ export const TopHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Hamburger, Back Button & Title */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-3 min-w-0">
         {canGoBack && (
-          <button
-            onClick={goBack}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium transition-colors cursor-pointer shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Back</span>
-          </button>
+          <>
+            <button
+              onClick={goBack}
+              title={`Back to ${backLabel} (Alt + ←)`}
+              aria-label={`Back to ${backLabel}`}
+              className="group inline-flex items-center gap-2 h-8 pl-1 pr-3 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold shadow-sm transition-colors cursor-pointer shrink-0 hover:border-[#006B81]/50 hover:bg-[#E6F3F6] hover:text-[#006B81] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40"
+            >
+              <span className="w-6 h-6 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center transition-colors group-hover:bg-[#006B81] group-hover:text-white">
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
+              </span>
+              <span className="hidden sm:inline whitespace-nowrap">Back to {backLabel}</span>
+            </button>
+            <span className="h-6 w-px bg-slate-200 shrink-0" aria-hidden="true" />
+          </>
         )}
 
-        <h1 className="text-base font-bold text-slate-900 tracking-tight truncate">
+        <h1 className="text-xl font-extrabold text-slate-900 uppercase tracking-wide truncate">
           {getPageTitle()}
         </h1>
       </div>

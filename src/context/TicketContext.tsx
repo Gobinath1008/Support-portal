@@ -425,6 +425,7 @@ interface TicketContextValue {
   openRootPage: (page: PageId) => void;
   goBack: () => void;
   canGoBack: boolean;
+  previousPage: PageId | null;
 
   // Filters (Global across pages, with reset on upload)
   filters: FilterState;
@@ -526,6 +527,7 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Back only after drilling into a page from a box/div (history depth > 1)
   const canGoBack = pageHistory.length > 1;
+  const previousPage: PageId | null = canGoBack ? pageHistory[pageHistory.length - 2] : null;
   const [filters, setFilters] = useState<FilterState>(() => loadPortalFilters());
 
   // Persist user's filters locally in browser localStorage only (not synced to cloud)
@@ -1116,6 +1118,7 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setActivePage,
     goBack,
     canGoBack,
+    previousPage,
     openRootPage,
     filters,
     setFilters,

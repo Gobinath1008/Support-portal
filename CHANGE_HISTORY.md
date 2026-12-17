@@ -141,6 +141,19 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Needs re-upload of the As on Date sheet so existing stored data gets the new field (old stored data still works via rawRow when available).
 - Pushed in `bdc765a`.
 
+## Sidebar shifted left fix + bigger header title (17 Dec)
+- Cause: sidebar <aside> had overflow-y-auto, which also makes it scroll sideways when the brand row is a little too wide, so the whole sidebar content (logo, NAVIGATION) slid left and got cut.
+- Sidebar.tsx: aside now overflow-x-hidden + [scrollbar-width:none] (no scrollbar eating width; wheel scroll still works). Brand row: gap-1 pl-3 pr-1.5, inner row gap-1.5 overflow-hidden, logo 30 -> 28 (shrink-0), text 17px -> 16px. Full "Tactive Support" fits at 125% zoom even with fallback font.
+- TopHeader.tsx: page title h1 text-base font-bold -> text-xl font-extrabold uppercase tracking-wide (e.g. "DASHBOARD OVERVIEW").
+- Not pushed yet.
+
+## Back button redesign (17 Dec)
+- TicketContext: new `previousPage` (page the Back button returns to).
+- TopHeader Back button: shows "Back to <page>" (e.g. Back to Dashboard), arrow in a small tile that turns teal on hover and nudges left, teal hover state, focus ring, tooltip "Back to X (Alt + ←)", thin divider between button and page title. On mobile only the arrow shows.
+- Shortcuts (only while Back is visible): Alt + ← and the mouse side "back" button go back inside the portal instead of leaving the site.
+- Still shown only after drilling into a page from a box/div (unchanged rule).
+- Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

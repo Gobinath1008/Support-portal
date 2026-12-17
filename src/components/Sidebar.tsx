@@ -38,7 +38,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 h-screen z-30 flex flex-col justify-between transition-[width] duration-200 ease-in-out bg-white text-slate-700 select-none will-change-[width] border-r border-slate-200 overflow-y-auto ${
+      className={`fixed top-0 left-0 bottom-0 h-screen z-30 flex flex-col justify-between transition-[width] duration-200 ease-in-out bg-white text-slate-700 select-none will-change-[width] border-r border-slate-200 overflow-y-auto overflow-x-hidden [scrollbar-width:none] ${
         collapsed ? 'w-16' : 'w-60'
       }`}
     >
@@ -47,14 +47,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         {/* Brand Header */}
         <div
           className={`h-14 flex items-center border-b border-slate-200 ${
-            collapsed ? 'justify-center px-0' : 'justify-between pl-3 pr-2'
+            collapsed ? 'justify-center px-0' : 'justify-between gap-1 pl-3 pr-1.5'
           }`}
         >
           {!collapsed ? (
             <>
-              <div className="flex items-center gap-2 min-w-0">
-                <BrandLogo size={30} className="drop-shadow-sm" />
-                <span className="font-extrabold text-slate-900 text-[17px] tracking-tight leading-none whitespace-nowrap">
+              <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                <BrandLogo size={28} className="drop-shadow-sm shrink-0" />
+                <span className="font-extrabold text-slate-900 text-[16px] tracking-tight leading-none whitespace-nowrap">
                   Tactive Support
                 </span>
               </div>
