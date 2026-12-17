@@ -47,22 +47,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         {/* Brand Header */}
         <div
           className={`h-14 flex items-center border-b border-slate-200 ${
-            collapsed ? 'justify-center px-0' : 'justify-between px-4'
+            collapsed ? 'justify-center px-0' : 'justify-between pl-3 pr-2'
           }`}
         >
           {!collapsed ? (
             <>
-              <div className="flex items-center gap-2.5 overflow-hidden">
-                <BrandLogo size={34} className="drop-shadow-sm" />
-                <div className="flex items-baseline gap-1.5 overflow-hidden">
-                  <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Tactive</span>
-                  <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Support</span>
-                </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <BrandLogo size={30} className="drop-shadow-sm" />
+                <span className="font-extrabold text-slate-900 text-[17px] tracking-tight leading-none whitespace-nowrap">
+                  Tactive Support
+                </span>
               </div>
               <button
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"
-                className="flex w-7 h-7 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-800 items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="flex w-6 h-6 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-800 items-center justify-center transition-colors shrink-0 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>

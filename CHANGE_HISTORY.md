@@ -99,6 +99,9 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Used by: Dashboard Previous Week boxes (Tickets In / Out / Open / Closed), Dashboard Action Pending – Aging bars, Escalation Pending – Aging bars. `setSelectedAgingBucket(bucket)` in TicketContext now navigates to `ticket-list`.
 - Ticket detail side drawer (View / Ticket No click) kept as is.
 
+## Full "Tactive Support" in sidebar header (17 Dec)
+- Text was clipped ("Tactive Suppor"). Now one span `text-[17px]` extrabold nowrap, logo 30px, gap 8px, header padding pl-3 pr-2, collapse arrow 24px — full name fits in the 240px sidebar (checked with a screenshot of the build).
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
