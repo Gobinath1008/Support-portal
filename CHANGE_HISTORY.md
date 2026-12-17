@@ -3,7 +3,7 @@
 Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
 Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
-- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination)
+- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
@@ -199,11 +199,11 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Temp Sol Registry: removed live columns (17 Dec)
 - Client-wise Temp Sol Registry table: removed "Current Status (Live)" and "Current Dept (Live)" columns (and their status badges); search no longer looks at live status.
 - Ticket No still links to ticket details when the ticket exists in Support Analysis / Tickets Details (grey, not clickable otherwise).
-- Not pushed yet.
+- Pushed in `025ce7b`.
 
 ## Back button -> breadcrumb style (17 Dec)
 - TopHeader: Back button is now a clean breadcrumb: "‹ Dashboard  /  TOTAL TICKETS". No border/box; grey text, ChevronLeft; hover = light grey background + teal text, chevron nudges left. "/" separator replaces the divider line. Tooltip "Back to X (Alt + ←)" and Alt+← / mouse back button unchanged. Mobile shows only ‹.
-- Not pushed yet.
+- Pushed in `025ce7b`.
 
 ## All tables use the Total Tickets table design (17 Dec)
 - Reference: Total Tickets / All Tickets register (navy header, xs text, py-1 px-3 cells, column lines, slate-200 row lines, light-teal hover, grey total row).
@@ -212,20 +212,20 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Escalation tables: slate-100 lines -> slate-200, modal header z-20.
 - Temp Sol Registry: slate-100 row lines -> slate-200, hover transition. Target Date: slate hover -> teal hover.
 - Kept: coloured numbers that carry meaning (e.g. closed green / open amber in Monthly Tracker).
-- Not pushed yet.
+- Pushed in `025ce7b`.
 
 ## Temp Sol Registry table rebuilt + same alignment in all tables (17 Dec)
 - Temp Sol Registry table now built exactly like the Total Tickets register: card rounded-xl/slate-200, header bar "<Client> – Temp Sol Registry (N records)", sticky Sl No (50px) + Ticket No (150px, shadow) columns, all columns left aligned, plain text cells (Hotfix pill removed), long text (Mail Subject / SP Name / Remark) truncated with tooltip, last column without right border, footer "Showing N records". Client panel card same style.
 - All tables in the app: text-center / text-right removed from header and data cells -> everything left aligned like the reference (kept centred only for "no data" rows). Target Date date cells: centred -> left, py-2 px-2.5 -> py-1 px-3.
 - Pages/components: rounded-2xl border-[#E5ECF6] shadow-sm cards -> rounded-xl border-slate-200 (Daily Reports, Live Monitoring, Overdue, Target Date, Ticket List, Dashboard, ClientSidePanel, All Tickets).
-- Not pushed yet.
+- Pushed in `025ce7b`.
 
 ## Same row height in every table (17 Dec)
 - Problem: Total Tickets rows looked taller than Temp Sol Registry rows (badges/View button make rows taller; plain-text rows were shorter).
 - Every <table> now has `[&_tbody_td]:h-9` -> all body rows are 36px, in all tables (main pages + Support Review).
 - Temp Sol Registry text cells now font-medium slate-700 like Total Tickets cells.
 - Checked with a side-by-side render of both tables: same row height, font size and weight.
-- Not pushed yet.
+- Pushed in `025ce7b`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
