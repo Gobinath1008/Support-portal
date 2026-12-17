@@ -162,6 +162,11 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - After deploy, the As on Date sheet must be uploaded once more so the registry reaches the cloud.
 - Pushed in `9af187f`.
 
+## Temp Sol Registry sync fallback (17 Dec)
+- User reported other laptop still showed "Upload Excel" after 9af187f (cloud copy is only created on a fresh upload done with the new build).
+- TicketContext: on app load, if cloud has no `portal/temp-sol-registry.json` but this browser has registry rows, it uploads them automatically. So the laptop that originally uploaded the sheet just has to open the portal once (Ctrl+F5); no re-upload needed.
+- Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

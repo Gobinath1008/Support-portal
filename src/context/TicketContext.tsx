@@ -608,7 +608,11 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       // Client-wise Temp Sol Registry (from the As on Date sheet) - pull when missing or newer in cloud
       const regEntry = files['portal/temp-sol-registry.json'];
-      if (regEntry) {
+      if (!regEntry) {
+        // Cloud has no registry yet: if this browser has it (uploaded earlier), share it so other laptops get it
+        const localReg = loadTempSolRegistry();
+        if (localReg && localReg.rows.length > 0) void uploadPortalJson('portal/temp-sol-registry.json', localReg);
+      } else {
         const localReg = loadTempSolRegistry();
         const localRegMs = localReg?.updatedAt ? new Date(localReg.updatedAt).getTime() : 0;
         if (!localReg || localReg.rows.length === 0 || new Date(regEntry.uploadedAt).getTime() > localRegMs) {
