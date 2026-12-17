@@ -3,7 +3,7 @@
 Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
 Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
-- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter)
+- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign)
 
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
@@ -145,14 +145,14 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Cause: sidebar <aside> had overflow-y-auto, which also makes it scroll sideways when the brand row is a little too wide, so the whole sidebar content (logo, NAVIGATION) slid left and got cut.
 - Sidebar.tsx: aside now overflow-x-hidden + [scrollbar-width:none] (no scrollbar eating width; wheel scroll still works). Brand row: gap-1 pl-3 pr-1.5, inner row gap-1.5 overflow-hidden, logo 30 -> 28 (shrink-0), text 17px -> 16px. Full "Tactive Support" fits at 125% zoom even with fallback font.
 - TopHeader.tsx: page title h1 text-base font-bold -> text-xl font-extrabold uppercase tracking-wide (e.g. "DASHBOARD OVERVIEW").
-- Not pushed yet.
+- Pushed in `bb4cef7`.
 
 ## Back button redesign (17 Dec)
 - TicketContext: new `previousPage` (page the Back button returns to).
 - TopHeader Back button: shows "Back to <page>" (e.g. Back to Dashboard), arrow in a small tile that turns teal on hover and nudges left, teal hover state, focus ring, tooltip "Back to X (Alt + ←)", thin divider between button and page title. On mobile only the arrow shows.
 - Shortcuts (only while Back is visible): Alt + ← and the mouse side "back" button go back inside the portal instead of leaving the site.
 - Still shown only after drilling into a page from a box/div (unchanged rule).
-- Not pushed yet.
+- Pushed in `bb4cef7`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
