@@ -3,7 +3,7 @@
 Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
 Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
-- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header)
+- 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter)
 
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
@@ -105,13 +105,13 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Generated Sl No in all tables (17 Dec)
 - Ticket tables now show a running Sl No (1, 2, 3…) instead of the sheet's Sl No: All Tickets (continues across pages), Daily Reports, Escalation Dashboard, Live Monitoring, Overdue, Target Date Mgmt, Temp Sol Registry. Ticket List already did this.
 - Escalation aging popup header "#" renamed to "Sl No".
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## Tickets In: Defect / Data Update split (17 Dec)
 - Dashboard → Previous Week → Tickets In (Raised) card now shows chips "Defect: N", "Data Update: N" and "Others: N" (other natures or tickets with no Nature, e.g. only in Tickets Details). Each Defect/Data Update chip opens its own ticket list.
 - Nature is read from Support Analysis 'Nature' column (exact match, spaces normalised).
 - Note: Top 5 IOP filter lists 'due to impact of solved' and 'missed during test', but sheet values are "Due to Impact of Solved Points" / "Missed during  Test Execution", so those two never match (only Defect + Logical count). Not fixed yet.
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## One font + even type scale across the app (17 Dec)
 - tailwind.config.js: fontFamily sans/serif/mono all = Inter (nothing falls back to Cambria/mono now). Fixed px type scale: xs 11, sm 13, base 14, lg 16, xl 18, 2xl 22, 3xl 26, 4xl 30.
@@ -119,27 +119,27 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - All .tsx/.jsx: text-[10px]/text-[11px] -> text-xs, text-[13px] -> text-sm; removed font-mono, font-serif and inline Cambria (IopPage).
 - Card/section titles (h2/h3 text-sm) -> text-base; Support Review page titles text-xl -> text-lg; Client Details heading 2xl/3xl serif -> text-lg; aging chart total 3xl -> 2xl; chart axis/legend 12 -> 11px.
 - Kept: sidebar brand "Tactive Support" text-[17px]; PPT export still uses Cambria (export file only).
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## Even text case (17 Dec)
 - Rule: Title Case for KPI/stat labels, table headers, badges; UPPERCASE kept only for small group/filter labels (sidebar NAVIGATION, Status:/Department: filter labels, Clients (n) panel header, Dashboard aging group headers, Support Review filter labels).
 - Removed uppercase from: Dashboard Previous Week labels (Tickets In/Out, Open/Closed of Raised); Escalation stat labels + "Aging Risk" badge; aging chart "Pending" label; Support Review KpiCard + Data Report KPI labels; Support Review table headers (Monthly Tracker, Defect Summary, Raised vs Released, Released Summary, Release Status).
 - Text: "Ready for release" -> "Ready for Release", "Workbook snapshot" -> "Workbook Snapshot", "No meeting slides" -> "No Meeting Slides".
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## Previous Week cards styled like top KPI row (17 Dec)
 - Dashboard: removed the white wrapper box around Previous Week. Added a section header row (History icon + "Previous Week Tickets" + date pill + divider line + View →) between the top KPI row and the week cards.
 - The 4 week cards now use the same KpiCard component as the top row (same font, sizes, teal icon box): Tickets In (LogIn) with Defect / Data Update / Others chips, Tickets Out (LogOut), Open of Raised (FolderOpen), Closed of Raised (CheckCircle2). Open/Closed no longer use teal/black filled backgrounds.
 - Click behaviour unchanged (cards and Defect/Data Update chips open their ticket lists).
 - Fix: bottom row now uses the same 5-column grid as the top row; Tickets In spans 2 columns so its Defect/Data Update/Others chips stay on one line. Out/Open/Closed cards are the same width and height as the top cards. KpiCard got an optional className prop.
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## Top 5 IOP: skip "clarified" Rootcause Reason (17 Dec)
 - excelParser: new field `rootcauseReason` from Support Analysis 'Rootcause Reason' (kept as a field because rawRow is emptied in the cloud copy). Added to Ticket type.
 - Dashboard Top 5 IOP: extra filter - ticket is skipped if Rootcause Reason contains "clarified" (case-insensitive). Sheet values: "Clarified By Support Team" (44), "Clarified By Dev Team" (13), "Clarified by Development" (4).
 - Check on referance Excel, 2026 all months: PI-I-20 Order Entry 661 -> 660; others unchanged.
 - Needs re-upload of the As on Date sheet so existing stored data gets the new field (old stored data still works via rawRow when available).
-- Not pushed yet.
+- Pushed in `bdc765a`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
