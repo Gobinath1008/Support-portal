@@ -154,6 +154,14 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Still shown only after drilling into a page from a box/div (unchanged rule).
 - Pushed in `bb4cef7`.
 
+## Client-wise Temp Sol Registry: cloud sync (17 Dec)
+- Problem: on another laptop (Vercel URL) Client-wise Registry showed "Upload Excel". Its data was saved only in the uploading browser's localStorage; the main data goes to Vercel Blob but the registry did not.
+- tempSolRegistry.ts: on As on Date upload, registry is also uploaded to Vercel Blob as `portal/temp-sol-registry.json`; new saveTempSolRegistryFromCloud().
+- TicketContext: on app load, pulls `portal/temp-sol-registry.json` when local is missing/empty or cloud copy is newer.
+- cloudSync.ts PortalBlobPath + api/blob-upload.js ALLOWED_PATHS: added `portal/temp-sol-registry.json`.
+- After deploy, the As on Date sheet must be uploaded once more so the registry reaches the cloud.
+- Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

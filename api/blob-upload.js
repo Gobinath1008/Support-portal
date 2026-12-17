@@ -6,6 +6,7 @@ const ALLOWED_PATHS = new Set([
   'portal/escalation-wednesday.json',
   'portal/escalation-friday.json',
   'portal/support-review.json',
+  'portal/temp-sol-registry.json',
 ]);
 
 export default async function handler(req, res) {

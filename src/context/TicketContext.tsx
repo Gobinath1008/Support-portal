@@ -11,6 +11,7 @@ import { EscalationTicket, EscalationFileMeta } from '../types/escalation';
 import { parseExcelFile, parseDateToMidnight, formatDateToYMD } from '../utils/excelParser';
 import { isExcludedStatus } from '../utils/statusUtils';
 import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils/cloudSync';
+import { loadTempSolRegistry, saveTempSolRegistryFromCloud, type TempSolRegistryData } from '../utils/tempSolRegistry';
 import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
   computeDashboardKpis,
@@ -602,6 +603,17 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             setAllSupportTickets(revivedSup);
             saveAllSupportTicketsIDB(revivedSup);
           }
+        }
+      }
+
+      // Client-wise Temp Sol Registry (from the As on Date sheet) - pull when missing or newer in cloud
+      const regEntry = files['portal/temp-sol-registry.json'];
+      if (regEntry) {
+        const localReg = loadTempSolRegistry();
+        const localRegMs = localReg?.updatedAt ? new Date(localReg.updatedAt).getTime() : 0;
+        if (!localReg || localReg.rows.length === 0 || new Date(regEntry.uploadedAt).getTime() > localRegMs) {
+          const cloudReg = await fetchPortalJson<TempSolRegistryData>(regEntry.url);
+          if (cloudReg && !cancelled) saveTempSolRegistryFromCloud(cloudReg);
         }
       }
 

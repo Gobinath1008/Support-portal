@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { uploadPortalJson } from './cloudSync';
 
 export interface TempSolRegistryRow {
   slNo: string;
@@ -100,8 +101,21 @@ export function saveTempSolRegistryFromWorkbook(workbook: XLSX.WorkBook): void {
     if (!data) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new CustomEvent(TEMP_SOL_REGISTRY_EVENT));
+    // Share with other users/laptops (same as the main session data)
+    void uploadPortalJson('portal/temp-sol-registry.json', data);
   } catch {
     // Registry is optional; never block the main upload
+  }
+}
+
+/** Save registry data that came from the cloud (no re-upload). */
+export function saveTempSolRegistryFromCloud(data: TempSolRegistryData): void {
+  try {
+    if (!data || !Array.isArray(data.rows)) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    window.dispatchEvent(new CustomEvent(TEMP_SOL_REGISTRY_EVENT));
+  } catch {
+    // ignore
   }
 }
 
