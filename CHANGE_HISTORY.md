@@ -84,7 +84,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 
 
 ## Brand logo redesign (17 Dec)
 - New SVG mark `src/components/BrandLogo.tsx` (navy→teal tile, bold geometric T, light-teal accent), 34px, used in sidebar expanded and collapsed.
-- Browser favicon = company logo from `..\favicon.jpg` → `public/favicon.png` (64), `favicon-32.png`, `apple-touch-icon.png` (180); replaces /vite.svg.
+- Browser favicon = company logo from `..\favicon.jpg` → `public/favicon.png` (64), `favicon-32.png`, `apple-touch-icon.png` (180); replaces /vite.svg. White background removed (transparent PNG, solid body + soft un-mixed edges).
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
