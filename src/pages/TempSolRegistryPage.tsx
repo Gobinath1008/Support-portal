@@ -78,7 +78,7 @@ export const TempSolRegistryPage: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-900">No Client-wise Temp Sol Registry Found</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-          Upload the "As on Date Support Status" Excel. The "Clientwise Temp Sol Registry" sheet will be read automatically.
+          Upload the As on Date Sheet ("As on Date Support Status" Excel). The "Clientwise Temp Sol Registry" sheet will be read automatically.
         </p>
         <button
           onClick={() => setIsUploadModalOpen(true)}
@@ -193,28 +193,28 @@ export const TempSolRegistryPage: React.FC = () => {
             <span className="text-[11px] text-slate-500 font-medium">({filtered.length} records)</span>
           </div>
           <div className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth">
-            <table className="w-full text-xs">
+            <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20 text-left">
                 <tr>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sl No</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center w-14">Sl No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Ticket No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Status (Live)</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Dept (Live)</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Available Hotfix</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center">Available Hotfix</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Type</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Version</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Team</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Resource</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">Mail Subject</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">SP Name</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 min-w-[160px]">Remark</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">Mail Subject</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">SP Name</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">Remark</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((r, idx) => (
-                  <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 align-top">
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-500">{r.slNo || idx + 1}</td>
+                  <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 align-middle">
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-500 text-center tabular-nums whitespace-nowrap">{r.slNo || idx + 1}</td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       {(() => {
                         const live = getLive(r.ticketNo);
@@ -257,18 +257,18 @@ export const TempSolRegistryPage: React.FC = () => {
                       );
                     })()}
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{r.clientName || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-center">
                       {r.availableHotfix ? (
                         <span className="px-2 py-0.5 rounded-full bg-[#E6F3F6] text-[#006B81] font-bold text-[11px]">{r.availableHotfix}</span>
                       ) : '—'}
                     </td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileType || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileVersion || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 tabular-nums">{r.fileVersion || '—'}</td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedTeam || '—'}</td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedResource || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.mailSubject}>{r.mailSubject || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate font-mono text-[11px]" title={r.spName}>{r.spName || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 max-w-[200px] truncate" title={r.remark}>{r.remark || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.mailSubject}>{r.mailSubject || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.spName}>{r.spName || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.remark}>{r.remark || '—'}</td>
                   </tr>
                 ))}
                 {filtered.length === 0 && (

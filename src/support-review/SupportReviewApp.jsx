@@ -225,7 +225,7 @@ function SupportReviewLayout({ onBack }) {
             </div>
           ) : (
             <p className="text-xs text-slate-500">
-              Upload an Excel file from the top-right button to load data.
+              Upload the <strong>Daily Basis Sheet</strong> (Excel) from the top-right button to load data.
             </p>
           )}
         </div>
@@ -291,12 +291,12 @@ function SupportReviewLayout({ onBack }) {
               ) : data ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Replace Excel</span>
+                  <span>Replace Daily Basis Sheet</span>
                 </>
               ) : (
                 <>
                   <UploadCloud className="w-4 h-4" />
-                  <span>Upload Excel</span>
+                  <span>Upload Daily Basis Sheet</span>
                 </>
               )}
             </button>

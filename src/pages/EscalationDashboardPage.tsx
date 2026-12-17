@@ -534,7 +534,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               {fileMeta?.fileName || 'No file uploaded'}
             </span>
             <span className="text-[10px] text-slate-500 block">
-              {fileMeta ? `Uploaded ${fileMeta.uploadedAt}` : 'Upload sheet to start'}
+              {fileMeta ? `Uploaded ${fileMeta.uploadedAt}` : 'Upload Escalation Sheet to start'}
             </span>
           </div>
         </div>
@@ -580,7 +580,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
             {totalUploaded > 0
               ? 'Only tickets that match Ticket No with the Main Dashboard are displayed here. None of the tickets in the uploaded sheet matched any active ticket in the main dashboard.'
-              : `Upload your ${activeDay === 'wednesday' ? 'Wednesday' : 'Friday'} Excel escalation roster. Tickets matching the Main Dashboard will automatically have their Status, Action, and Department updated live!`}
+              : `Upload the Escalation Sheet (${activeDay === 'wednesday' ? 'Wednesday' : 'Friday'}). Tickets matching the Main Dashboard will automatically have their Status, Action, and Department updated live!`}
           </p>
           <div className="flex items-center justify-center gap-3">
             <button
@@ -593,7 +593,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               onClick={() => setIsUploadOpen(true)}
               className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006B81] hover:bg-[#005567] cursor-pointer"
             >
-              Upload Excel Sheet
+              Upload Escalation Sheet
             </button>
           </div>
         </div>
@@ -915,7 +915,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             {/* Header */}
             <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Upload / Replace Escalation Excel</h2>
+                <h2 className="text-lg font-bold text-slate-900">Upload / Replace Escalation Sheet</h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Imports Wednesday &amp; Friday sheets and updates escalation registers
                 </p>
@@ -979,7 +979,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <UploadCloud className="w-7 h-7" />
                 </div>
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Drag &amp; Drop your Excel file here
+                  Drag &amp; Drop the Escalation Sheet here
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">or click to browse (.xlsx, .xls)</p>
               </div>

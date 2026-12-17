@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   FileSpreadsheet,
   Upload,
-  Menu,
   ArrowLeft,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
@@ -10,11 +9,7 @@ import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { loadEscalationData } from '../utils/escalationParser';
 import { EscalationFileMeta } from '../types/escalation';
 
-interface TopHeaderProps {
-  onToggleSidebar: () => void;
-}
-
-export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
+export const TopHeader: React.FC = () => {
   const {
     activePage,
     fileMeta,
@@ -86,14 +81,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
     <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Hamburger, Back Button & Title */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <button
-          onClick={onToggleSidebar}
-          aria-label="Toggle Navigation Sidebar"
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
-        >
-          <Menu className="w-4 h-4" />
-        </button>
-
         {canGoBack && (
           <button
             onClick={goBack}
@@ -127,7 +114,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] transition-colors cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5" />
-          <span>{isEscalationPage ? 'Upload Escalation' : 'Upload Excel'}</span>
+          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'As on Date Sheet'}</span>
         </button>
       </div>
     </header>

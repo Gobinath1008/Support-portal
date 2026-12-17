@@ -18,7 +18,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
-  const { activePage, setActivePage, overdueData } = useTickets();
+  const { activePage, openRootPage, overdueData } = useTickets();
   const [escalationExpanded, setEscalationExpanded] = useState<boolean>(true);
 
   const isEscalationActive =
@@ -52,18 +52,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
           {!collapsed ? (
             <>
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[#0F172A] to-[#006B81] text-white flex items-center justify-center shrink-0">
-                  <span className="font-bold text-sm">T</span>
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0F172A] to-[#006B81] text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <span className="font-extrabold text-base">T</span>
                 </div>
                 <div className="flex items-baseline gap-1.5 overflow-hidden">
-                  <span className="font-bold text-slate-900 text-sm tracking-tight">Tactive</span>
-                  <span className="text-xs font-medium text-slate-500">Support</span>
+                  <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Tactive</span>
+                  <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Support</span>
                 </div>
               </div>
               <button
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"
-                className="hidden md:flex w-7 h-7 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-800 items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="flex w-7 h-7 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-800 items-center justify-center transition-colors shrink-0 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -90,7 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         <nav className={`space-y-1 ${collapsed ? 'px-2 mt-3' : 'px-2.5'}`}>
           {/* 1. Dashboard */}
           <button
-            onClick={() => setActivePage('dashboard')}
+            onClick={() => openRootPage('dashboard')}
             title="Dashboard"
             className={`w-full flex items-center transition-colors cursor-pointer ${
               collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
@@ -110,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
           {/* Client-wise Temp Sol Registry */}
           <button
-            onClick={() => setActivePage('temp-sol-registry')}
+            onClick={() => openRootPage('temp-sol-registry')}
             title="Client-wise Registry"
             className={`w-full flex items-center transition-colors cursor-pointer ${
               collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
@@ -163,7 +163,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             {!collapsed && escalationExpanded && (
               <div className="ml-4 pl-3 mt-1 space-y-0.5 border-l border-slate-200">
                 <button
-                  onClick={() => setActivePage('escalation-wednesday')}
+                  onClick={() => openRootPage('escalation-wednesday')}
                   className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                     activePage === 'escalation-wednesday'
                       ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -175,7 +175,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
                 </button>
 
                 <button
-                  onClick={() => setActivePage('escalation-friday')}
+                  onClick={() => openRootPage('escalation-friday')}
                   className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                     activePage === 'escalation-friday'
                       ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
           {/* 3. Overdue Tickets */}
           <button
-            onClick={() => setActivePage('overdue-tickets')}
+            onClick={() => openRootPage('overdue-tickets')}
             title="Overdue Tickets"
             className={`w-full flex items-center transition-colors cursor-pointer ${
               collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
           {/* 4. Target Date Management */}
           <button
-            onClick={() => setActivePage('target-dates')}
+            onClick={() => openRootPage('target-dates')}
             title="Target Date Management"
             className={`w-full flex items-center transition-colors cursor-pointer ${
               collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'
@@ -236,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
           {/* 5. Support Review */}
           <button
-            onClick={() => setActivePage('support-review')}
+            onClick={() => openRootPage('support-review')}
             title="Support Review"
             className={`w-full flex items-center transition-colors cursor-pointer ${
               collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'gap-2.5 px-3 py-2 rounded-lg text-[13px]'

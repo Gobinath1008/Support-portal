@@ -2,7 +2,7 @@ import React from 'react';
 import { FileSpreadsheet, UploadCloud, Loader2 } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
 
-export default function NoDataBanner({ title = 'No Excel Data Loaded', message }) {
+export default function NoDataBanner({ title = 'Daily Basis Sheet Not Uploaded', message }) {
   const { triggerUpload, isProcessing } = useDashboard();
 
   return (
@@ -13,7 +13,7 @@ export default function NoDataBanner({ title = 'No Excel Data Loaded', message }
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
       <p className="mt-2 text-sm text-slate-600">
         {message ||
-          'Upload your Tactive Support Excel file using the button below or in the top-right header to load all dashboard pages.'}
+          'Upload the Daily Basis Sheet (Excel) using the button below or in the top-right header to load all Support Review pages.'}
       </p>
       <button
         type="button"
@@ -29,7 +29,7 @@ export default function NoDataBanner({ title = 'No Excel Data Loaded', message }
         ) : (
           <>
             <UploadCloud className="w-4 h-4" />
-            Upload Excel File
+            Upload Daily Basis Sheet
           </>
         )}
       </button>

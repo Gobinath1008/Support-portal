@@ -54,8 +54,31 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 
 ## Drill-down title instead of "All Tickets" (17 Dec)
 - Top header and table title show the Dashboard box that was clicked: Total Tickets / Live Stoppage / Temp Sol Given / Department-wise Tickets (View All) / department name (bar click). Helper `src/utils/drilldownTitle.ts`; filter key `drilldownTitle`.
 
+## Temp Sol Registry table alignment (17 Dec)
+- Rows vertically centred (was top-aligned), Sl No & Available Hotfix centred, fixed 200px width for Mail Subject / SP Name / Remark (header = data), SP Name same font as other cells, border-collapse.
+
+## Support Review upload label (17 Dec)
+- Upload/Replace buttons, no-data banner and side note now say "Daily Basis Sheet" instead of generic "Upload Excel".
+
+## As on Date / Escalation upload labels (17 Dec)
+- Main portal: header button, upload modal, dashboard empty state say "As on Date Sheet".
+- Escalation: header button, upload modal, empty state, Active Sheet note say "Escalation Sheet".
+
+## Header ☰ removed (17 Dec)
+- Sidebar collapse/expand only via sidebar ‹ arrow (now also visible on mobile) and the "T" logo when collapsed.
+
+## Back button only on drill-down (17 Dec)
+- Sidebar items use `openRootPage` (resets history) → no Back button. Back shows only after opening a page from a Dashboard box/div (`setActivePage` pushes history). `canGoBack = pageHistory.length > 1`.
+
+## Sidebar brand name (17 Dec)
+- "Tactive" text-lg extrabold; "Support" same style as "Tactive"; logo 32px.
+
+## Upload → Replace label (17 Dec)
+- Header button shows "Replace As on Date Sheet" / "Replace Escalation Sheet" once a file is loaded; "Upload …" otherwise.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
+- Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
 
 ## Open items / notes
 - **Month-wise Pending (Module Breakdown) "Unknown" row**: ticket `C3_E_B1195-001072` — Raised Date blank in Tickets Details (row 360, likely merged cell); Support Analysis has 22 Oct 2026. Fix options: fill Excel, or code fallback to Support Analysis Raised Date (not done yet).

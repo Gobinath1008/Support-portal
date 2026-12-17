@@ -114,7 +114,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Upload / Replace Excel</h2>
+            <h2 className="text-lg font-bold text-slate-900">Upload / Replace As on Date Sheet</h2>
             <p className="text-xs text-slate-500">Atomic reset: replaces all tickets & resets filters</p>
           </div>
           <button
@@ -158,7 +158,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
               <UploadCloud className="w-7 h-7" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Drag & Drop your Excel file here
+              Drag & Drop the As on Date Support Status sheet here
             </h3>
             <p className="text-xs text-slate-400 mt-1">or click to browse (.xlsx, .xls)</p>
           </div>

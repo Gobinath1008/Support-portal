@@ -421,6 +421,8 @@ interface TicketContextValue {
   // Navigation
   activePage: PageId;
   setActivePage: (page: PageId) => void;
+  /** Top-level navigation (sidebar): clears back history so no Back button */
+  openRootPage: (page: PageId) => void;
   goBack: () => void;
   canGoBack: boolean;
 
@@ -504,6 +506,11 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setPageHistory(prev => (prev[prev.length - 1] === page ? prev : [...prev, page]));
   }, []);
 
+  const openRootPage = useCallback((page: PageId) => {
+    setActivePageInternal(page);
+    setPageHistory([page]);
+  }, []);
+
   const goBack = useCallback(() => {
     setPageHistory(prev => {
       if (prev.length <= 1) {
@@ -517,7 +524,8 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   }, []);
 
-  const canGoBack = activePage !== 'dashboard' || pageHistory.length > 1;
+  // Back only after drilling into a page from a box/div (history depth > 1)
+  const canGoBack = pageHistory.length > 1;
   const [filters, setFilters] = useState<FilterState>(() => loadPortalFilters());
 
   // Persist user's filters locally in browser localStorage only (not synced to cloud)
@@ -1103,6 +1111,7 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setActivePage,
     goBack,
     canGoBack,
+    openRootPage,
     filters,
     setFilters,
     resetFilters,

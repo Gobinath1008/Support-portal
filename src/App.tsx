@@ -18,7 +18,7 @@ import { TempSolRegistryPage } from './pages/TempSolRegistryPage';
 import SupportReviewApp from './support-review/SupportReviewApp';
 
 const MainPortalLayout: React.FC = () => {
-  const { activePage, setActivePage, isUploadModalOpen, setIsUploadModalOpen } = useTickets();
+  const { activePage, setActivePage, openRootPage, isUploadModalOpen, setIsUploadModalOpen } = useTickets();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
     window.matchMedia('(max-width: 767px)').matches
   );
@@ -34,7 +34,7 @@ const MainPortalLayout: React.FC = () => {
   }, []);
 
   if (activePage === 'support-review') {
-    return <SupportReviewApp onBack={() => setActivePage('dashboard')} />;
+    return <SupportReviewApp onBack={() => openRootPage('dashboard')} />;
   }
 
   const renderActivePage = () => {
@@ -77,7 +77,7 @@ const MainPortalLayout: React.FC = () => {
           sidebarCollapsed ? 'ml-16' : 'ml-60'
         }`}
       >
-        <TopHeader onToggleSidebar={() => setSidebarCollapsed(prev => !prev)} />
+        <TopHeader />
 
         <main className="flex-1 px-4 py-5 sm:px-6 max-w-[1600px] w-full mx-auto min-w-0">
           {renderActivePage()}
