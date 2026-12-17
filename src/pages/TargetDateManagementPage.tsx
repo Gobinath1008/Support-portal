@@ -329,7 +329,7 @@ export const TargetDateManagementPage: React.FC = () => {
           ref={tableContainerRef}
           className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
         >
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
             <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
                 <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
@@ -347,30 +347,30 @@ export const TargetDateManagementPage: React.FC = () => {
                 <th id="target-dates-module-col" className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
 
                 {/* Dev Target Milestones */}
-                <th id="dev1-target-col" className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th id="dev1-target-col" className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   Dev 1 Target
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   Dev 1 Revised
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   Dev 2 Target
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   Dev 2 Revised
                 </th>
 
                 {/* QA Target Milestones */}
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   QA 1 Target
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   QA 1 Revised
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   QA 2 Target
                 </th>
-                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap text-center">
+                <th className="py-1.5 px-3 bg-slate-900 text-white border-r border-slate-800 whitespace-nowrap">
                   QA 2 Revised
                 </th>
               </tr>
@@ -385,11 +385,11 @@ export const TargetDateManagementPage: React.FC = () => {
 
                   return (
                     <td
-                      className={`py-2 px-2.5 text-center whitespace-nowrap border-r border-slate-200 ${
+                      className={`py-1 px-3 whitespace-nowrap border-r border-slate-200 ${
                         isDev ? 'bg-[#F8FCFD]' : 'bg-slate-50/40'
                       }`}
                     >
-                      <div className="flex items-center justify-center">
+                      <div className="flex items-center">
                         {val ? (
                           <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30 tabular-nums">
                             {formatDateToDisplay(val)}
@@ -403,7 +403,7 @@ export const TargetDateManagementPage: React.FC = () => {
                 };
 
                 return (
-                  <tr key={t.ticketNo} className="hover:bg-slate-50 transition-colors group">
+                  <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
                       {idx + 1}
                     </td>

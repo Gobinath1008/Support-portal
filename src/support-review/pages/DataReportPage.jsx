@@ -185,8 +185,8 @@ export default function DataReportPage() {
 
               {item.table && (
                 <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-900 text-white font-semibold">
+                  <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-slate-800 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-slate-200 [&_td:last-child]:border-r-0 [&_tbody_td]:h-9">
+                    <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                       <tr>
                         {item.table.headers.map((h, hIdx) => (
                           <th key={hIdx} className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">
@@ -199,7 +199,7 @@ export default function DataReportPage() {
                       {item.table.rows.map((row, rIdx) => (
                         <tr key={rIdx} className={rIdx === item.table.rows.length - 1 ? 'bg-slate-100 font-bold' : ''}>
                           {row.map((cell, cIdx) => (
-                            <td key={cIdx} className="py-2 px-3 border-r border-slate-200 whitespace-nowrap">
+                            <td key={cIdx} className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                               {cell}
                             </td>
                           ))}

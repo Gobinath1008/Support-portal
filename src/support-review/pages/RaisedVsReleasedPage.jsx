@@ -146,39 +146,39 @@ export default function RaisedVsReleasedPage() {
               <h3 className="text-base font-bold text-slate-900">Month-wise Raised vs Released</h3>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
+              <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-slate-800 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-slate-200 [&_td:last-child]:border-r-0 [&_tbody_td]:h-9">
+                <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                   <tr>
-                    <th className="px-5 py-1.5">Month</th>
-                    <th className="px-5 py-1.5 text-right">Raised</th>
-                    <th className="px-5 py-1.5 text-right">Released</th>
-                    <th className="px-5 py-1.5 text-right">Release %</th>
+                    <th className="px-3 py-1.5">Month</th>
+                    <th className="px-3 py-1.5">Raised</th>
+                    <th className="px-3 py-1.5">Released</th>
+                    <th className="px-3 py-1.5">Release %</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {comparison.monthRows.map((row) => (
-                    <tr key={row.monthCode} className="hover:bg-slate-50">
-                      <td className="px-5 py-1 font-semibold text-slate-900">{row.monthName}</td>
-                      <td className="px-5 py-1 text-right tabular-nums text-slate-800 font-medium">
+                    <tr key={row.monthCode} className="hover:bg-[#E6F3F6]/40 transition-colors">
+                      <td className="px-3 py-1 font-semibold text-slate-900">{row.monthName}</td>
+                      <td className="px-3 py-1 tabular-nums text-slate-800 font-medium">
                         {row.raised.toLocaleString()}
                       </td>
-                      <td className="px-5 py-1 text-right tabular-nums text-emerald-700 font-semibold">
+                      <td className="px-3 py-1 tabular-nums text-emerald-700 font-semibold">
                         {row.released.toLocaleString()}
                       </td>
-                      <td className="px-5 py-1 text-right tabular-nums font-semibold text-blue-700">
+                      <td className="px-3 py-1 tabular-nums font-semibold text-blue-700">
                         {row.rate.toFixed(1)}%
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-slate-100/80 font-bold border-t border-slate-200">
-                    <td className="px-5 py-1 text-slate-900">Grand Total</td>
-                    <td className="px-5 py-1 text-right tabular-nums text-slate-900">
+                  <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <td className="px-3 py-1 text-slate-900">Grand Total</td>
+                    <td className="px-3 py-1 tabular-nums text-slate-900">
                       {comparison.totalRaised.toLocaleString()}
                     </td>
-                    <td className="px-5 py-1 text-right tabular-nums text-emerald-800">
+                    <td className="px-3 py-1 tabular-nums text-emerald-800">
                       {comparison.totalReleased.toLocaleString()}
                     </td>
-                    <td className="px-5 py-1 text-right tabular-nums text-blue-700">
+                    <td className="px-3 py-1 tabular-nums text-blue-700">
                       {comparison.totalRate.toFixed(1)}%
                     </td>
                   </tr>

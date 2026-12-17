@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   FileSpreadsheet,
   Upload,
-  ArrowLeft,
+  ChevronLeft,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { getAllTicketsTitle } from '../utils/drilldownTitle';
@@ -131,21 +131,19 @@ export const TopHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Hamburger, Back Button & Title */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         {canGoBack && (
           <>
             <button
               onClick={goBack}
               title={`Back to ${backLabel} (Alt + ←)`}
               aria-label={`Back to ${backLabel}`}
-              className="group inline-flex items-center gap-2 h-8 pl-1 pr-3 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold shadow-sm transition-colors cursor-pointer shrink-0 hover:border-[#006B81]/50 hover:bg-[#E6F3F6] hover:text-[#006B81] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40"
+              className="group inline-flex items-center gap-1 h-8 pl-1.5 pr-2.5 rounded-md text-sm font-medium text-slate-500 transition-colors cursor-pointer shrink-0 hover:bg-slate-100 hover:text-[#006B81] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40"
             >
-              <span className="w-6 h-6 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center transition-colors group-hover:bg-[#006B81] group-hover:text-white">
-                <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
-              </span>
-              <span className="hidden sm:inline whitespace-nowrap">Back to {backLabel}</span>
+              <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+              <span className="hidden sm:inline whitespace-nowrap">{backLabel}</span>
             </button>
-            <span className="h-6 w-px bg-slate-200 shrink-0" aria-hidden="true" />
+            <span className="text-slate-300 text-lg font-light select-none shrink-0" aria-hidden="true">/</span>
           </>
         )}
 

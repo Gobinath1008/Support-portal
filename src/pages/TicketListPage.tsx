@@ -66,9 +66,9 @@ export const TicketListPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row gap-4 items-start">
         <ClientSidePanel clients={searched.map(t => t.client)} selected={clientFilter} onSelect={setClientFilter} />
 
-        <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col">
+        <div className="flex-1 min-w-0 w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           {/* Toolbar */}
-          <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-800">{bucket.label}</span>
               <span className="text-xs text-slate-500 font-medium">({shown.length} records)</span>
@@ -87,23 +87,23 @@ export const TicketListPage: React.FC = () => {
 
           {/* Table */}
           <div className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[45px] text-center">Sl No</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[45px]">Sl No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[45px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[140px]">Ticket No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                  <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
+                  <th className="py-1.5 px-3 whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {shown.map((t, idx) => (
                   <tr key={`${t.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group align-middle">
-                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 text-center tabular-nums">
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
                       {idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[45px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
@@ -128,7 +128,7 @@ export const TicketListPage: React.FC = () => {
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.status} />
                     </td>
-                    <td className="py-1 px-3 text-right whitespace-nowrap">
+                    <td className="py-1 px-3 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

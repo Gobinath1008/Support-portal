@@ -243,9 +243,9 @@ export const DailyReportsPage: React.FC = () => {
       <ClientSidePanel clients={statusTickets.map(t => t.client)} selected={clientFilter} onSelect={setClientFilter} />
       <div className="flex-1 min-w-0 w-full">
       {displayedTickets.length > 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col justify-between">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
-          <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-800">
                 Tickets Raised on {dateLabel}
@@ -289,7 +289,7 @@ export const DailyReportsPage: React.FC = () => {
             ref={tableContainerRef}
             className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
           >
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
@@ -303,7 +303,7 @@ export const DailyReportsPage: React.FC = () => {
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                  <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
+                  <th className="py-1.5 px-3 whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -329,7 +329,7 @@ export const DailyReportsPage: React.FC = () => {
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.status} />
                     </td>
-                    <td className="py-1 px-3 text-right whitespace-nowrap">
+                    <td className="py-1 px-3 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

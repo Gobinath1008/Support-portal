@@ -157,46 +157,46 @@ export default function Page3DefectSummary() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-xs font-semibold text-white border-b border-slate-200">
+              <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-slate-800 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-slate-200 [&_td:last-child]:border-r-0 [&_tbody_td]:h-9">
+                <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                   <tr>
-                    <th className="px-4 py-1.5">Month</th>
+                    <th className="px-3 py-1.5">Month</th>
                     {PAGE3_MODULES.map((mod) => (
-                      <th key={mod} className="px-3 py-1.5 text-right">
+                      <th key={mod} className="px-3 py-1.5">
                         {mod}
                       </th>
                     ))}
-                    <th className="px-4 py-1.5 text-right">Monthly Total</th>
+                    <th className="px-3 py-1.5">Monthly Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {activeMonths.map((row) => (
-                    <tr key={row.monthCode} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-1 font-semibold text-slate-900">{row.monthName}</td>
+                    <tr key={row.monthCode} className="hover:bg-[#E6F3F6]/40 transition-colors">
+                      <td className="px-3 py-1 font-semibold text-slate-900">{row.monthName}</td>
                       {PAGE3_MODULES.map((mod) => (
-                        <td key={mod} className="px-3 py-1 text-right tabular-nums text-slate-700">
+                        <td key={mod} className="px-3 py-1 tabular-nums text-slate-700">
                           {row.counts[mod] ?? 0}
                         </td>
                       ))}
-                      <td className="px-4 py-1 text-right font-bold text-slate-900 tabular-nums bg-slate-50/60">
+                      <td className="px-3 py-1 font-bold text-slate-900 tabular-nums bg-slate-50/60">
                         {row.total.toLocaleString()}
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-slate-50 font-bold border-t border-slate-200">
-                    <td className="px-4 py-1 text-slate-900">Grand Total</td>
+                  <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <td className="px-3 py-1 text-slate-900">Grand Total</td>
                     {PAGE3_MODULES.map((mod) => (
-                      <td key={mod} className="px-3 py-1 text-right tabular-nums text-slate-900">
+                      <td key={mod} className="px-3 py-1 tabular-nums text-slate-900">
                         {(summary?.grandTotalRow.counts[mod] ?? 0).toLocaleString()}
                       </td>
                     ))}
-                    <td className="px-4 py-1 text-right tabular-nums text-blue-700 bg-blue-50/50">
+                    <td className="px-3 py-1 tabular-nums text-blue-700 bg-blue-50/50">
                       {(summary?.grandTotalRow.total ?? 0).toLocaleString()}
                     </td>
                   </tr>
                   {changeRow && (
                     <tr className="border-t border-slate-200 bg-white font-semibold">
-                      <td className="px-4 py-1 text-slate-700">{changeRow.label}</td>
+                      <td className="px-3 py-1 text-slate-700">{changeRow.label}</td>
                       {PAGE3_MODULES.map((mod) => {
                         const diff = changeRow.diffs[mod];
                         const badgeClass =
@@ -206,14 +206,14 @@ export default function Page3DefectSummary() {
                             ? 'bg-rose-50 text-rose-700'
                             : 'bg-slate-100 text-slate-600';
                         return (
-                          <td key={mod} className="px-3 py-1 text-right tabular-nums">
+                          <td key={mod} className="px-3 py-1 tabular-nums">
                             <span className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeClass}`}>
                               {diff > 0 ? `+${diff}` : diff}
                             </span>
                           </td>
                         );
                       })}
-                      <td className="px-4 py-1 text-right tabular-nums">
+                      <td className="px-3 py-1 tabular-nums">
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-md text-xs ${
                             changeRow.totalDiff < 0

@@ -701,7 +701,7 @@ export const AllTicketsPage: React.FC = () => {
             onScroll={handleTableScroll}
             className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
           >
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
@@ -721,7 +721,7 @@ export const AllTicketsPage: React.FC = () => {
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Module</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
-                  <th className="py-1.5 px-3 text-right whitespace-nowrap">Action</th>
+                  <th className="py-1.5 px-3 whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -776,7 +776,7 @@ export const AllTicketsPage: React.FC = () => {
                       <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                         <StatusBadge status={t.status} />
                       </td>
-                      <td className="py-1 px-3 text-right whitespace-nowrap">
+                      <td className="py-1 px-3 whitespace-nowrap">
                         <button
                           onClick={() => setSelectedTicket(t)}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"

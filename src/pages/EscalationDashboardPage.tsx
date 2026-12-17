@@ -802,7 +802,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
             ref={tableContainerRef}
             className="overflow-x-auto max-h-[70vh] overflow-y-auto scroll-smooth"
           >
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
               <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">
@@ -1130,8 +1130,8 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 </div>
               ) : (
                 <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-10">
+                  <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
+                    <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                       <tr>
                         <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Sl No</th>
                         <th className="py-1.5 px-3 border-r border-slate-800">Ticket No</th>
@@ -1150,43 +1150,43 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                         <th className="py-1.5 px-3 min-w-[200px]">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200">
                       {filteredModalTickets.map((t, idx) => (
                         <tr key={`${t.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors">
-                          <td className="py-1 px-3 text-slate-400 font-medium border-r border-slate-100">
+                          <td className="py-1 px-3 text-slate-400 font-medium border-r border-slate-200">
                             {idx + 1}
                           </td>
-                          <td className="py-1 px-3 font-bold text-[#006B81] border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 font-bold text-[#006B81] border-r border-slate-200 whitespace-nowrap">
                             {t.ticketNo}
                           </td>
-                          <td className="py-1 px-3 text-slate-800 font-semibold border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-slate-800 font-semibold border-r border-slate-200 whitespace-nowrap">
                             {t.client}
                           </td>
-                          <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                             <PriorityBadge priority={t.priority} />
                           </td>
                           {targetModalMode === 'overdue' && (
                             <>
-                              <td className="py-1 px-3 text-xs font-semibold text-slate-900 border-r border-slate-100 whitespace-nowrap">
+                              <td className="py-1 px-3 text-xs font-semibold text-slate-900 border-r border-slate-200 whitespace-nowrap">
                                 {t.targetDate}
                               </td>
-                              <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
+                              <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
                                   {getTargetDateOverdueDays(t)}d
                                 </span>
                               </td>
                             </>
                           )}
-                          <td className="py-1 px-3 text-xs text-slate-500 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-xs text-slate-500 border-r border-slate-200 whitespace-nowrap">
                             {t.escalatedOn}
                           </td>
-                          <td className="py-1 px-3 font-medium text-slate-700 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 font-medium text-slate-700 border-r border-slate-200 whitespace-nowrap">
                             {t.currentDepartment}
                           </td>
-                          <td className="py-1 px-3 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                             <StatusBadge status={t.currentStatus} />
                           </td>
-                          <td className="py-1 px-3 text-slate-600 border-r border-slate-100 whitespace-nowrap">
+                          <td className="py-1 px-3 text-slate-600 border-r border-slate-200 whitespace-nowrap">
                             {t.module}
                           </td>
                           <td className="py-1 px-3 text-slate-600 max-w-sm truncate" title={t.description}>

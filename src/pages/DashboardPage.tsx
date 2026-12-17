@@ -640,21 +640,21 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-900 text-white font-semibold sticky top-0 z-20">
+          <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
+            <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
-                <th className="py-1.5 px-3.5 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[120px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[120px]">
                   Month - Year
                 </th>
                 {monthModuleMatrix.modules.map(mod => (
                   <th
                     key={mod}
-                    className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center"
+                    className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap"
                   >
                     {mod}
                   </th>
                 ))}
-                <th className="py-1.5 px-3.5 whitespace-nowrap text-center bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
+                <th className="py-1.5 px-3 whitespace-nowrap bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
                   Total
                 </th>
               </tr>
@@ -662,7 +662,7 @@ export const DashboardPage: React.FC = () => {
             <tbody className="divide-y divide-slate-200">
               {monthModuleMatrix.rows.map(row => (
                 <tr key={row.monthKey} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                  <td className="py-1 px-3.5 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                  <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                     {row.monthLabel}
                   </td>
                   {monthModuleMatrix.modules.map(mod => {
@@ -670,7 +670,7 @@ export const DashboardPage: React.FC = () => {
                     return (
                       <td
                         key={mod}
-                        className={`py-1 px-3 border-r border-slate-200 text-center tabular-nums whitespace-nowrap ${
+                        className={`py-1 px-3 border-r border-slate-200 tabular-nums whitespace-nowrap ${
                           count > 0 ? 'font-semibold text-[#006B81]' : 'text-slate-300'
                         }`}
                       >
@@ -678,25 +678,25 @@ export const DashboardPage: React.FC = () => {
                       </td>
                     );
                   })}
-                  <td className="py-1 px-3.5 text-center font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
+                  <td className="py-1 px-3 font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
                     {row.total}
                   </td>
                 </tr>
               ))}
               {monthModuleMatrix.rows.length > 0 && (
                 <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 sticky bottom-0 z-20">
-                  <td className="py-1 px-3.5 border-r border-slate-200 whitespace-nowrap sticky left-0 z-30 bg-slate-100">
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap sticky left-0 z-30 bg-slate-100">
                     Total
                   </td>
                   {monthModuleMatrix.modules.map(mod => (
                     <td
                       key={mod}
-                      className="py-1 px-3 border-r border-slate-200 text-center tabular-nums whitespace-nowrap"
+                      className="py-1 px-3 border-r border-slate-200 tabular-nums whitespace-nowrap"
                     >
                       {monthModuleMatrix.moduleTotals[mod] || 0}
                     </td>
                   ))}
-                  <td className="py-1 px-3.5 text-center bg-slate-900 text-white tabular-nums sticky right-0 z-30">
+                  <td className="py-1 px-3 bg-slate-900 text-white tabular-nums sticky right-0 z-30">
                     {monthModuleMatrix.grandTotal}
                   </td>
                 </tr>
@@ -723,21 +723,21 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-900 text-white font-semibold sticky top-0 z-20">
+          <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
+            <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
               <tr>
-                <th className="py-1.5 px-3.5 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[120px]">
+                <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[120px]">
                   Month - Year
                 </th>
                 {monthModuleMatrix.modules.map(mod => (
                   <th
                     key={mod}
-                    className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center"
+                    className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap"
                   >
                     {mod}
                   </th>
                 ))}
-                <th className="py-1.5 px-3.5 whitespace-nowrap text-center bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
+                <th className="py-1.5 px-3 whitespace-nowrap bg-slate-900 text-white sticky right-0 z-30 min-w-[80px]">
                   Total
                 </th>
               </tr>
@@ -746,8 +746,8 @@ export const DashboardPage: React.FC = () => {
               {[...monthModuleMatrix.rows]
                 .sort((a, b) => b.total - a.total || b.highestCount - a.highestCount)
                 .map(row => (
-                  <tr key={row.monthKey} className="hover:bg-[#E6F3F6]/30 transition-colors group">
-                    <td className="py-1 px-3.5 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 bg-white group-hover:bg-slate-50">
+                  <tr key={row.monthKey} className="hover:bg-[#E6F3F6]/40 transition-colors group">
+                    <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                       {row.monthLabel}
                     </td>
                     {monthModuleMatrix.modules.map(mod => {
@@ -756,7 +756,7 @@ export const DashboardPage: React.FC = () => {
                       return (
                         <td
                           key={mod}
-                          className={`py-1 px-3 border-r border-slate-200 text-center tabular-nums whitespace-nowrap ${
+                          className={`py-1 px-3 border-r border-slate-200 tabular-nums whitespace-nowrap ${
                             isHighest
                               ? 'bg-[#E6F3F6]'
                               : count > 0
@@ -776,25 +776,25 @@ export const DashboardPage: React.FC = () => {
                         </td>
                       );
                     })}
-                    <td className="py-1 px-3.5 text-center font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
+                    <td className="py-1 px-3 font-bold text-slate-900 bg-white border-l border-slate-200 tabular-nums sticky right-0 z-10">
                       {row.total}
                     </td>
                   </tr>
                 ))}
               {monthModuleMatrix.rows.length > 0 && (
                 <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 sticky bottom-0 z-20">
-                  <td className="py-1 px-3.5 border-r border-slate-200 whitespace-nowrap sticky left-0 z-30 bg-slate-100">
+                  <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap sticky left-0 z-30 bg-slate-100">
                     Total
                   </td>
                   {monthModuleMatrix.modules.map(mod => (
                     <td
                       key={mod}
-                      className="py-1 px-3 border-r border-slate-200 text-center tabular-nums whitespace-nowrap"
+                      className="py-1 px-3 border-r border-slate-200 tabular-nums whitespace-nowrap"
                     >
                       {monthModuleMatrix.moduleTotals[mod] || 0}
                     </td>
                   ))}
-                  <td className="py-1 px-3.5 text-center bg-slate-900 text-white tabular-nums sticky right-0 z-30">
+                  <td className="py-1 px-3 bg-slate-900 text-white tabular-nums sticky right-0 z-30">
                     {monthModuleMatrix.grandTotal}
                   </td>
                 </tr>

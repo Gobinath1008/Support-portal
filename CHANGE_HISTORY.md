@@ -196,6 +196,37 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Other tables (Daily Reports, Live Monitoring, Overdue, Target Date, Escalation, Temp Sol Registry, Ticket List, Dashboard) already scroll inside a fixed box – no change needed.
 - Pushed in `679df59`.
 
+## Temp Sol Registry: removed live columns (17 Dec)
+- Client-wise Temp Sol Registry table: removed "Current Status (Live)" and "Current Dept (Live)" columns (and their status badges); search no longer looks at live status.
+- Ticket No still links to ticket details when the ticket exists in Support Analysis / Tickets Details (grey, not clickable otherwise).
+- Not pushed yet.
+
+## Back button -> breadcrumb style (17 Dec)
+- TopHeader: Back button is now a clean breadcrumb: "‹ Dashboard  /  TOTAL TICKETS". No border/box; grey text, ChevronLeft; hover = light grey background + teal text, chevron nudges left. "/" separator replaces the divider line. Tooltip "Back to X (Alt + ←)" and Alt+← / mouse back button unchanged. Mobile shows only ‹.
+- Not pushed yet.
+
+## All tables use the Total Tickets table design (17 Dec)
+- Reference: Total Tickets / All Tickets register (navy header, xs text, py-1 px-3 cells, column lines, slate-200 row lines, light-teal hover, grey total row).
+- Support Review tables (Monthly Tracker x2, Defect Summary, Raised vs Released, Released Summary, Release Status, IOP, Data Report): text-sm -> text-xs, px-4/px-5 -> px-3, column lines added (via [&_td]/[&_th] border-r, last column none), divide-slate-200, teal hover, sticky navy header. Total rows (grey/emerald/green) -> one style: bg-slate-100 bold + border-t-2 slate-300. IOP page green slide theme (alternating green rows, green text, green share cell) -> standard. Release Status emerald total cell removed. Data Report rows py-2 -> py-1.
+- Dashboard tables: px-3.5 -> px-3, header text-xs, hover same teal.
+- Escalation tables: slate-100 lines -> slate-200, modal header z-20.
+- Temp Sol Registry: slate-100 row lines -> slate-200, hover transition. Target Date: slate hover -> teal hover.
+- Kept: coloured numbers that carry meaning (e.g. closed green / open amber in Monthly Tracker).
+- Not pushed yet.
+
+## Temp Sol Registry table rebuilt + same alignment in all tables (17 Dec)
+- Temp Sol Registry table now built exactly like the Total Tickets register: card rounded-xl/slate-200, header bar "<Client> – Temp Sol Registry (N records)", sticky Sl No (50px) + Ticket No (150px, shadow) columns, all columns left aligned, plain text cells (Hotfix pill removed), long text (Mail Subject / SP Name / Remark) truncated with tooltip, last column without right border, footer "Showing N records". Client panel card same style.
+- All tables in the app: text-center / text-right removed from header and data cells -> everything left aligned like the reference (kept centred only for "no data" rows). Target Date date cells: centred -> left, py-2 px-2.5 -> py-1 px-3.
+- Pages/components: rounded-2xl border-[#E5ECF6] shadow-sm cards -> rounded-xl border-slate-200 (Daily Reports, Live Monitoring, Overdue, Target Date, Ticket List, Dashboard, ClientSidePanel, All Tickets).
+- Not pushed yet.
+
+## Same row height in every table (17 Dec)
+- Problem: Total Tickets rows looked taller than Temp Sol Registry rows (badges/View button make rows taller; plain-text rows were shorter).
+- Every <table> now has `[&_tbody_td]:h-9` -> all body rows are 36px, in all tables (main pages + Support Review).
+- Temp Sol Registry text cells now font-medium slate-700 like Total Tickets cells.
+- Checked with a side-by-side render of both tables: same row height, font size and weight.
+- Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

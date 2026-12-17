@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, Search, Users, X, Upload } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { Ticket } from '../types/ticket';
-import { StatusBadge } from '../components/StatusBadge';
 import {
   loadTempSolRegistry,
   TempSolRegistryData,
@@ -65,10 +64,10 @@ export const TempSolRegistryPage: React.FC = () => {
     return rows.filter(r => {
       if (selectedClient !== 'ALL' && clientKey(r.clientName) !== selectedClient) return false;
       if (!q) return true;
-      return [r.ticketNo, getLive(r.ticketNo)?.status || '', r.description, r.availableHotfix, r.fileType, r.receivedTeam, r.receivedResource, r.clientName, r.spName, r.remark]
+      return [r.ticketNo, r.description, r.availableHotfix, r.fileType, r.receivedTeam, r.receivedResource, r.clientName, r.spName, r.remark]
         .some(v => v.toLowerCase().includes(q));
     });
-  }, [rows, selectedClient, search, liveStatusMap]);
+  }, [rows, selectedClient, search]);
 
   if (rows.length === 0) {
     return (
@@ -116,7 +115,7 @@ export const TempSolRegistryPage: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
         {/* Client list (same style as All Tickets) */}
-        <aside className="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden lg:sticky lg:top-4">
+        <aside className="w-full lg:w-72 shrink-0 bg-white rounded-xl border border-slate-200 overflow-hidden lg:sticky lg:top-4">
           <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
             <div className="flex items-center gap-2 min-w-0">
               <Users className="w-4 h-4 text-[#006B81] shrink-0" />
@@ -186,98 +185,73 @@ export const TempSolRegistryPage: React.FC = () => {
           </div>
         </aside>
 
-        {/* Table card (same style as All Tickets Register) */}
-        <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col">
-          <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-800">Temp Sol Registry</span>
+        {/* Table card (same design as Total Tickets register) */}
+        <div className="flex-1 min-w-0 w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-800">
+              {selectedClient === 'ALL' ? 'All Clients' : clients.find(c => c.key === selectedClient)?.client || selectedClient} – Temp Sol Registry
+            </span>
             <span className="text-xs text-slate-500 font-medium">({filtered.length} records)</span>
           </div>
           <div className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20 text-left">
+            <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
+              <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                 <tr>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center w-14">Sl No</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Ticket No</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Status (Live)</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Current Dept (Live)</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[50px]">Sl No</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[50px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[150px]">Ticket No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap text-center">Available Hotfix</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Available Hotfix</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Type</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">File Version</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Team</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Received Resource</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">Mail Subject</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">SP Name</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap w-[200px] min-w-[200px]">Remark</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Mail Subject</th>
+                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">SP Name</th>
+                  <th className="py-1.5 px-3 whitespace-nowrap">Remark</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((r, idx) => (
-                  <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 align-middle">
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-500 text-center tabular-nums whitespace-nowrap">{idx + 1}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
-                      {(() => {
-                        const live = getLive(r.ticketNo);
-                        return live ? (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedTicket(live.ticket)}
-                            className="font-bold text-[#006B81] hover:underline cursor-pointer"
-                            title="Click to view ticket details"
-                          >
-                            {r.ticketNo}
-                          </button>
-                        ) : (
-                          <span className="font-bold text-slate-500" title="Ticket not found in uploaded data">
-                            {r.ticketNo || '—'}
-                          </span>
-                        );
-                      })()}
+              <tbody className="divide-y divide-slate-200">
+                {filtered.map((r, idx) => {
+                  const live = getLive(r.ticketNo);
+                  return (
+                  <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{idx + 1}</td>
+                    <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
+                      {live ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTicket(live.ticket)}
+                          className="text-[#006B81] hover:underline font-bold cursor-pointer"
+                          title="Click to view ticket details"
+                        >
+                          {r.ticketNo}
+                        </button>
+                      ) : (
+                        <span className="text-slate-500" title="Ticket not found in uploaded data">{r.ticketNo || '—'}</span>
+                      )}
                     </td>
-                    {(() => {
-                      const live = getLive(r.ticketNo);
-                      return (
-                        <>
-                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap" title={live ? `From ${live.source}` : 'Ticket not found in Support Analysis / Tickets Details'}>
-                            {live?.status ? (
-                              <div className="flex items-center gap-1.5">
-                                <StatusBadge status={live.status} />
-                                {live.openClosed && live.openClosed.toLowerCase() !== live.status.toLowerCase() && (
-                                  <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${live.openClosed.toLowerCase().startsWith('close') ? 'bg-slate-900 text-white' : 'bg-[#E6F3F6] text-[#006B81]'}`}>
-                                    {live.openClosed}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-slate-400">Not Found</span>
-                            )}
-                          </td>
-                          <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{live?.department || '—'}</td>
-                        </>
-                      );
-                    })()}
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold text-slate-800">{r.clientName || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-center">
-                      {r.availableHotfix ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E6F3F6] text-[#006B81] font-bold text-xs">{r.availableHotfix}</span>
-                      ) : '—'}
-                    </td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.fileType || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 tabular-nums">{r.fileVersion || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedTeam || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700">{r.receivedResource || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.mailSubject}>{r.mailSubject || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.spName}>{r.spName || '—'}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 text-slate-600 w-[200px] max-w-[200px] truncate whitespace-nowrap" title={r.remark}>{r.remark || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.clientName || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.availableHotfix || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.fileType || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.fileVersion || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.receivedTeam || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium">{r.receivedResource || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium max-w-[260px] truncate" title={r.mailSubject}>{r.mailSubject || '—'}</td>
+                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap text-slate-700 font-medium max-w-[220px] truncate" title={r.spName}>{r.spName || '—'}</td>
+                    <td className="py-1 px-3 whitespace-nowrap text-slate-700 font-medium max-w-[260px] truncate" title={r.remark}>{r.remark || '—'}</td>
                   </tr>
-                ))}
+                  );
+                })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={13} className="py-10 text-center text-slate-400">No entries match the current filter.</td>
+                    <td colSpan={11} className="py-10 text-center text-slate-400">No entries match the current filter.</td>
                   </tr>
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
+            Showing <span className="font-semibold text-slate-800 tabular-nums">{filtered.length}</span> records
           </div>
         </div>
       </div>

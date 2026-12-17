@@ -96,45 +96,45 @@ export default function IopPage() {
 
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-slate-900 text-white font-semibold">
+              <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-slate-800 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-slate-200 [&_td:last-child]:border-r-0 [&_tbody_td]:h-9">
+                <thead className="bg-slate-900 text-white font-semibold text-xs sticky top-0 z-20">
                   <tr>
-                    <th className="px-4 py-1.5 text-center">Rank</th>
-                    <th className="px-4 py-1.5 text-left">IOP Code</th>
-                    <th className="px-4 py-1.5 text-center">Defect Count</th>
-                    <th className="px-4 py-1.5 text-center">Share of Defects</th>
+                    <th className="px-3 py-1.5">Rank</th>
+                    <th className="px-3 py-1.5 text-left">IOP Code</th>
+                    <th className="px-3 py-1.5">Defect Count</th>
+                    <th className="px-3 py-1.5">Share of Defects</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white">
+                <tbody className="divide-y divide-slate-200">
                   {top5Iops.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-500">
+                      <td colSpan={4} className="px-3 py-6 text-center text-sm text-slate-500">
                         No defect records with an IOP Code found for the selected filter.
                       </td>
                     </tr>
                   ) : (
                     top5Iops.map((item, index) => (
-                      <tr key={item.iopCode} className={index % 2 === 0 ? 'bg-white' : 'bg-[#F4F8F2]'}>
-                        <td className="px-4 py-1 text-center font-medium text-slate-900">{item.rank}</td>
-                        <td className="px-4 py-1 text-left text-[#245E37]">
+                      <tr key={item.iopCode} className="hover:bg-[#E6F3F6]/40 transition-colors">
+                        <td className="px-3 py-1 font-medium text-slate-900">{item.rank}</td>
+                        <td className="px-3 py-1 text-left text-slate-800">
                           {item.iopCode}
                         </td>
-                        <td className="px-4 py-1 text-center tabular-nums text-[#245E37]">
+                        <td className="px-3 py-1 tabular-nums text-slate-800">
                           {item.count.toLocaleString()}
                         </td>
-                        <td className="px-4 py-1 text-center font-semibold tabular-nums bg-[#E2F0DB] text-[#245E37]">
+                        <td className="px-3 py-1 font-semibold tabular-nums text-slate-800">
                           {item.sharePct}%
                         </td>
                       </tr>
                     ))
                   )}
-                  <tr className="bg-[#D9EAD3] font-bold text-[#245E37]">
-                    <td className="px-4 py-1" />
-                    <td className="px-4 py-1 text-left">
+                  <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <td className="px-3 py-1" />
+                    <td className="px-3 py-1 text-left">
                       Top 5 Total
                     </td>
-                    <td className="px-4 py-1 text-center tabular-nums">{top5Total.toLocaleString()}</td>
-                    <td className="px-4 py-1 text-center tabular-nums">{top5SharePct}%</td>
+                    <td className="px-3 py-1 tabular-nums">{top5Total.toLocaleString()}</td>
+                    <td className="px-3 py-1 tabular-nums">{top5SharePct}%</td>
                   </tr>
                 </tbody>
               </table>
