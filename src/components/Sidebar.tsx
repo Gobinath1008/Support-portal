@@ -10,6 +10,7 @@ import {
   BarChart3,
   ClipboardList,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { useTickets } from '../context/TicketContext';
 
 interface SidebarProps {
@@ -18,7 +19,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
-  const { activePage, openRootPage, overdueData } = useTickets();
+  const { activePage, openRootPage } = useTickets();
   const [escalationExpanded, setEscalationExpanded] = useState<boolean>(true);
 
   const isEscalationActive =
@@ -52,9 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
           {!collapsed ? (
             <>
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0F172A] to-[#006B81] text-white flex items-center justify-center shrink-0 shadow-sm">
-                  <span className="font-extrabold text-base">T</span>
-                </div>
+                <BrandLogo size={34} className="drop-shadow-sm" />
                 <div className="flex items-baseline gap-1.5 overflow-hidden">
                   <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Tactive</span>
                   <span className="font-extrabold text-slate-900 text-lg tracking-tight leading-none">Support</span>
@@ -72,9 +71,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             <button
               onClick={onToggleCollapse}
               aria-label="Expand sidebar"
-              className="w-8 h-8 rounded-md bg-gradient-to-br from-[#0F172A] to-[#006B81] text-white flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer"
+              className="rounded-[10px] hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <span className="font-bold text-sm">T</span>
+              <BrandLogo size={34} className="drop-shadow-sm" />
             </button>
           )}
         </div>
@@ -207,11 +206,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
               }`}
             />
             {!collapsed && <span className="truncate">Overdue Tickets</span>}
-            {!collapsed && overdueData.uniqueOverdueCount > 0 && (
-              <span className="ml-auto text-[11px] px-1.5 py-0.5 rounded-md font-semibold bg-slate-900 text-white tabular-nums">
-                {overdueData.uniqueOverdueCount}
-              </span>
-            )}
           </button>
 
           {/* 4. Target Date Management */}
