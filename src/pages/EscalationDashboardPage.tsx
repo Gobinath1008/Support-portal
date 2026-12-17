@@ -667,7 +667,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       <button
                         type="button"
                         key={cm.client}
-                        onClick={() => setFilterClient(isSelected ? 'ALL' : cm.client)}
+                        onClick={() => setFilterClient(cm.client)}
                         title={`${cm.client} (${cm.count} tickets • ${cm.percentage}%)`}
                         className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
                           isSelected
@@ -779,7 +779,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                   <button
                     key={dept}
                     type="button"
-                    onClick={() => setFilterDept(active ? 'ALL' : dept)}
+                    onClick={() => setFilterDept(dept)}
                     title={active ? 'Click to clear department filter' : `Show only ${dept} tickets`}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       active

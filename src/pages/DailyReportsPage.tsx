@@ -192,7 +192,7 @@ export const DailyReportsPage: React.FC = () => {
 
         {/* Pending / Open (Clickable) */}
         <div
-          onClick={() => setStatusFilter(prev => (prev === 'OPEN' ? 'ALL' : 'OPEN'))}
+          onClick={() => setStatusFilter('OPEN')}
           title="Click to filter Open / Pending tickets"
           className={`rounded-xl border p-5 cursor-pointer transition-all ${
             statusFilter === 'OPEN'
@@ -211,7 +211,7 @@ export const DailyReportsPage: React.FC = () => {
 
         {/* Resolved / Closed (Clickable) */}
         <div
-          onClick={() => setStatusFilter(prev => (prev === 'CLOSED' ? 'ALL' : 'CLOSED'))}
+          onClick={() => setStatusFilter('CLOSED')}
           title="Click to filter Resolved / Closed tickets"
           className={`rounded-xl border p-5 cursor-pointer transition-all ${
             statusFilter === 'CLOSED'

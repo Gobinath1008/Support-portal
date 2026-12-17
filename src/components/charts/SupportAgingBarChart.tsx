@@ -2,15 +2,29 @@ import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { AgingBucket } from '../../types/ticket';
 
-interface SupportAgingBarChartProps {
-  buckets: AgingBucket[];
-  onBucketClick?: (bucket: AgingBucket) => void;
+type BucketLike = Pick<AgingBucket, 'label' | 'count' | 'sharePercent'>;
+
+interface SupportAgingBarChartProps<T extends BucketLike> {
+  buckets: T[];
+  onBucketClick?: (bucket: T) => void;
+  /** Optional colours per bucket (defaults to the 4-tier dashboard palette) */
+  colors?: string[];
+  /** Label under the total in the donut */
+  centerLabel?: string;
+  /** Highlights the selected bucket card */
+  activeLabel?: string | null;
+  /** Tailwind grid classes for the cards */
+  cardsGridClassName?: string;
 }
 
-export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
+export function SupportAgingBarChart<T extends BucketLike>({
   buckets,
   onBucketClick,
-}) => {
+  colors,
+  centerLabel = 'Pending',
+  activeLabel = null,
+  cardsGridClassName = 'grid grid-cols-2 gap-3',
+}: SupportAgingBarChartProps<T>) {
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
 
   const totalPending = buckets.reduce((acc, b) => acc + b.count, 0);
@@ -23,6 +37,10 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
       { strokeColor: '#006B81', dotColor: '#006B81' },
       { strokeColor: '#0F172A', dotColor: '#0F172A' },
     ];
+    if (colors && colors.length > 0) {
+      const c = colors[idx % colors.length];
+      return { strokeColor: c, dotColor: c };
+    }
     return palette[idx % palette.length];
   };
 
@@ -91,17 +109,17 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
                 {totalPending}
               </span>
               <span className="text-xs font-semibold text-slate-500 mt-1">
-                Pending
+                {centerLabel}
               </span>
             </div>
           </div>
         </div>
 
         {/* 2x2 Cards: Clean White, Black & Tactive Blue */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cardsGridClassName}>
           {buckets.map((b, idx) => {
             const meta = getTierMeta(idx);
-            const isHovered = hoveredLabel === b.label;
+            const isHovered = hoveredLabel === b.label || activeLabel === b.label;
 
             return (
               <div
@@ -110,7 +128,11 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
                 onMouseLeave={() => setHoveredLabel(null)}
                 onClick={() => onBucketClick && onBucketClick(b)}
                 className={`p-3.5 rounded-xl border transition-all cursor-pointer group flex flex-col justify-between bg-white ${
-                  isHovered ? 'border-[#006B81] bg-[#F8FCFD]' : 'border-slate-200 hover:border-[#006B81]'
+                  activeLabel === b.label
+                    ? 'border-[#006B81] bg-[#F0F9FB] ring-2 ring-[#006B81]/25'
+                    : isHovered
+                      ? 'border-[#006B81] bg-[#F8FCFD]'
+                      : 'border-slate-200 hover:border-[#006B81]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -139,4 +161,4 @@ export const SupportAgingBarChart: React.FC<SupportAgingBarChartProps> = ({
       </div>
     </div>
   );
-};
+}

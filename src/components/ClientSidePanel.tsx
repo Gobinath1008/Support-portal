@@ -92,7 +92,7 @@ export const ClientSidePanel: React.FC<ClientSidePanelProps> = ({ clients, selec
               <button
                 type="button"
                 key={m.client}
-                onClick={() => onSelect(isSelected ? 'ALL' : m.client)}
+                onClick={() => onSelect(m.client)}
                 title={`${m.client} (${m.count} tickets)`}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
                   isSelected ? 'bg-[#006B81] text-white font-semibold' : 'text-slate-700 hover:bg-[#E6F3F6]/60 font-medium'

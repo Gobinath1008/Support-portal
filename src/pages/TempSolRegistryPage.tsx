@@ -170,7 +170,7 @@ export const TempSolRegistryPage: React.FC = () => {
                   <button
                     key={c.key}
                     type="button"
-                    onClick={() => setSelectedClient(isSelected ? 'ALL' : c.key)}
+                    onClick={() => setSelectedClient(c.key)}
                     title={`${c.client} (${c.count})`}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
                       isSelected ? 'bg-[#006B81] text-white font-semibold' : 'text-slate-700 hover:bg-[#E6F3F6]/60 font-medium'

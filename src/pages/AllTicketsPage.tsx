@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Search,
   RotateCcw,
@@ -9,6 +9,7 @@ import {
   Filter,
   Users,
   X,
+  MousePointerClick,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
@@ -18,6 +19,34 @@ import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { exportTicketsToExcel } from '../utils/excelExporter';
 import { Ticket } from '../types/ticket';
 import { getAllTicketsTitle } from '../utils/drilldownTitle';
+import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
+
+// Aging buckets for the Total Tickets drill-down (days since Raised Date)
+const AGING_BUCKETS: { key: string; label: string; min: number; max: number; color: string }[] = [
+  { key: '0-5', label: '0-5 Days', min: 0, max: 5, color: '#94A3B8' },
+  { key: '6-10', label: '6-10 Days', min: 6, max: 10, color: '#38BDF8' },
+  { key: '11-20', label: '11-20 Days', min: 11, max: 20, color: '#0284C7' },
+  { key: '21-30', label: '21-30 Days', min: 21, max: 30, color: '#006B81' },
+  { key: '31-60', label: '31-60 Days', min: 31, max: 60, color: '#0F766E' },
+  { key: '61-90', label: '61-90 Days', min: 61, max: 90, color: '#334155' },
+  { key: '90+', label: '90+ Days', min: 91, max: Infinity, color: '#0F172A' },
+];
+const NO_DATE_BUCKET = { key: 'no-date', label: 'No Raised Date', color: '#64748B' };
+
+const ticketAgeDays = (t: Ticket): number | null => {
+  if (!t.raisedDate || isNaN(t.raisedDate.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const raised = new Date(t.raisedDate);
+  raised.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((today.getTime() - raised.getTime()) / 86400000));
+};
+
+const bucketKeyOf = (t: Ticket): string => {
+  const d = ticketAgeDays(t);
+  if (d === null) return NO_DATE_BUCKET.key;
+  return AGING_BUCKETS.find(b => d >= b.min && d <= b.max)?.key || '90+';
+};
 
 export const AllTicketsPage: React.FC = () => {
   const {
@@ -46,10 +75,17 @@ export const AllTicketsPage: React.FC = () => {
         ? allSupportTickets
         : tickets;
 
-  const [pageSize, setPageSize] = useState<number>(25);
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  // No pagination: all rows in one scrollable box; rows are added in chunks while scrolling
+  const ROW_CHUNK = 200;
+  const [visibleCount, setVisibleCount] = useState<number>(ROW_CHUNK);
   const [dateRangeError, setDateRangeError] = useState<string | null>(null);
   const [clientQuickSearch, setClientQuickSearch] = useState<string>('');
+  const [agingBucket, setAgingBucket] = useState<string | null>(null);
+
+  // New client selection -> start again from the aging summary
+  useEffect(() => {
+    setAgingBucket(null);
+  }, [filters.client]);
 
   // Table horizontal scrolling ref & helpers
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -230,14 +266,44 @@ export const AllTicketsPage: React.FC = () => {
       .sort((a, b) => b.count - a.count);
   }, [sourceTickets, filters]);
 
-  // Reset pagination when filter changes
-  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize));
-  const validCurrentPage = Math.min(currentPage, totalPages);
+  // Aging summary (Total Tickets drill-down): counts per bucket for the selected client / all clients
+  const agingSummary = useMemo(() => {
+    const counts = new Map<string, number>();
+    filteredTickets.forEach(t => {
+      const k = bucketKeyOf(t);
+      counts.set(k, (counts.get(k) || 0) + 1);
+    });
+    const total = filteredTickets.length;
+    const rows = AGING_BUCKETS.map(b => ({ key: b.key, label: b.label, color: b.color, count: counts.get(b.key) || 0 }));
+    const noDate = counts.get(NO_DATE_BUCKET.key) || 0;
+    if (noDate > 0) rows.push({ ...NO_DATE_BUCKET, count: noDate });
+    return rows.map(r => ({ ...r, sharePercent: total > 0 ? Math.round((r.count / total) * 100) : 0 }));
+  }, [filteredTickets]);
 
-  const paginatedTickets = useMemo(() => {
-    const start = (validCurrentPage - 1) * pageSize;
-    return filteredTickets.slice(start, start + pageSize);
-  }, [filteredTickets, validCurrentPage, pageSize]);
+  const selectedBucketMeta = agingSummary.find(b => b.key === agingBucket) || null;
+
+  // Rows shown in the register: in Total Tickets drill-down only the clicked aging bucket
+  const displayTickets = useMemo(() => {
+    if (!isTotalTicketsDrilldown || !agingBucket) return filteredTickets;
+    return filteredTickets
+      .filter(t => bucketKeyOf(t) === agingBucket)
+      .sort((a, b) => (ticketAgeDays(b) ?? -1) - (ticketAgeDays(a) ?? -1));
+  }, [filteredTickets, isTotalTicketsDrilldown, agingBucket]);
+
+  // Start again from the top whenever the list changes
+  useEffect(() => {
+    setVisibleCount(ROW_CHUNK);
+    tableContainerRef.current?.scrollTo({ top: 0 });
+  }, [displayTickets]);
+
+  const visibleTickets = useMemo(() => displayTickets.slice(0, visibleCount), [displayTickets, visibleCount]);
+
+  const handleTableScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (visibleCount < displayTickets.length && el.scrollTop + el.clientHeight >= el.scrollHeight - 300) {
+      setVisibleCount(c => Math.min(c + ROW_CHUNK, displayTickets.length));
+    }
+  };
 
   const hasActiveFilters =
     filters.search !== '' ||
@@ -254,17 +320,17 @@ export const AllTicketsPage: React.FC = () => {
 
   // Build filter chips for banner
   const filterChips = [
-    ...(filters.search ? [{ label: 'Search', value: `"${filters.search}"`, onRemove: () => { setFilters(p => ({ ...p, search: '' })); setCurrentPage(1); } }] : []),
-    ...(filters.priority !== 'ALL' ? [{ label: 'Priority', value: filters.priority, onRemove: () => { setFilters(p => ({ ...p, priority: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(filters.assignedDepartment !== 'ALL' ? [{ label: 'Current Dept', value: filters.assignedDepartment, onRemove: () => { setFilters(p => ({ ...p, assignedDepartment: 'ALL', status: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(isLiveStoppageDrilldown ? [{ label: 'Live Stoppage', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, liveStoppage: undefined })); setCurrentPage(1); } }] : []),
-    ...(isTempSolDrilldown ? [{ label: 'Temp Sol Given', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, temporarySolution: undefined })); setCurrentPage(1); } }] : []),
-    ...(filters.department !== 'ALL' ? [{ label: 'Dept', value: filters.department, onRemove: () => { setFilters(p => ({ ...p, department: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(filters.client !== 'ALL' ? [{ label: 'Client', value: filters.client, onRemove: () => { setFilters(p => ({ ...p, client: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(filters.module !== 'ALL' ? [{ label: 'Module', value: filters.module, onRemove: () => { setFilters(p => ({ ...p, module: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(filters.status !== 'ALL' ? [{ label: 'Status', value: filters.status, onRemove: () => { setFilters(p => ({ ...p, status: 'ALL' })); setCurrentPage(1); } }] : []),
-    ...(filters.fromDate ? [{ label: 'From', value: filters.fromDate, onRemove: () => { setFilters(p => ({ ...p, fromDate: '' })); setCurrentPage(1); } }] : []),
-    ...(filters.toDate ? [{ label: 'To', value: filters.toDate, onRemove: () => { setFilters(p => ({ ...p, toDate: '' })); setCurrentPage(1); } }] : []),
+    ...(filters.search ? [{ label: 'Search', value: `"${filters.search}"`, onRemove: () => { setFilters(p => ({ ...p, search: '' })); } }] : []),
+    ...(filters.priority !== 'ALL' ? [{ label: 'Priority', value: filters.priority, onRemove: () => { setFilters(p => ({ ...p, priority: 'ALL' })); } }] : []),
+    ...(filters.assignedDepartment !== 'ALL' ? [{ label: 'Current Dept', value: filters.assignedDepartment, onRemove: () => { setFilters(p => ({ ...p, assignedDepartment: 'ALL', status: 'ALL' })); } }] : []),
+    ...(isLiveStoppageDrilldown ? [{ label: 'Live Stoppage', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, liveStoppage: undefined })); } }] : []),
+    ...(isTempSolDrilldown ? [{ label: 'Temp Sol Given', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, temporarySolution: undefined })); } }] : []),
+    ...(filters.department !== 'ALL' ? [{ label: 'Dept', value: filters.department, onRemove: () => { setFilters(p => ({ ...p, department: 'ALL' })); } }] : []),
+    ...(filters.client !== 'ALL' ? [{ label: 'Client', value: filters.client, onRemove: () => { setFilters(p => ({ ...p, client: 'ALL' })); } }] : []),
+    ...(filters.module !== 'ALL' ? [{ label: 'Module', value: filters.module, onRemove: () => { setFilters(p => ({ ...p, module: 'ALL' })); } }] : []),
+    ...(filters.status !== 'ALL' ? [{ label: 'Status', value: filters.status, onRemove: () => { setFilters(p => ({ ...p, status: 'ALL' })); } }] : []),
+    ...(filters.fromDate ? [{ label: 'From', value: filters.fromDate, onRemove: () => { setFilters(p => ({ ...p, fromDate: '' })); } }] : []),
+    ...(filters.toDate ? [{ label: 'To', value: filters.toDate, onRemove: () => { setFilters(p => ({ ...p, toDate: '' })); } }] : []),
   ];
 
   return (
@@ -275,7 +341,7 @@ export const AllTicketsPage: React.FC = () => {
         totalCount={sourceTickets.length}
         noun="tickets"
         chips={filterChips}
-        onClearAll={filterChips.length > 0 ? () => { resetFilters(); setCurrentPage(1); } : undefined}
+        onClearAll={filterChips.length > 0 ? () => { resetFilters(); } : undefined}
       />
 
       {/* Search & Export Toolbar (hidden when drilled down from Dashboard Department-wise Tickets) */}
@@ -290,7 +356,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.search}
               onChange={e => {
                 setFilters(prev => ({ ...prev, search: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-11 pl-10 pr-4 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#006B81] transition-all"
             />
@@ -299,7 +364,7 @@ export const AllTicketsPage: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap md:justify-end">
             {hasActiveFilters && (
               <button
-                onClick={() => { resetFilters(); setCurrentPage(1); }}
+                onClick={() => { resetFilters(); }}
                 className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -318,7 +383,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.priority}
               onChange={e => {
                 setFilters(prev => ({ ...prev, priority: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500"
             >
@@ -336,7 +400,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.department}
               onChange={e => {
                 setFilters(prev => ({ ...prev, department: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500"
             >
@@ -354,7 +417,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.status}
               onChange={e => {
                 setFilters(prev => ({ ...prev, status: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
             >
@@ -371,7 +433,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.client}
               onChange={e => {
                 setFilters(prev => ({ ...prev, client: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
             >
@@ -389,7 +450,6 @@ export const AllTicketsPage: React.FC = () => {
               value={filters.module}
               onChange={e => {
                 setFilters(prev => ({ ...prev, module: e.target.value }));
-                setCurrentPage(1);
               }}
               className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
             >
@@ -416,7 +476,6 @@ export const AllTicketsPage: React.FC = () => {
                   }
                   setDateRangeError(null);
                   setFilters(prev => ({ ...prev, fromDate: val }));
-                  setCurrentPage(1);
                 }}
                 className={`min-w-0 w-1/2 h-10 px-2 bg-slate-50 border rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] ${
                   dateRangeError ? 'border-slate-900' : 'border-slate-200'
@@ -435,7 +494,6 @@ export const AllTicketsPage: React.FC = () => {
                   }
                   setDateRangeError(null);
                   setFilters(prev => ({ ...prev, toDate: val }));
-                  setCurrentPage(1);
                 }}
                 className={`min-w-0 w-1/2 h-10 px-2 bg-slate-50 border rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] ${
                   dateRangeError ? 'border-slate-900' : 'border-slate-200'
@@ -454,7 +512,7 @@ export const AllTicketsPage: React.FC = () => {
       {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}
       <div className="flex flex-col lg:flex-row gap-4 items-start">
         {(isTotalTicketsDrilldown || isLiveStoppageDrilldown || isTempSolDrilldown || filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
-          <aside className="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden lg:sticky lg:top-4">
+          <aside className="w-full lg:w-72 shrink-0 bg-white rounded-xl border border-slate-200 overflow-hidden lg:sticky lg:top-4">
             <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
               <div className="flex items-center gap-2 min-w-0">
                 <Users className="w-4 h-4 text-[#006B81] shrink-0" />
@@ -467,7 +525,6 @@ export const AllTicketsPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setFilters(p => ({ ...p, client: 'ALL' }));
-                    setCurrentPage(1);
                   }}
                   className="text-xs font-semibold text-[#006B81] hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                 >
@@ -497,7 +554,6 @@ export const AllTicketsPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setFilters(p => ({ ...p, client: 'ALL' }));
-                  setCurrentPage(1);
                 }}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   filters.client === 'ALL'
@@ -527,8 +583,7 @@ export const AllTicketsPage: React.FC = () => {
                       type="button"
                       key={cm.client}
                       onClick={() => {
-                        setFilters(p => ({ ...p, client: isSelected ? 'ALL' : cm.client }));
-                        setCurrentPage(1);
+                        setFilters(p => ({ ...p, client: cm.client }));
                       }}
                       title={`${cm.client} (${cm.count} tickets • ${cm.percentage}%)`}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
@@ -553,18 +608,63 @@ export const AllTicketsPage: React.FC = () => {
         )}
 
         {/* Main Tickets Table Card */}
-        <div className="flex-1 min-w-0 w-full">
-          {filteredTickets.length > 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden flex flex-col justify-between">
+        <div className="flex-1 min-w-0 w-full space-y-4">
+          {isTotalTicketsDrilldown && (
+            <div className="bg-white rounded-xl border border-slate-200 p-4">
+              <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-100">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="text-base font-bold text-slate-900 truncate">
+                    Aging – {filters.client === 'ALL' ? 'All Clients' : filters.client}
+                  </h2>
+                  <span className="hidden sm:inline text-xs text-slate-500 whitespace-nowrap">(days since Raised Date)</span>
+                </div>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums shrink-0">
+                  {filteredTickets.length} Tickets
+                </span>
+              </div>
+
+              <SupportAgingBarChart
+                buckets={agingSummary.filter(b => b.count > 0 || b.key !== NO_DATE_BUCKET.key)}
+                colors={agingSummary.map(b => b.color)}
+                centerLabel="Tickets"
+                activeLabel={selectedBucketMeta?.label ?? null}
+                cardsGridClassName="grid grid-cols-2 md:grid-cols-4 gap-3"
+                onBucketClick={b => {
+                  if (b.count === 0) return;
+                  setAgingBucket(b.key);
+                }}
+              />
+            </div>
+          )}
+
+          {isTotalTicketsDrilldown && !agingBucket ? (
+            <div className="bg-white rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center gap-1.5">
+              <MousePointerClick className="w-6 h-6 text-[#006B81]" />
+              <p className="text-sm font-semibold text-slate-800">Click an aging box to see its tickets</p>
+              <p className="text-xs text-slate-500">Select a client on the left to see that client's aging.</p>
+            </div>
+          ) : displayTickets.length > 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
-          <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-800">
-                {getAllTicketsTitle(filters)} Register
+                {isTotalTicketsDrilldown && selectedBucketMeta
+                  ? `${filters.client === 'ALL' ? 'All Clients' : filters.client} – ${selectedBucketMeta.label}`
+                  : `${getAllTicketsTitle(filters)} Register`}
               </span>
               <span className="text-xs text-slate-500 font-medium">
-                ({filteredTickets.length} records)
+                ({displayTickets.length} records)
               </span>
+              {isTotalTicketsDrilldown && agingBucket && (
+                <button
+                  type="button"
+                  onClick={() => { setAgingBucket(null); }}
+                  className="text-xs font-semibold text-[#006B81] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  Close <X className="w-3 h-3" />
+                </button>
+              )}
             </div>
 
             {/* Easy Horizontal Scroll Controls */}
@@ -598,6 +698,7 @@ export const AllTicketsPage: React.FC = () => {
 
           <div
             ref={tableContainerRef}
+            onScroll={handleTableScroll}
             className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
           >
             <table className="w-full text-left text-xs border-collapse">
@@ -612,6 +713,9 @@ export const AllTicketsPage: React.FC = () => {
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Ticket Status</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
+                  {isTotalTicketsDrilldown && (
+                    <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>
+                  )}
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Last Updated Date</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Priority</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
@@ -621,8 +725,8 @@ export const AllTicketsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {paginatedTickets.map((t: Ticket, idx: number) => {
-                  const rowSlNo = (currentPage - 1) * pageSize + idx + 1;
+                {visibleTickets.map((t: Ticket, idx: number) => {
+                  const rowSlNo = idx + 1;
                   return (
                     <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                       <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
@@ -652,6 +756,11 @@ export const AllTicketsPage: React.FC = () => {
                       <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                         {t.raisedDateFormatted}
                       </td>
+                      {isTotalTicketsDrilldown && (
+                        <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap font-semibold tabular-nums text-slate-800">
+                          {ticketAgeDays(t) ?? '—'}
+                        </td>
+                      )}
                       <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">
                         {t.lastUpdatedFormatted || '—'}
                       </td>
@@ -683,50 +792,16 @@ export const AllTicketsPage: React.FC = () => {
             </table>
           </div>
 
-          {/* Pagination Bar */}
-          <div className="p-4 border-t border-[#E5ECF6] bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-            <div className="flex items-center gap-2">
-              <span>Rows per page:</span>
-              <select
-                value={pageSize}
-                onChange={e => {
-                  setPageSize(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                className="py-1 px-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-800"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-              <span className="text-slate-400">|</span>
-              <span>
-                Showing {(validCurrentPage - 1) * pageSize + 1}–
-                {Math.min(validCurrentPage * pageSize, filteredTickets.length)} of{' '}
-                {filteredTickets.length} tickets
+          {/* Footer: row count (no page switching) */}
+          <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3 text-xs text-slate-600">
+            <span>
+              Showing <span className="font-semibold text-slate-800 tabular-nums">{displayTickets.length}</span> tickets
+            </span>
+            {visibleTickets.length < displayTickets.length && (
+              <span className="text-slate-500 tabular-nums">
+                Loaded {visibleTickets.length} – scroll down for more
               </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={validCurrentPage === 1}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="font-semibold text-slate-800 px-2">
-                Page {validCurrentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                disabled={validCurrentPage === totalPages}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+            )}
           </div>
         </div>
       ) : (
