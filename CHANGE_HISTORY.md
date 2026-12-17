@@ -76,6 +76,9 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 
 ## Upload → Replace label (17 Dec)
 - Header button shows "Replace As on Date Sheet" / "Replace Escalation Sheet" once a file is loaded; "Upload …" otherwise.
 
+## Collapsed sidebar icons (17 Dec)
+- Escalations icon centred when collapsed (removed conflicting justify-between / w-full); all nav icons use a fixed 40px centred box; Escalations active state uses teal like other items.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
