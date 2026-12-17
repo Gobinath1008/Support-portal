@@ -17,6 +17,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { exportTicketsToExcel } from '../utils/excelExporter';
 import { Ticket } from '../types/ticket';
+import { getAllTicketsTitle } from '../utils/drilldownTitle';
 
 export const AllTicketsPage: React.FC = () => {
   const {
@@ -32,6 +33,7 @@ export const AllTicketsPage: React.FC = () => {
 
   const isLiveStoppageDrilldown = (filters as { liveStoppage?: string }).liveStoppage === 'Yes';
   const isTempSolDrilldown = (filters as { temporarySolution?: string }).temporarySolution === 'Yes';
+  const isTotalTicketsDrilldown = (filters as { totalTicketsDrilldown?: string }).totalTicketsDrilldown === 'Yes';
 
   // When drilling down from Dashboard Department-wise Tickets (assignedDepartment filter),
   // use the active open `tickets` list so counts match Dashboard 100%;
@@ -445,7 +447,7 @@ export const AllTicketsPage: React.FC = () => {
 
       {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}
       <div className="flex flex-col lg:flex-row gap-4 items-start">
-        {(filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
+        {(isTotalTicketsDrilldown || filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
           <aside className="w-full lg:w-72 shrink-0 bg-white rounded-2xl border border-[#E5ECF6] shadow-sm overflow-hidden lg:sticky lg:top-4">
             <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
               <div className="flex items-center gap-2 min-w-0">
@@ -552,7 +554,7 @@ export const AllTicketsPage: React.FC = () => {
           <div className="px-4 py-2.5 bg-slate-50 border-b border-[#E5ECF6] flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-800">
-                All Tickets Register
+                {getAllTicketsTitle(filters)} Register
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
                 ({filteredTickets.length} records)

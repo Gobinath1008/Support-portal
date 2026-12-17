@@ -1,7 +1,7 @@
 # Support Portal – Change History (Claude Code session, Dec 2026)
 
 Reference inputs: `..\referance\` (As on Date Support Status Excel, Region Wise Escalation Points Excel, screenshots).
-Pushed to GitHub `Gobinath1008/Support-portal` → `main`, commit `418398b` (16 Dec 2026).
+Pushed to GitHub `Gobinath1008/Support-portal` → `main`: commit `418398b` (16 Dec 2026), commit `6d7cbec` (17 Dec 2026).
 
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
@@ -47,6 +47,12 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`, commit `418398b` (16 
 
 ## Ticket No readability (17 Dec)
 - Escalation Register, escalation drill-down, and Client-wise Temp Sol Registry: Ticket No no longer monospace (same font as All Tickets).
+
+## Total Tickets client panel (17 Dec)
+- Dashboard Total Tickets click → All Tickets now shows the left Clients panel (count, search, click to filter), same as Escalation. Flag `totalTicketsDrilldown` in filters.
+
+## Drill-down title instead of "All Tickets" (17 Dec)
+- Top header and table title show the Dashboard box that was clicked: Total Tickets / Live Stoppage / Temp Sol Given / Department-wise Tickets (View All) / department name (bar click). Helper `src/utils/drilldownTitle.ts`; filter key `drilldownTitle`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).

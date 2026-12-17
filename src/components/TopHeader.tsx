@@ -6,6 +6,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
+import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { loadEscalationData } from '../utils/escalationParser';
 import { EscalationFileMeta } from '../types/escalation';
 
@@ -20,6 +21,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
     setIsUploadModalOpen,
     goBack,
     canGoBack,
+    filters,
   } = useTickets();
 
   const getPageTitle = () => {
@@ -32,7 +34,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onToggleSidebar }) => {
       case 'escalation-friday':
         return 'Friday Escalations';
       case 'all-tickets':
-        return 'All Tickets';
+        return getAllTicketsTitle(filters);
       case 'daily-reports':
         return 'Daily Reports';
       case 'live-monitoring':

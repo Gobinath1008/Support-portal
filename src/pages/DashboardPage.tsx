@@ -243,7 +243,7 @@ export const DashboardPage: React.FC = () => {
           value={dashboardKpis.totalTickets}
           icon={Ticket}
           onClick={() => {
-            setFilters({ ...INITIAL_FILTERS, status: 'Open' });
+            setFilters({ ...INITIAL_FILTERS, status: 'Open', totalTicketsDrilldown: 'Yes', drilldownTitle: 'Total Tickets' } as typeof INITIAL_FILTERS);
             setActivePage('all-tickets');
           }}
         />
@@ -253,7 +253,7 @@ export const DashboardPage: React.FC = () => {
           value={dashboardKpis.liveStoppage}
           icon={AlertOctagon}
           onClick={() => {
-            setFilters({ ...INITIAL_FILTERS, status: 'ALL', liveStoppage: 'Yes' } as typeof INITIAL_FILTERS);
+            setFilters({ ...INITIAL_FILTERS, status: 'ALL', liveStoppage: 'Yes', drilldownTitle: 'Live Stoppage' } as typeof INITIAL_FILTERS);
             setActivePage('all-tickets');
           }}
         />
@@ -263,7 +263,7 @@ export const DashboardPage: React.FC = () => {
           value={dashboardKpis.tempSolution}
           icon={Wrench}
           onClick={() => {
-            setFilters({ ...INITIAL_FILTERS, status: 'ALL', temporarySolution: 'Yes' } as typeof INITIAL_FILTERS);
+            setFilters({ ...INITIAL_FILTERS, status: 'ALL', temporarySolution: 'Yes', drilldownTitle: 'Temp Sol Given' } as typeof INITIAL_FILTERS);
             setActivePage('all-tickets');
           }}
         />
@@ -343,7 +343,7 @@ export const DashboardPage: React.FC = () => {
             </h2>
             <button
               onClick={() => {
-                setFilters({ ...INITIAL_FILTERS, status: 'Open' });
+                setFilters({ ...INITIAL_FILTERS, status: 'Open', drilldownTitle: 'Department-wise Tickets' } as typeof INITIAL_FILTERS);
                 setActivePage('all-tickets');
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#006B81] hover:text-[#005567] transition-colors cursor-pointer"
