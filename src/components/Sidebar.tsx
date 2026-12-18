@@ -72,12 +72,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         >
           {!collapsed ? (
             <>
-              <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+              {/* Click the company name / logo to refresh the whole site */}
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                title="Refresh"
+                className="flex items-center gap-1.5 min-w-0 overflow-hidden cursor-pointer rounded-md hover:opacity-80 transition-opacity"
+              >
                 <BrandLogo size={28} className="drop-shadow-sm shrink-0" />
                 <span className="font-extrabold text-slate-900 text-[16px] tracking-tight leading-none whitespace-nowrap">
                   Tactive Support
                 </span>
-              </div>
+              </button>
               <button
                 onClick={onToggleCollapse}
                 aria-label="Collapse sidebar"

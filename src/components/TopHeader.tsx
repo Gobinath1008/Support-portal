@@ -153,7 +153,7 @@ export const TopHeader: React.FC = () => {
     <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Back button + title.
           Same style everywhere: MAIN PAGE (bold, uppercase) / sub page (small, light teal).
-          Drill-down: main = page we came from (click to go back), sub = current page. */}
+          Drill-down: main = page we came from, sub = current page; only the Back button goes back. */}
       {(() => {
         const isReview = activePage === 'support-review' && !!supportReviewItem;
         const main = canGoBack ? backLabel : isReview ? 'Support Review' : getPageTitle();
@@ -171,19 +171,9 @@ export const TopHeader: React.FC = () => {
               </button>
             )}
             <h1 className="flex items-baseline gap-2 min-w-0">
-              {canGoBack ? (
-                <button
-                  onClick={goBack}
-                  title={`Back to ${backLabel}`}
-                  className="text-xl font-extrabold text-slate-900 uppercase tracking-wide whitespace-nowrap cursor-pointer hover:text-[#006B81] transition-colors"
-                >
-                  {main}
-                </button>
-              ) : (
-                <span className={`text-xl font-extrabold text-slate-900 uppercase tracking-wide ${sub ? 'whitespace-nowrap' : 'truncate'}`}>
-                  {main}
-                </span>
-              )}
+              <span className={`text-xl font-extrabold text-slate-900 uppercase tracking-wide ${sub ? 'whitespace-nowrap' : 'truncate'}`}>
+                {main}
+              </span>
               {sub && (
                 <>
                   <span className="text-slate-300 text-lg font-light select-none shrink-0" aria-hidden="true">/</span>

@@ -334,6 +334,17 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Changed on request ("neat and simple"): no badges / borders / divider. Plain text row `D 34 | DU 7` (D rose, DU teal, counts dark bold), same size as the Open / Closed row above it. Labels renamed to `Def` / `D.Uptd`, then reverted on request: back to `D` / `DU`. Final (on request): `Def 34 | Dt.Uptd 7`.
 - `tsc` + `npm run build` pass. Pushed in `a533b8d`.
 
+## Header: page name no longer clickable (18 Dec)
+- User: on drill-down pages only the Back button should go back; the "DASHBOARD" page name in the header must not be clickable.
+- `TopHeader.tsx`: main page name is plain text again (no click / hover). Back button unchanged.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Company name in sidebar refreshes the site (18 Dec)
+- User: clicking "Tactive Support" should refresh the whole site.
+- `Sidebar.tsx`: logo + "Tactive Support" (expanded sidebar) is a button → `window.location.reload()` (tooltip "Refresh"). Collapsed sidebar logo still expands the sidebar, as before.
+- Tried a fast refresh without page reload (`refreshPortal()` in TicketContext); reverted on request. Click = `window.location.reload()` again; `TicketContext.tsx` unchanged.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
