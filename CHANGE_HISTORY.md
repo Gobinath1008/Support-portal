@@ -308,6 +308,26 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Follow-up (user: header still has to stay on scroll): `index.css` `body` and `#root` also had `overflow-x: hidden` (body became its own scroll box, so sticky still failed) → `overflow-x: clip`. `html` keeps `hidden` (that applies to the browser window).
 - Revert: change the two `overflow-x-clip` back to `overflow-x-hidden`, and `body` / `#root` back to `overflow-x: hidden` in `index.css`.
 
+## Header sheet chip shows upload time (18 Dec)
+- User: show when the sheet was uploaded in the header sheet details.
+- `TopHeader.tsx`: chip now reads `<file name> • Today 10:00 AM` (record count removed on request) / `Yesterday 10:00 AM` / older uploads date only `16 Dec 2026` (from the file's `uploadedAt`; Escalation pages use their own file's time). Hidden if no time is stored.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Header: one breadcrumb style + new Back button for the whole app (18 Dec)
+- User: when going from Dashboard into another page, make the header page name / sub heading / Back button more professional and effective, for the whole application.
+- `TopHeader.tsx`:
+  - Back button: square 32px bordered button with ‹ icon (light-teal hover, tooltip "Back to <page> (Alt + ←)"). Old text button "‹ Dashboard /" removed.
+  - Title: same style as Support Review everywhere: `MAIN PAGE` (bold, uppercase) `/` sub page (small, light teal). On drill-down pages main = the page you came from (click it to go back), sub = current page (e.g. `DASHBOARD / Total Tickets`). Root pages show only the main title. Support Review still `SUPPORT REVIEW / <screen>`.
+- Back logic (history, Alt+←, mouse back) unchanged. `tsc` + `npm run build` pass. Not pushed yet.
+
+## Yesterday Tickets card: Open/Closed moved up + Defect / Data Update counts (18 Dec)
+- User: move Open/Closed a little up and show Defect and Data Update counts in the Yesterday Tickets card too.
+- `ticketMetrics.ts`: new `yesterdayDefect` (5-nature Defect group) and `yesterdayDataUpdate` in `DashboardKpis`; `isDefectNature` / `natureKey` moved here (exported) from `DashboardPage.tsx`, which now imports it (Top 5 IOP / Previous Week unchanged).
+- `KpiCard.tsx`: optional `topContent` (shown right under the title).
+- `DashboardPage.tsx` Yesterday Tickets card: Open / Closed chips under the title; next to the number: Defect (rose) and Data Update (teal) chips.
+- Alignment fix (user screenshot: Yesterday number sat higher than the other cards): the 4 chips are now one 2 x 2 grid next to the number: Open (amber), Closed (green), Defect (rose), Data Update (teal), label left / count right. `topContent` no longer used here. Then on request: labels shortened to D (Defect) / DU (Data Update) with full name on hover; chips smaller (10px) and only as wide as their text (no stretched gap). Then: Open / Closed shown differently from D / DU: plain text with amber / green dot (status row), thin line, then D / DU coloured chips (nature row), right-aligned. `KpiCard.tsx` value row `items-baseline` → `items-end`, so every card's number sits on the same bottom line.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

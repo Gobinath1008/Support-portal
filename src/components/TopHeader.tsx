@@ -125,6 +125,22 @@ export const TopHeader: React.FC = () => {
     ? escalationMeta
     : fileMeta;
 
+  // When the sheet was uploaded
+  const uploadedAtText = (() => {
+    const raw = activePillMeta?.uploadedAt;
+    if (!raw) return '';
+    const d = raw instanceof Date ? raw : new Date(raw);
+    if (isNaN(d.getTime())) return '';
+    // Today 10:00 AM / Yesterday 10:00 AM / older: date only (16 Dec 2026)
+    const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const dayDiff = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+    const time = d
+      .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    if (dayDiff === 0) return `Today ${time}`;
+    if (dayDiff === 1) return `Yesterday ${time}`;
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  })();
+
   const handleUploadClick = () => {
     if (isEscalationPage) {
       window.dispatchEvent(new CustomEvent('open-escalation-upload'));
@@ -135,38 +151,51 @@ export const TopHeader: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
-      {/* Left: Hamburger, Back Button & Title */}
-      <div className="flex items-center gap-2 min-w-0">
-        {canGoBack && (
-          <>
-            <button
-              onClick={goBack}
-              title={`Back to ${backLabel} (Alt + ←)`}
-              aria-label={`Back to ${backLabel}`}
-              className="group inline-flex items-center gap-1 h-8 pl-1.5 pr-2.5 rounded-md text-sm font-medium text-slate-500 transition-colors cursor-pointer shrink-0 hover:bg-slate-100 hover:text-[#006B81] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40"
-            >
-              <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-              <span className="hidden sm:inline whitespace-nowrap">{backLabel}</span>
-            </button>
-            <span className="text-slate-300 text-lg font-light select-none shrink-0" aria-hidden="true">/</span>
-          </>
-        )}
-
-        {activePage === 'support-review' && supportReviewItem ? (
-          // Support Review: main title, then "/ <screen>" smaller and lighter on the same line
-          <h1 className="flex items-baseline gap-2 min-w-0">
-            <span className="text-xl font-extrabold text-slate-900 uppercase tracking-wide whitespace-nowrap">
-              Support Review
-            </span>
-            <span className="text-slate-300 text-lg font-light select-none" aria-hidden="true">/</span>
-            <span className="text-sm font-semibold text-[#006B81]/70 truncate">{supportReviewItem.label}</span>
-          </h1>
-        ) : (
-          <h1 className="text-xl font-extrabold text-slate-900 uppercase tracking-wide truncate">
-            {getPageTitle()}
-          </h1>
-        )}
-      </div>
+      {/* Left: Back button + title.
+          Same style everywhere: MAIN PAGE (bold, uppercase) / sub page (small, light teal).
+          Drill-down: main = page we came from (click to go back), sub = current page. */}
+      {(() => {
+        const isReview = activePage === 'support-review' && !!supportReviewItem;
+        const main = canGoBack ? backLabel : isReview ? 'Support Review' : getPageTitle();
+        const sub = canGoBack ? getPageTitle() : isReview ? supportReviewItem!.label : '';
+        return (
+          <div className="flex items-center gap-3 min-w-0">
+            {canGoBack && (
+              <button
+                onClick={goBack}
+                title={`Back to ${backLabel} (Alt + ←)`}
+                aria-label={`Back to ${backLabel}`}
+                className="group h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors cursor-pointer shrink-0 hover:border-[#006B81]/40 hover:bg-[#E6F3F6] hover:text-[#006B81] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40"
+              >
+                <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+              </button>
+            )}
+            <h1 className="flex items-baseline gap-2 min-w-0">
+              {canGoBack ? (
+                <button
+                  onClick={goBack}
+                  title={`Back to ${backLabel}`}
+                  className="text-xl font-extrabold text-slate-900 uppercase tracking-wide whitespace-nowrap cursor-pointer hover:text-[#006B81] transition-colors"
+                >
+                  {main}
+                </button>
+              ) : (
+                <span className={`text-xl font-extrabold text-slate-900 uppercase tracking-wide ${sub ? 'whitespace-nowrap' : 'truncate'}`}>
+                  {main}
+                </span>
+              )}
+              {sub && (
+                <>
+                  <span className="text-slate-300 text-lg font-light select-none shrink-0" aria-hidden="true">/</span>
+                  <span className="text-sm font-semibold text-[#006B81]/70 truncate" title={sub}>
+                    {sub}
+                  </span>
+                </>
+              )}
+            </h1>
+          </div>
+        );
+      })()}
 
       {/* Right: File Pill + Upload Button */}
       <div className="flex items-center gap-2.5 shrink-0">
@@ -176,8 +205,14 @@ export const TopHeader: React.FC = () => {
             <span className="font-medium max-w-[200px] truncate" title={activePillMeta.fileName}>
               {activePillMeta.fileName}
             </span>
-            <span className="text-slate-400">•</span>
-            <span className="text-slate-500 tabular-nums">{activePillMeta.recordCount.toLocaleString()}</span>
+            {uploadedAtText && (
+              <>
+                <span className="text-slate-400">•</span>
+                <span className="text-slate-500 whitespace-nowrap" title="Uploaded">
+                  {uploadedAtText}
+                </span>
+              </>
+            )}
           </div>
         )}
 

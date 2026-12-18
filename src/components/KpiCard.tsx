@@ -7,6 +7,7 @@ interface KpiCardProps {
   icon: LucideIcon;
   onClick?: () => void;
   rightContent?: React.ReactNode;
+  topContent?: React.ReactNode;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   icon: Icon,
   onClick,
   rightContent,
+  topContent,
   className = '',
 }) => {
   return (
@@ -34,7 +36,9 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+      {topContent && <div className="mt-1.5">{topContent}</div>}
+
+      <div className="mt-3 flex items-end justify-between gap-2 flex-wrap">
         <div className="text-2xl font-bold text-slate-900 tracking-tight leading-none tabular-nums">
           {typeof value === 'number' ? value.toLocaleString() : value}
         </div>

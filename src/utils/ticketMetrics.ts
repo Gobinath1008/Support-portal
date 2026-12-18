@@ -91,8 +91,23 @@ export interface DashboardKpis {
   yesterdayTickets: number;
   yesterdayOpen: number;
   yesterdayClosed: number;
+  yesterdayDefect: number;
+  yesterdayDataUpdate: number;
   overdue: number;
 }
+
+// Defect group (same as Daily Basis sheet / Support Review):
+// Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points
+const DEFECT_NATURES = new Set([
+  'defect',
+  'logical',
+  'performance',
+  'missed during test execution',
+  'due to impact of solved points',
+]);
+export const natureKey = (t: Ticket): string =>
+  String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const isDefectNature = (t: Ticket): boolean => DEFECT_NATURES.has(natureKey(t));
 
 export function computeDashboardKpis(
   tickets: Ticket[],
@@ -118,6 +133,8 @@ export function computeDashboardKpis(
     return s === 'closed' || s === 'close';
   }).length;
   const yesterdayOpen = yesterdayTickets - yesterdayClosed;
+  const yesterdayDefect = yesterdayMatches.filter(isDefectNature).length;
+  const yesterdayDataUpdate = yesterdayMatches.filter(t => natureKey(t) === 'data update').length;
 
   // Set of unique ticket numbers that are overdue
   const overdueTicketNumbers = new Set<string>();
@@ -132,6 +149,8 @@ export function computeDashboardKpis(
     yesterdayTickets,
     yesterdayOpen,
     yesterdayClosed,
+    yesterdayDefect,
+    yesterdayDataUpdate,
     overdue: overdueTicketNumbers.size,
   };
 }

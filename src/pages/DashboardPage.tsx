@@ -16,23 +16,12 @@ import {
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import type { Ticket as TicketT } from '../types/ticket';
+import { isDefectNature } from '../utils/ticketMetrics';
 import { KpiCard } from '../components/KpiCard';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
 import { computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
-
-// Defect group (same as Daily Basis sheet / Support Review):
-// Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points
-const DEFECT_NATURES = new Set([
-  'defect',
-  'logical',
-  'performance',
-  'missed during test execution',
-  'due to impact of solved points',
-]);
-const isDefectNature = (t: TicketT) =>
-  DEFECT_NATURES.has(String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().replace(/\s+/g, ' ').trim());
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -292,13 +281,29 @@ export const DashboardPage: React.FC = () => {
           icon={CalendarDays}
           onClick={() => setActivePage('daily-reports')}
           rightContent={
-            <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums">
-              <span className="px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81]">
-                Open: {dashboardKpis.yesterdayOpen}
-              </span>
-              <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white">
-                Closed: {dashboardKpis.yesterdayClosed}
-              </span>
+            // Status (Open / Closed) as dot labels, Nature (D / DU) as chips: two different looks
+            <div className="flex flex-col items-end gap-1 text-[10px] font-semibold tabular-nums leading-tight">
+              <div className="flex items-center gap-2.5 text-slate-600">
+                <span title="Open" className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  Open <span className="font-bold text-slate-900">{dashboardKpis.yesterdayOpen}</span>
+                </span>
+                <span title="Closed" className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Closed <span className="font-bold text-slate-900">{dashboardKpis.yesterdayClosed}</span>
+                </span>
+              </div>
+              <div className="flex items-center gap-1 pt-1 border-t border-slate-100">
+                <span
+                  title="Defect (Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points)"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700"
+                >
+                  D <span className="font-bold">{dashboardKpis.yesterdayDefect}</span>
+                </span>
+                <span title="Data Update" className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81]">
+                  DU <span className="font-bold">{dashboardKpis.yesterdayDataUpdate}</span>
+                </span>
+              </div>
             </div>
           }
         />
