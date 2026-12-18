@@ -5,7 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
-- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads), `8ec5779` (sidebar sub-menus closed on load), `c2bbeb8` (Additional Slides: one empty slide, example placeholders), `3266a54` (Tickets In + Overdue: aging-style donut/boxes, client panel, Def / Dt.Uptd rows)
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads), `8ec5779` (sidebar sub-menus closed on load), `c2bbeb8` (Additional Slides: one empty slide, example placeholders), `3266a54` (Tickets In + Overdue: aging-style donut/boxes, client panel, Def / Dt.Uptd rows), `b8cee33` (donut total click, Open / Closed + search icon + Clear on all ticket tables, Quick Scroll removed)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -414,14 +414,14 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `SupportAgingBarChart.tsx`: optional `onCenterClick` / `centerActive`; when given, the donut total is a round button (hover tint, tooltip "Click to see all n tickets", teal ring when chosen). Other pages pass nothing, so they look the same.
 - `TicketListPage.tsx`: centre click selects 'ALL' = every day in the week range for the chosen client (same count as the circle); toolbar "<title> – All dates", Clear works as before; hint text mentions the circle.
 - `OverdueTicketsPage.tsx`: same, centre click shows all overdue of the tab for the chosen client; toolbar "<Dev|QA> Overdue – All".
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `b8cee33`.
 
 ## Open / Closed count above the ticket table (18 Dec)
 - User: above the table's column names, show how many of the selected tickets are closed and how many open.
 - New `components/OpenClosedCounts.tsx`: "• Open n  • Closed n" (amber / green dots, same look and rule as the Dashboard Yesterday card: Closed = Status "Closed"/"Close", Open = the rest).
 - Shown in the table toolbar after "(n records)" in `TicketListPage.tsx` (all drill-down lists opened from Dashboard cards, incl. Tickets In) and `OverdueTicketsPage.tsx`; counts follow the shown rows (client / box / Def / Dt.Uptd / search).
 - Also on request: Daily Reports table (opened from the Dashboard Yesterday Tickets card) shows the same Open / Closed after "(n records)", following the shown rows (date / status / search filters).
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `b8cee33`.
 
 ## Whole app: Open / Closed on every ticket table, Quick Scroll removed (18 Dec)
 - User: every table with ticket details should show Closed and Open counts above it; remove Quick Scroll everywhere.
@@ -430,7 +430,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Dashboard month-wise module tables are counts, not ticket lists: unchanged.
 - Then (user screenshot): Total Tickets aging table button "Close ×" renamed to "× Clear", same grey style as the Clear on Tickets In / Overdue (still goes back to the aging boxes).
 - Then (user: on tables without a search box, put Clear at the top right above the table): in Total Tickets (aging) and Overdue the Clear button moved to the right end of the table toolbar (where Quick Scroll was), as a small white bordered button. Tickets In keeps Clear on the left because its right side has the search box.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `b8cee33`.
 
 ## Whole app: search icon top-left + Clear top-right on every ticket table (18 Dec)
 - User: on every table, Clear at the top right (like Total Tickets / Overdue); search as a simple icon at the table's top left, open it only when needed.
@@ -438,7 +438,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Applied to the table toolbar of: Tickets list (Previous Week etc.; the right-side search box removed), Total Tickets / All Tickets (big search box in the filter card removed, same `filters.search`), Overdue (new search), Daily Reports (new search), Live Monitoring ("Quick search" box removed from filters, same state), Target Date Management (search box removed from the filter bar, grid 7 → 5 cols), Temp Sol Registry (search box removed from the page header, same matching), Escalation Dashboard main register (uses the existing unused `searchQuery`) and its Target Date popup table (search box replaced; Open / Closed added there too).
 - Clear resets that table's search + its selections/filters: Tickets list (search, day, nature), All Tickets (search, aging box), Overdue (search, box, nature), Daily Reports (search, status, client), Live Monitoring (all its filters), Target Date (all its filters), Temp Sol (search, client), Escalation (search, region, priority, team, client, dept, target-date toggles), Escalation popup (search).
 - Tables stay visible with a "No tickets match your search." row when the search finds nothing, so the search can be changed / cleared.
-- Client-name search boxes in the client side panels unchanged. `tsc` + `npm run build` pass; toolbar look checked with a static render. Not pushed yet.
+- Client-name search boxes in the client side panels unchanged. `tsc` + `npm run build` pass; toolbar look checked with a static render. Pushed in `b8cee33`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
