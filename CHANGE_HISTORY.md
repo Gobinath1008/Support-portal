@@ -5,7 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
-- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site)
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -355,7 +355,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
   - Expanded sidebar: company name click still reloads the site.
 - `TopHeader.tsx`: header slightly translucent + soft shadow; file chip light grey (h-8) with a thin divider before the upload time; upload button same height (h-8). Title / Back button unchanged.
 - Second pass (user asked again for a more professional look): active page = solid teal with white text + soft shadow (left bar removed); open Escalations / Support Review group header shows teal text, the open sub-item has a light-teal fill + teal mark on the tree line; sidebar background white → very light grey fade, brand area white. Header file chip: small green "loaded" dot on the sheet icon.
-- Checked in headless Edge (screenshot). `tsc` + `npm run build` pass. Not pushed yet.
+- Checked in headless Edge (screenshot). `tsc` + `npm run build` pass. Pushed in `0ba0b10`.
 - Revert: `git checkout <last pushed commit> -- src/components/Sidebar.tsx src/components/TopHeader.tsx`.
 
 ## Table column headers no longer cover the page header on scroll (18 Dec)
@@ -363,7 +363,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Cause: page header and table headers were both `z-20`; the table comes later in the page so it painted over the header (visible since the header became sticky).
 - Fix: `TopHeader.tsx` header `z-20` → `z-40` (all pages). `Sidebar.tsx` `z-30` → `z-[45]` so the hover-opened sidebar still shows over the header; modals / drawers stay on top (`z-50`).
 - Client side panels (`ClientSidePanel.tsx`, `AllTicketsPage.tsx`, `EscalationDashboardPage.tsx`, `TempSolRegistryPage.tsx`) `lg:sticky lg:top-4` → `lg:top-[72px]` so they stop just under the header instead of behind it.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `0ba0b10`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
