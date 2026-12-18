@@ -5,7 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
-- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures)
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -269,7 +269,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Sidebar: Support Review shown as a separate section (18 Dec)
 - User: Support Review opens a different dashboard, so show it separately in the main sidebar; no Support Review logic change.
 - `Sidebar.tsx` only: divider line + "REVIEW DASHBOARD" heading above it; button is a teal tinted box (solid teal when active) with an ↗ icon; collapsed sidebar shows the divider + boxed icon. Click still opens Support Review the same way.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 - Revert: restore the old plain "5. Support Review" button in `Sidebar.tsx` and remove the `ArrowUpRight` import.
 
 ## Support Review opens inside the main portal header / sidebar (18 Dec)
@@ -277,7 +277,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `App.tsx`: Support Review is now a normal page case (`<SupportReviewApp embedded />`) inside the main layout (main sidebar + TopHeader stay).
 - `SupportReviewApp.jsx`: new `embedded` mode: Support Review's own sidebar/header are hidden; a top card shows "Support Review", file name / uploaded time, and the 9 screens as tabs (same green tick + report badge). Pages, filters and counts unchanged. Old full-screen layout is still in the file (used when `embedded` is false).
 - `SupportReviewApp.d.ts`: `embedded?: boolean`.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 - Revert: in `App.tsx` put back the early `if (activePage === 'support-review') return <SupportReviewApp onBack=... />` and remove the `case 'support-review'`.
 
 ## Support Review screens in the main sidebar (sub-menu) (18 Dec)
@@ -286,25 +286,25 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `Sidebar.tsx`: "REVIEW DASHBOARD" section → "Support Review" expandable (like Escalations) with the 9 screens as sub-items; click opens Support Review on that screen and scrolls to top. Replaces the boxed ↗ button from the earlier change today.
 - `SupportReviewApp.jsx` embedded mode: tabs removed; small title bar "Support Review / <screen name>" + Excel Loaded / file name / time. Not-embedded layout uses a local tab as before.
 - Green tick / report n/10 badge are no longer shown next to the screen names (were in the tabs); report readiness still shown on the Download Report page.
-- No page / filter / count logic changed. `tsc` + `npm run build` pass. Not pushed yet.
+- No page / filter / count logic changed. `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 
 ## Support Review title in the main header only (18 Dec)
 - User (screenshot of the main header): show "Support Review / <screen>" up in the main header like other pages; remove the second bar below it.
 - `TopHeader.tsx`: page title for `support-review` = `Support Review / <current screen>` (from `navStore`). Sheet details = the main header's As On file chip (same file Support Review uses).
 - `SupportReviewApp.jsx` embedded mode: removed the "Support Review / screen + Excel Loaded / file / time" bar; page content starts directly.
-- No logic change. `tsc` + `npm run build` pass. Not pushed yet.
+- No logic change. `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 
 ## Support Review header title styled (18 Dec)
 - User: make the "Support Review / <screen>" header title look more professional.
 - `TopHeader.tsx` (support-review page only): screen icon in a light-teal box + two lines: small teal "SUPPORT REVIEW" label, below it the screen name (bold, normal case). Other pages unchanged.
 - Changed on request: one line instead: "SUPPORT REVIEW" (same style as other page titles) / screen name in small, light teal (`text-sm`, `#006B81` at 70%). Icon box and two-line layout removed.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 
 ## Header stays fixed while scrolling (18 Dec)
 - User: keep the header constant while scrolling.
 - Cause: TopHeader already had `sticky top-0`, but two parent wrappers in `App.tsx` had `overflow-x-hidden`, which stops sticky from working.
 - Fix: `App.tsx` lines 68 and 77 `overflow-x-hidden` → `overflow-x-clip` (still no sideways scroll, header now sticks). All pages.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `e26ba5e`.
 - Follow-up (user: header still has to stay on scroll): `index.css` `body` and `#root` also had `overflow-x: hidden` (body became its own scroll box, so sticky still failed) → `overflow-x: clip`. `html` keeps `hidden` (that applies to the browser window).
 - Revert: change the two `overflow-x-clip` back to `overflow-x-hidden`, and `body` / `#root` back to `overflow-x: hidden` in `index.css`.
 
