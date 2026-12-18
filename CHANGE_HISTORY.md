@@ -371,6 +371,13 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `tsc` + `npm run build` pass. Pushed in `8ec5779`.
 - Revert: set both back to `useState<boolean>(true)`.
 
+## Additional Slides: one empty slide by default, old text only as light examples (18 Dec)
+- User: Additional Slides should start with just one slide (add more if needed), same design in the downloaded PPT; the title / detail text should only be light example text, not default values.
+- `DashboardContext.jsx`: default = one empty slide (was 3 filled slides). Old 3 texts kept as `getMeetingSlideExamples()`. Saved slides that are still the untouched old default text are dropped on load (edited ones are kept). Removing the last slide leaves one empty slide.
+- `MeetingSlidesPage.jsx`: title / content boxes show the old texts as grey placeholders ("e.g. …", cycling per slide); "Restore defaults" button removed; help text updated.
+- PPT: no change needed. Meeting slides already use the report slides' background, title font / size / colour, position and slide number; empty slides are skipped. The PPT has no animations (pptxgenjs cannot add them).
+- `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

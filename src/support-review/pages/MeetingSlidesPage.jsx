@@ -1,6 +1,8 @@
 import React from 'react';
-import { Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { useDashboard } from '../context/DashboardContext';
+import { Plus, Trash2 } from 'lucide-react';
+import { useDashboard, getMeetingSlideExamples } from '../context/DashboardContext';
+
+const EXAMPLES = getMeetingSlideExamples();
 
 export default function MeetingSlidesPage() {
   const {
@@ -8,14 +10,7 @@ export default function MeetingSlidesPage() {
     updateMeetingSlide,
     addMeetingSlide,
     removeMeetingSlide,
-    resetMeetingSlides,
   } = useDashboard();
-
-  const handleReset = () => {
-    if (window.confirm('Restore the original text for slides 9–11? Custom slides will be removed.')) {
-      resetMeetingSlides();
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -23,19 +18,11 @@ export default function MeetingSlidesPage() {
         <div>
           <h2 className="text-lg font-bold text-slate-900">Additional Slides</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Edit the meeting update slides. Changes save automatically in this browser and are included
-            after the six report slides in the PPT.
+            Add meeting update slides if needed. Changes save automatically in this browser. Filled slides are
+            added after the report slides in the PPT, in the same design. Empty slides are skipped.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <RotateCcw className="w-4 h-4" />
-            Restore defaults
-          </button>
           <button
             type="button"
             onClick={addMeetingSlide}
@@ -48,18 +35,20 @@ export default function MeetingSlidesPage() {
       </div>
 
       <div className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-        Slide titles and text are editable. Use blank lines to separate paragraphs; added slides are
-        included in the exported PPT in the order shown here.
+        The grey text in the boxes is only an example. Use a blank line to start a new bullet point.
+        Use <strong>Add slide</strong> for more slides; they go into the PPT in the order shown here.
       </div>
 
       {meetingSlides.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <h3 className="text-base font-semibold text-slate-900">No Meeting Slides</h3>
-          <p className="mt-1 text-sm text-slate-500">Add a slide or restore the original slides 9–11.</p>
+          <p className="mt-1 text-sm text-slate-500">Use Add slide to add one.</p>
         </div>
       ) : (
         <div className="space-y-4">
-          {meetingSlides.map((slide, index) => (
+          {meetingSlides.map((slide, index) => {
+            const example = EXAMPLES[index % EXAMPLES.length];
+            return (
             <section
               key={slide.id}
               className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4"
@@ -89,8 +78,8 @@ export default function MeetingSlidesPage() {
                   type="text"
                   value={slide.title}
                   onChange={(event) => updateMeetingSlide(slide.id, { title: event.target.value })}
-                  placeholder="Enter slide title"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#006B81] focus:outline-none focus:ring-2 focus:ring-[#006B81]/20"
+                  placeholder={`e.g. ${example.title}`}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#006B81] focus:outline-none focus:ring-2 focus:ring-[#006B81]/20"
                 />
               </div>
 
@@ -105,13 +94,14 @@ export default function MeetingSlidesPage() {
                   id={`meeting-slide-content-${slide.id}`}
                   value={slide.content}
                   onChange={(event) => updateMeetingSlide(slide.id, { content: event.target.value })}
-                  placeholder="Enter the slide text. Separate paragraphs with a blank line."
+                  placeholder={`e.g. ${example.content}`}
                   rows={7}
-                  className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm leading-6 text-slate-900 focus:border-[#006B81] focus:outline-none focus:ring-2 focus:ring-[#006B81]/20"
+                  className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:border-[#006B81] focus:outline-none focus:ring-2 focus:ring-[#006B81]/20"
                 />
               </div>
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

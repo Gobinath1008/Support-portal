@@ -11,7 +11,8 @@ import {
 const SUPPORT_REVIEW_FILTERS_KEY = 'tactive_support_review_filters_v1';
 const SUPPORT_REVIEW_MEETING_SLIDES_KEY = 'tactive_support_review_meeting_slides_v1';
 
-function createDefaultMeetingSlides() {
+// Old default slides: now only shown as light example text (placeholders) on the Additional Slides page
+export function getMeetingSlideExamples() {
   return [
     {
       id: 'ai-analysis',
@@ -34,6 +35,24 @@ function createDefaultMeetingSlides() {
   ];
 }
 
+function newBlankMeetingSlide() {
+  return { id: `meeting-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: '', content: '' };
+}
+
+// Default: one empty slide; more can be added
+function createDefaultMeetingSlides() {
+  return [newBlankMeetingSlide()];
+}
+
+// Saved slides that are still the untouched old default text are dropped (they were examples)
+function dropUntouchedOldDefaults(slides) {
+  const examples = getMeetingSlideExamples();
+  const kept = slides.filter(
+    (slide) => !examples.some((ex) => ex.id === slide.id && ex.title === slide.title && ex.content === slide.content)
+  );
+  return kept.length > 0 ? kept : createDefaultMeetingSlides();
+}
+
 function loadSupportReviewMeetingSlides() {
   try {
     const raw = localStorage.getItem(SUPPORT_REVIEW_MEETING_SLIDES_KEY);
@@ -53,7 +72,7 @@ function loadSupportReviewMeetingSlides() {
       throw new Error('Saved meeting slides have an invalid format.');
     }
 
-    return parsed;
+    return dropUntouchedOldDefaults(parsed);
   } catch (err) {
     console.warn('[SupportReview] Could not load meeting slides:', err);
     return createDefaultMeetingSlides();
@@ -183,12 +202,15 @@ export function DashboardProvider({ children }) {
   }, []);
 
   const addMeetingSlide = useCallback(() => {
-    const id = `meeting-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    setMeetingSlides((prev) => [...prev, { id, title: '', content: '' }]);
+    setMeetingSlides((prev) => [...prev, newBlankMeetingSlide()]);
   }, []);
 
+  // Always keep at least one (empty) slide on the page
   const removeMeetingSlide = useCallback((slideId) => {
-    setMeetingSlides((prev) => prev.filter((slide) => slide.id !== slideId));
+    setMeetingSlides((prev) => {
+      const next = prev.filter((slide) => slide.id !== slideId);
+      return next.length > 0 ? next : createDefaultMeetingSlides();
+    });
   }, []);
 
   const resetMeetingSlides = useCallback(() => {
