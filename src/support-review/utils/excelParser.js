@@ -452,6 +452,102 @@ function buildPage5ActionPlan(workbook, pointsRows) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// "As On Date Support Status" workbook: ticket data lives in the
+// "Support Analysis" sheet (no Points / Sheet2 / Sheet4 / Sheet11).
+// Columns are mapped to the same record shape the Points sheet produces.
+// ---------------------------------------------------------------------------
+function findSheet(workbook, name) {
+  return workbook.SheetNames.find((n) => n.toLowerCase().trim() === name.toLowerCase());
+}
+
+// 2026 -> '26'; 1900 / blank / 0 (not released yet) -> ''
+function toShortYear(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s || s === '0' || s === '1900') return '';
+  if (/^\d{4}$/.test(s)) return s.slice(2);
+  return s;
+}
+
+// Support Analysis has more Nature values than the Daily Basis (Points) sheet.
+// Group them the same way the Daily Basis sheet does, so the counts match.
+const NATURE_GROUP = {
+  logical: 'Defect',
+  performance: 'Defect',
+  'missed during test execution': 'Defect',
+  'due to impact of solved points': 'Defect',
+  'uta new requirement': 'Change Request',
+  'uta change request': 'Change Request',
+};
+
+export function groupNature(raw) {
+  const s = String(raw ?? '').trim();
+  const key = s.toLowerCase().replace(/\s+/g, ' ');
+  return NATURE_GROUP[key] || s;
+}
+
+function buildRecordsFromSupportAnalysis(workbook, saSheetName) {
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets[saSheetName], { defval: '' });
+
+  // Temp Sol status per ticket from "Tickets Details" -> Temp Sol Given (Yes / No)
+  const tempSolLookup = new Map();
+  const tdName = findSheet(workbook, 'tickets details');
+  if (tdName) {
+    const tdRows = XLSX.utils.sheet_to_json(workbook.Sheets[tdName], { defval: '' });
+    for (const r of tdRows) {
+      const tno = String(r['Ticket No'] ?? '').trim();
+      const sol = String(r['Temp Sol Given'] ?? '').trim().toLowerCase();
+      if (!tno || !sol) continue;
+      tempSolLookup.set(tno, sol.startsWith('yes') ? 'given' : 'pending');
+    }
+  }
+
+  const records = [];
+  for (const r of rows) {
+    const tno = String(r['Ticket No'] ?? '').trim();
+    const y = toShortYear(r['Raised Year']);
+    const m = normalizeMonthCode(r['Raised Month']);
+    const ry = toShortYear(r['Rel Year']);
+    const rm = ry ? normalizeMonthCode(r['Release Month']) : '';
+    if (!tno && !y && !m) continue;
+
+    const releasedRaw = r['Released Date'];
+    const hasRelease = releasedRaw !== '' && releasedRaw !== null && releasedRaw !== undefined;
+    const tempSolCol = String(r['Temp Solution'] ?? '').trim();
+    const saTempGiven = String(r['Temp Sol Given'] ?? '').trim().toLowerCase();
+
+    let tempSol = tno ? tempSolLookup.get(tno) || null : null;
+    if (!tempSol && (tempSolCol.toLowerCase() === 'yes' || saTempGiven.startsWith('y'))) {
+      tempSol = 'given';
+    }
+
+    records.push({
+      tno,
+      y,
+      m,
+      // 'Raised Date' = full date, 'Raise Date' = day of month
+      d: parseDateToISO(r['Raised Date'], y, m, r['Raise Date']),
+      ry,
+      rm,
+      rd: hasRelease ? parseDateToISO(releasedRaw, ry, rm, r['Release Date']) : '',
+      mod: String(r['Module'] ?? '').trim(),
+      iop: String(r['IOP Code'] ?? '').trim(),
+      nat: groupNature(r['Nature']),
+      st: String(r['Status'] ?? '').trim(),
+      ts: String(r['Ticket Status'] ?? '').trim(),
+      // No "Rel Status" column here; Current Dep (Support Pending, QA Pending...) is the closest
+      rs: String(r['Current Dep'] ?? '').trim(),
+      rel: hasRelease ? String(releasedRaw).trim() : '',
+      ls: String(r['Live Stoppage'] ?? '').trim(),
+      act: String(r['Action'] ?? '').trim(),
+      tempSolutionCol: tempSolCol,
+      cl: String(r['Client'] ?? '').trim(),
+      tempSol,
+    });
+  }
+  return records;
+}
+
 export async function parseExcelFile(file) {
   const ext = file.name.split('.').pop()?.toLowerCase();
   if (!['xlsx', 'xls'].includes(ext)) {
@@ -460,12 +556,41 @@ export async function parseExcelFile(file) {
 
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
+  return parseSupportReviewWorkbook(workbook, { name: file.name, size: file.size });
+}
 
+// Build Support Review data from a workbook that is already read
+// (used by the main Dashboard upload, so the file is read only once).
+export function parseSupportReviewWorkbook(workbook, file) {
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     throw new Error('The uploaded Excel file contains no worksheets.');
   }
 
   const warnings = [];
+
+  // As On Date workbook: use the Support Analysis sheet (only when there is no Points sheet)
+  const saSheetName = findSheet(workbook, 'support analysis');
+  if (saSheetName && !findSheet(workbook, 'points')) {
+    const records = buildRecordsFromSupportAnalysis(workbook, saSheetName);
+    if (records.length === 0) {
+      throw new Error('The Support Analysis sheet has no ticket rows.');
+    }
+    if (!findSheet(workbook, 'tickets details')) {
+      warnings.push('Tickets Details sheet not found; Temp Sol status is taken from Support Analysis only.');
+    }
+    return {
+      fileName: file.name,
+      fileSize: file.size,
+      uploadedAt: new Date().toISOString(),
+      sheetNames: workbook.SheetNames,
+      sourceSheet: saSheetName,
+      warnings,
+      records,
+      page3: { summary: null, kpis: null, releaseStatus: null, tempSolution: null },
+      page4: { summary: null, kpis: null },
+      page5: buildPage5ActionPlan(workbook, null),
+    };
+  }
 
   // 1. Parse Page 3 Defect Summary (prefer Sheet2, else scan for FA/BD/PI/PM)
   let page3Pivot = null;

@@ -227,6 +227,44 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Checked with a side-by-side render of both tables: same row height, font size and weight.
 - Pushed in `025ce7b`.
 
+## Support Review reads the As On file (Support Analysis sheet) (18 Dec)
+- Support Review upload now accepts the "As on Date Support Status" workbook. If the file has a `Support Analysis` sheet and no `Points` sheet, ticket records are built from Support Analysis (old Points/Sheet2/Sheet4/Sheet11 files work as before).
+- Column mapping: Release Month -> Rel Month, Raised/Rel Year 2026 -> '26' (Rel Year 1900 = not released -> blank), Raised Date (full date) + Raise Date (day), Released Date (Excel date), Current Dep -> Rel Status breakdown, Live Stoppage, Temp Solution. Temp Sol given/pending comes from Tickets Details "Temp Sol Given" (falls back to Support Analysis Temp Solution = Yes).
+- Tested with `As on Date Support Status_Jan 07 2025 (1).xlsx`: 17,623 records, years 25/26, Aug–Oct '26 defects 553/541/493, no missing dates.
+- Parsed data is ~6 MB, bigger than the localStorage limit: a failed cache save now removes the old cache, so an old file is never shown. Data reloads from the cloud copy on refresh.
+- Files: `src/support-review/utils/excelParser.js`, `src/support-review/context/DashboardContext.jsx`. Not pushed yet.
+
+## Support Review uses the main Dashboard upload – no separate upload (18 Dec)
+- Uploading the As On sheet in the main Dashboard now also fills Support Review (same workbook, read once). `src/utils/excelParser.ts` calls `ingestSupportReviewWorkbook(workbook, file)` after the main parse (setTimeout, so the Dashboard is not slowed).
+- New `src/support-review/utils/sharedData.js` (+ `.d.ts`): builds Support Review data, saves it in IndexedDB (`support_review_db`, data ~6 MB is too big for localStorage), uploads `portal/support-review.json` to the cloud, and sends an event so an open Support Review screen updates right away. Files without Support Analysis/Points data (e.g. Audit Log export) are ignored and the old Support Review data stays.
+- `excelParser.js`: new `parseSupportReviewWorkbook(workbook, file)`; `parseExcelFile` still works and uses it.
+- `DashboardContext.jsx`: loads data from memory -> IndexedDB -> cloud (if newer); listens for the update event. uploadFile / triggerUpload / fileInputRef / isProcessing removed; old localStorage data cache removed (filters and meeting slides still in localStorage).
+- `SupportReviewApp.jsx`: removed hidden file input, "Upload / Replace Daily Basis Sheet" button and the Clear (trash) button. Sidebar text now says to upload the As On sheet from the main Dashboard. `NoDataBanner.jsx`: upload button removed, message points to the Dashboard upload.
+- Checked: tsc + build ok; ran the main parser on the As On file -> Support Review data event with 17,623 records. Not pushed yet.
+
+## Support Review: Nature grouped like the Daily Basis sheet (18 Dec)
+- Problem: live site (Daily Basis Live Points V1.0_08-01-2026, Points sheet) showed 2026 defects Sep 560 / Oct 516 / Nov 367, As On file showed 540 / 493 / 411.
+- Ticket-by-ticket compare (live cloud `portal/support-review.json` vs As On): Daily Basis has only 6 Nature values; it puts Logical (407), Performance (70), Missed during Test Execution (4), Due to Impact of Solved Points (2) under Defect, and UTA New Requirement / UTA Change Request under Change Request.
+- Fix: `excelParser.js` `groupNature()` applies the same grouping when reading Support Analysis.
+- After fix: Sep 559 vs 560, Oct 516 = 516. Remaining gaps are real data changes between the two files: Nov +52 tickets raised 27–30 Nov (Daily Basis data ends 26 Nov), 1 Sep ticket not in As On, ~120 tickets released after the Daily Basis snapshot, a few tickets with changed Status / Module / IOP / Live Stoppage.
+- Data Logic PDF updated with the grouping and new example numbers: `Support Review - Data Logic v2.pdf` (Desktop\Claude test).
+- Not pushed yet.
+
+## Support Review: Nature grouping also applied to already-saved data (18 Dec)
+- User confirmed: Defect count = Defect + Logical + Performance (As On, Sep 2026: 541 + 11 + 7 = 559; app showed 540 because the saved data was parsed before the grouping fix).
+- Fix: `sharedData.js` `normalizeNature()` runs `groupNature()` on records loaded from IndexedDB, old localStorage, and the cloud copy, so no re-upload is needed. `groupNature` is now exported from `excelParser.js`.
+- Test: ungrouped As On data gives 541/493/411 (Sep/Oct/Nov 2026); after load it gives 559/516/426. `tsc` + `npm run build` pass.
+- Revert: remove `normalizeNature` and its 3 calls in `sharedData.js`.
+- Not pushed yet.
+
+## Main Dashboard: Defect count uses the same 5 Natures (18 Dec)
+- User asked: Defect = Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, in Support Review and the main Dashboard.
+- `DashboardPage.tsx`: new `DEFECT_NATURES` / `isDefectNature()` (lowercase, extra spaces collapsed).
+  - Top 5 IOP: before, the list was defect, logical, 'missed during test', 'due to impact of solved' (exact match, so the last two never matched; Performance missing). Now all 5. Clarified-ticket exclusion unchanged.
+  - Previous Week → Defect: before, 'defect' only; now all 5 ("Others" goes down by the same amount).
+- `tsc` + `npm run build` pass. Not pushed yet.
+- Revert: restore the old `allowedNatures` set in `top5IopMetrics` and `natureOf(t) === 'defect'` in `previousWeek`.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

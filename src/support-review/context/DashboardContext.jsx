@@ -1,8 +1,13 @@
-import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
-import { parseExcelFile } from '../utils/excelParser';
-import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../../utils/cloudSync';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { fetchPortalManifest, fetchPortalJson } from '../../utils/cloudSync';
+import {
+  SUPPORT_REVIEW_DATA_EVENT,
+  getSupportReviewMemory,
+  loadSupportReviewStored,
+  saveSupportReviewStored,
+  setSupportReviewFromCloud,
+} from '../utils/sharedData';
 
-const SUPPORT_REVIEW_STORAGE_KEY = 'tactive_support_review_data_v1';
 const SUPPORT_REVIEW_FILTERS_KEY = 'tactive_support_review_filters_v1';
 const SUPPORT_REVIEW_MEETING_SLIDES_KEY = 'tactive_support_review_meeting_slides_v1';
 
@@ -55,15 +60,6 @@ function loadSupportReviewMeetingSlides() {
   }
 }
 
-function loadSupportReviewCache() {
-  try {
-    const raw = localStorage.getItem(SUPPORT_REVIEW_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 function loadSupportReviewFilters() {
   try {
     const raw = localStorage.getItem(SUPPORT_REVIEW_FILTERS_KEY);
@@ -82,18 +78,6 @@ function loadSupportReviewFilters() {
   }
 }
 
-function saveSupportReviewCache(data) {
-  try {
-    if (!data) {
-      localStorage.removeItem(SUPPORT_REVIEW_STORAGE_KEY);
-      return;
-    }
-    localStorage.setItem(SUPPORT_REVIEW_STORAGE_KEY, JSON.stringify(data));
-  } catch (err) {
-    console.warn('[SupportReview] Could not cache to localStorage:', err);
-  }
-}
-
 const DashboardContext = createContext(null);
 
 const INITIAL_FILTERS = {
@@ -106,13 +90,12 @@ const INITIAL_FILTERS = {
 };
 
 export function DashboardProvider({ children }) {
-  const [data, setData] = useState(() => loadSupportReviewCache());
-  const [isProcessing, setIsProcessing] = useState(false);
+  // Data comes from the main Dashboard upload (see utils/sharedData.js)
+  const [data, setData] = useState(() => getSupportReviewMemory());
   const [error, setError] = useState(null);
   const [reportItems, setReportItems] = useState([]);
   const [filters, setFilters] = useState(() => loadSupportReviewFilters());
   const [meetingSlides, setMeetingSlides] = useState(() => loadSupportReviewMeetingSlides());
-  const fileInputRef = useRef(null);
 
   // Persist user's local filters in browser localStorage only (not shared to cloud)
   useEffect(() => {
@@ -131,25 +114,38 @@ export function DashboardProvider({ children }) {
     }
   }, [meetingSlides]);
 
-  // Hydrate latest shared Support Review sheet from Vercel Blob on mount
+  // New data from a Dashboard upload (or cloud) while this screen is open
+  useEffect(() => {
+    const onData = (e) => {
+      setData(e.detail || null);
+      setReportItems([]);
+    };
+    window.addEventListener(SUPPORT_REVIEW_DATA_EVENT, onData);
+    return () => window.removeEventListener(SUPPORT_REVIEW_DATA_EVENT, onData);
+  }, []);
+
+  // Load saved data (IndexedDB), then the latest shared copy from Vercel Blob if it is newer
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const stored = await loadSupportReviewStored();
+      if (cancelled) return;
+      if (stored) setData((prev) => prev || stored);
+
       const files = await fetchPortalManifest();
       if (!files || cancelled) return;
 
       const entry = files['portal/support-review.json'];
       if (!entry) return;
 
-      const localData = loadSupportReviewCache();
+      const localData = getSupportReviewMemory() || stored;
       const localMs = localData?.uploadedAt ? new Date(localData.uploadedAt).getTime() : 0;
       const cloudMs = entry.uploadedAt ? new Date(entry.uploadedAt).getTime() : 0;
 
       if (!localData || cloudMs > localMs) {
         const cloudData = await fetchPortalJson(entry.url);
         if (cloudData && !cancelled) {
-          setData(cloudData);
-          saveSupportReviewCache(cloudData);
+          setSupportReviewFromCloud(cloudData);
         }
       }
     })();
@@ -158,41 +154,12 @@ export function DashboardProvider({ children }) {
     };
   }, []);
 
-  const uploadFile = useCallback(async (file) => {
-    if (!file) return null;
-    setIsProcessing(true);
-    setError(null);
-    try {
-      const parsed = await parseExcelFile(file);
-      setData(parsed);
-      setReportItems([]);
-      saveSupportReviewCache(parsed);
-
-      // Replace previous Support Review sheet in Vercel Blob in background
-      setTimeout(() => {
-        uploadPortalJson('portal/support-review.json', parsed);
-      }, 50);
-
-      return parsed;
-    } catch (err) {
-      const message = err?.message || 'Failed to process the Excel file.';
-      setError(message);
-      throw err;
-    } finally {
-      setIsProcessing(false);
-    }
-  }, []);
-
   const clearData = useCallback(() => {
     setData(null);
     setError(null);
     setReportItems([]);
     setFilters(INITIAL_FILTERS);
-    saveSupportReviewCache(null);
-  }, []);
-
-  const triggerUpload = useCallback(() => {
-    fileInputRef.current?.click();
+    saveSupportReviewStored(null);
   }, []);
 
   const updateTabFilter = useCallback((tabKey, patch) => {
@@ -251,13 +218,9 @@ export function DashboardProvider({ children }) {
     <DashboardContext.Provider
       value={{
         data,
-        isProcessing,
         error,
         setError,
-        uploadFile,
         clearData,
-        triggerUpload,
-        fileInputRef,
         filters,
         updateTabFilter,
         resetTabFilter,

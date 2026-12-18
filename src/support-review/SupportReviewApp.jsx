@@ -3,15 +3,11 @@ import {
   FileSpreadsheet,
   BarChart3,
   TrendingUp,
-  UploadCloud,
-  RefreshCw,
   Clock,
   Menu,
   X,
   CheckCircle2,
-  Trash2,
   AlertCircle,
-  Loader2,
   PackageCheck,
   FileText,
   GitCompare,
@@ -47,13 +43,8 @@ const NAV_ITEMS = [
 function SupportReviewLayout({ onBack }) {
   const {
     data,
-    isProcessing,
     error,
     setError,
-    uploadFile,
-    clearData,
-    triggerUpload,
-    fileInputRef,
     filters,
     meetingSlides,
   } = useDashboard();
@@ -69,18 +60,6 @@ function SupportReviewLayout({ onBack }) {
 
   const [activeTab, setActiveTab] = useState('defect-summary');
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleFileChange = async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      await uploadFile(file);
-    } catch {
-      // Error state is handled by context
-    } finally {
-      e.target.value = '';
-    }
-  };
 
   const formattedDate = data?.uploadedAt
     ? new Date(data.uploadedAt).toLocaleString(undefined, {
@@ -115,15 +94,6 @@ function SupportReviewLayout({ onBack }) {
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      {/* Hidden shared file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".xlsx,.xls"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
@@ -225,7 +195,7 @@ function SupportReviewLayout({ onBack }) {
             </div>
           ) : (
             <p className="text-xs text-slate-500">
-              Upload the <strong>Daily Basis Sheet</strong> (Excel) from the top-right button to load data.
+              Upload the <strong>As On Date Support Status</strong> sheet from the main Dashboard. Support Review uses the same file.
             </p>
           )}
         </div>
@@ -271,45 +241,6 @@ function SupportReviewLayout({ onBack }) {
                   </span>
                 )}
               </div>
-            )}
-
-            <button
-              type="button"
-              disabled={isProcessing}
-              onClick={triggerUpload}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium disabled:opacity-50 transition-colors cursor-pointer ${
-                data
-                  ? 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  : 'bg-[#006B81] text-white hover:bg-[#005567] shadow-xs'
-              }`}
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Processing...</span>
-                </>
-              ) : data ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Replace Daily Basis Sheet</span>
-                </>
-              ) : (
-                <>
-                  <UploadCloud className="w-4 h-4" />
-                  <span>Upload Daily Basis Sheet</span>
-                </>
-              )}
-            </button>
-
-            {data && (
-              <button
-                type="button"
-                onClick={clearData}
-                title="Clear loaded data"
-                className="inline-flex items-center gap-1 p-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
             )}
           </div>
         </header>

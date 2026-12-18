@@ -22,6 +22,18 @@ import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
 import { computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
 
+// Defect group (same as Daily Basis sheet / Support Review):
+// Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points
+const DEFECT_NATURES = new Set([
+  'defect',
+  'logical',
+  'performance',
+  'missed during test execution',
+  'due to impact of solved points',
+]);
+const isDefectNature = (t: TicketT) =>
+  DEFECT_NATURES.has(String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().replace(/\s+/g, ' ').trim());
+
 export const DashboardPage: React.FC = () => {
   const {
     tickets,
@@ -89,17 +101,10 @@ export const DashboardPage: React.FC = () => {
   }, [allSupportTickets]);
 
   const top5IopMetrics = useMemo(() => {
-    const allowedNatures = new Set([
-      'defect',
-      'due to impact of solved',
-      'logical',
-      'missed during test',
-    ]);
     const counts = new Map<string, number>();
 
     allSupportTickets.forEach(t => {
-      const nat = String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().trim();
-      if (!allowedNatures.has(nat)) return;
+      if (!isDefectNature(t)) return;
 
       const ts = String(t.ticketStatus ?? t.status ?? '').toLowerCase().trim();
       const leaf = ts.includes(' - ') ? ts.split(' - ').pop()!.trim() : ts;
@@ -170,7 +175,7 @@ export const DashboardPage: React.FC = () => {
     const received = inList.length;
     const natureOf = (t: TicketT) =>
       String(t.nature ?? t.rawRow?.['Nature'] ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-    const defectList = inList.filter(t => natureOf(t) === 'defect');
+    const defectList = inList.filter(isDefectNature);
     const dataUpdateList = inList.filter(t => natureOf(t) === 'data update');
     const closed = closedList.length;
     const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });

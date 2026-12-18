@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { saveTempSolRegistryFromWorkbook } from './tempSolRegistry';
+import { ingestSupportReviewWorkbook } from '../support-review/utils/sharedData';
 import { Ticket, ValidationResult, FileMeta, TargetDateAuditEntry } from '../types/ticket';
 import { isExcludedStatus } from './statusUtils';
 
@@ -260,6 +261,9 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   const workbook = XLSX.read(arrayBuffer, { type: 'array' });
   // Side data: Client-wise Temp Sol Registry sheet (optional)
   saveTempSolRegistryFromWorkbook(workbook);
+  // Side data: Support Review dashboard uses the same uploaded file (Support Analysis sheet).
+  // Runs after this upload finishes so the Dashboard is not slowed down.
+  setTimeout(() => ingestSupportReviewWorkbook(workbook, file), 0);
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     return {
