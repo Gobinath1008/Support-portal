@@ -5,7 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
-- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads)
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads), `8ec5779` (sidebar sub-menus closed on load)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -368,7 +368,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Sidebar sub-menus closed on load (18 Dec)
 - User: on refresh / new open, Escalations and Support Review sub-headings must be hidden; show them only when the arrow (group row) is clicked.
 - `Sidebar.tsx`: `escalationExpanded` and `reviewExpanded` start as `false` (were `true`). Click toggles as before.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `8ec5779`.
 - Revert: set both back to `useState<boolean>(true)`.
 
 ## Reverted
