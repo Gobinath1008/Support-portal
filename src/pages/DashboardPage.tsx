@@ -293,15 +293,18 @@ export const DashboardPage: React.FC = () => {
                   Closed <span className="font-bold text-slate-900">{dashboardKpis.yesterdayClosed}</span>
                 </span>
               </div>
-              <div className="flex items-center gap-1 pt-1 border-t border-slate-100">
+              <div className="flex items-center gap-2.5 text-slate-600">
                 <span
                   title="Defect (Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points)"
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700"
+                  className="inline-flex items-center gap-1"
                 >
-                  D <span className="font-bold">{dashboardKpis.yesterdayDefect}</span>
+                  <span className="text-rose-600 font-bold">Def</span>
+                  <span className="font-bold text-slate-900">{dashboardKpis.yesterdayDefect}</span>
                 </span>
-                <span title="Data Update" className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81]">
-                  DU <span className="font-bold">{dashboardKpis.yesterdayDataUpdate}</span>
+                <span className="text-slate-300">|</span>
+                <span title="Data Update" className="inline-flex items-center gap-1">
+                  <span className="text-[#006B81] font-bold">Dt.Uptd</span>
+                  <span className="font-bold text-slate-900">{dashboardKpis.yesterdayDataUpdate}</span>
                 </span>
               </div>
             </div>

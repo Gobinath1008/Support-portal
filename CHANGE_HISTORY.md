@@ -328,6 +328,12 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Alignment fix (user screenshot: Yesterday number sat higher than the other cards): the 4 chips are now one 2 x 2 grid next to the number: Open (amber), Closed (green), Defect (rose), Data Update (teal), label left / count right. `topContent` no longer used here. Then on request: labels shortened to D (Defect) / DU (Data Update) with full name on hover; chips smaller (10px) and only as wide as their text (no stretched gap). Then: Open / Closed shown differently from D / DU: plain text with amber / green dot (status row), thin line, then D / DU coloured chips (nature row), right-aligned. `KpiCard.tsx` value row `items-baseline` → `items-end`, so every card's number sits on the same bottom line.
 - `tsc` + `npm run build` pass. Pushed in `12e830a`.
 
+## Yesterday card: D / DU chips restyled (18 Dec)
+- User: show D / DU more decently.
+- `DashboardPage.tsx`: each is a small bordered two-part badge: tinted label part (D rose, DU teal) + white part with the count in dark text. Hover still shows the full name.
+- Changed on request ("neat and simple"): no badges / borders / divider. Plain text row `D 34 | DU 7` (D rose, DU teal, counts dark bold), same size as the Open / Closed row above it. Labels renamed to `Def` / `D.Uptd`, then reverted on request: back to `D` / `DU`. Final (on request): `Def 34 | Dt.Uptd 7`.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
