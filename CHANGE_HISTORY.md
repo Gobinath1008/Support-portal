@@ -5,7 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
-- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads), `8ec5779` (sidebar sub-menus closed on load), `c2bbeb8` (Additional Slides: one empty slide, example placeholders)
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures), `e26ba5e` (Support Review inside main portal, sidebar sub-menu, header title "SUPPORT REVIEW / screen", sticky header), `12e830a` (header breadcrumb + Back button, upload time chip, Yesterday card Open/Closed + D/DU), `a533b8d` (Yesterday card Def / Dt.Uptd simple text), `1982b84` (header page name not clickable, company name reloads site), `0ba0b10` (sidebar/header polish, logo hover opens collapsed sidebar, header above table heads), `8ec5779` (sidebar sub-menus closed on load), `c2bbeb8` (Additional Slides: one empty slide, example placeholders), `3266a54` (Tickets In + Overdue: aging-style donut/boxes, client panel, Def / Dt.Uptd rows)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -385,7 +385,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `TicketListPage.tsx`: when `dateWise` is set: one card per day in the range (zero days included): date, raised count, `Def n | Dt.Uptd n` (same 5-nature Defect group / Data Update). Table hidden until a card is clicked; card click = all tickets of that day, Def / Dt.Uptd click = only those. Toolbar shows the chosen day (+ nature) with a Clear button; client panel / search work on that selection.
 - Then (user: client-wise on the side like Total Tickets): client panel now sits on the left of the date cards too. Before a day is picked it lists the whole week's clients; after, the chosen day / nature's clients. Picking a client also changes the date-card counts and the table; it is no longer reset when another day is clicked.
 - Bug fix (user screenshot: after picking Tue 15 Dec – Data Update the panel showed only 1 client and "All Clients" did nothing): the panel now always lists the whole week's clients; clicking "All Clients" when it is already selected also clears the day selection (back to the week view).
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `3266a54`.
 
 ## Overdue Tickets page: overdue-days cards like Tickets In (18 Dec)
 - User: Overdue Tickets page should look like the Previous Week – Tickets In page (client panel, cards with Def / Dt.Uptd, click → tickets). Chosen grouping: overdue-days buckets.
@@ -395,7 +395,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
   - Client panel on the left (whole tab's clients); a client filters the cards and the table; "All Clients" clicked again clears the card selection. Tab change resets all.
   - Tickets Details has no Nature column, so Nature is taken from Support Analysis (`allSupportTickets`) by ticket no.
   - Then on request: the "Milestone SLA Tracking" header card (rule text, Source / Excluded counts, "n Unique Overdue Tickets") removed; page starts with the Dev / QA tabs.
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `3266a54`.
 
 ## Tickets In + Overdue: same "Aging" design as Total Tickets, with Def / Dt.Uptd (18 Dec)
 - User (screenshot of Total Tickets aging: client panel, donut + boxes, "Click an aging box…"): Previous Week – Tickets In and Overdue Tickets pages should use that design, plus Defect / Data Update.
@@ -407,7 +407,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Then (user screenshot: on narrow cards the labels were cut to "D…" / "Dt…" in some cards and not others): labels no longer truncate; each side is dot + label + count kept together (no wrap), Def at the left edge and Dt.Uptd at the right edge of the card. Checked at 150px card width and 125% zoom: full labels show with 3-digit counts.
 - Then (user: hover on Def / Dt.Uptd): on hover Def gets a light rose background + border and rose label, Dt.Uptd light teal + teal label; tooltip "Click to see Defect / Data Update tickets". Click already opens only those tickets (unchanged).
 - Then (user: words and counts not aligned in the Date-wise card): Def and Dt.Uptd now on two rows, label (with dot) on the left and count right-aligned, so labels and counts line up in every card. Checked with a static render using the built CSS.
-- Clicks, client panel and table behaviour unchanged from the earlier step. `tsc` + `npm run build` pass. Not pushed yet.
+- Clicks, client panel and table behaviour unchanged from the earlier step. `tsc` + `npm run build` pass. Pushed in `3266a54`.
 
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
