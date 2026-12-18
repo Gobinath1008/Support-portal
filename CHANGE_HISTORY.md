@@ -5,6 +5,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - 16 Dec 2026: `418398b`
 - 17 Dec 2026: `6d7cbec` (Tickets Out=Released, Support Resource removed, compact rows, Ticket No font), `f7a26bf` (Total Tickets client panel, drill-down header title), `64ba864` (Temp Sol alignment, sheet upload labels, ☰ removed, Back only on drill-down, brand text), `3e8d05f` (collapsed sidebar icons centred), `d43833a` (company favicon, T logo, sidebar overdue count removed), `a4282fa` (transparent favicon), `c7e6d37` (client panel on Live Stoppage / Temp Sol / Yesterday / Overdue, popups → Ticket List page), `5ce4a09` (full "Tactive Support" in sidebar header), `bdc765a` (Sl No, week Defect/Data Update, font/size/case, Previous Week cards, IOP clarified filter), `bb4cef7` (sidebar left-shift fix, uppercase header title, Back button redesign), `9af187f` (Temp Sol Registry cloud sync), `2f3e22d` (registry auto-push fallback), `679df59` (Total Tickets client aging, keep selection on re-click, no pagination), `025ce7b` (table design/alignment/row height, Temp Sol columns removed, breadcrumb back button)
 
+- 18 Dec 2026: `e747cbe` (Support Review uses the main As On upload, no separate upload; Nature grouping Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, also on saved data; main Dashboard Top 5 IOP / Previous Week Defect use the same 5 natures)
 > Note: Parsed fields are cached in the saved session. After pulling new code, **re-upload the Excel and Ctrl+F5** so new fields (Priority, Last Updated Date, Closed Date, Temp Sol Registry) appear.
 
 ## Dashboard (`src/pages/DashboardPage.tsx`)
@@ -232,7 +233,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Column mapping: Release Month -> Rel Month, Raised/Rel Year 2026 -> '26' (Rel Year 1900 = not released -> blank), Raised Date (full date) + Raise Date (day), Released Date (Excel date), Current Dep -> Rel Status breakdown, Live Stoppage, Temp Solution. Temp Sol given/pending comes from Tickets Details "Temp Sol Given" (falls back to Support Analysis Temp Solution = Yes).
 - Tested with `As on Date Support Status_Jan 07 2025 (1).xlsx`: 17,623 records, years 25/26, Aug–Oct '26 defects 553/541/493, no missing dates.
 - Parsed data is ~6 MB, bigger than the localStorage limit: a failed cache save now removes the old cache, so an old file is never shown. Data reloads from the cloud copy on refresh.
-- Files: `src/support-review/utils/excelParser.js`, `src/support-review/context/DashboardContext.jsx`. Not pushed yet.
+- Files: `src/support-review/utils/excelParser.js`, `src/support-review/context/DashboardContext.jsx`. Pushed in `e747cbe`.
 
 ## Support Review uses the main Dashboard upload – no separate upload (18 Dec)
 - Uploading the As On sheet in the main Dashboard now also fills Support Review (same workbook, read once). `src/utils/excelParser.ts` calls `ingestSupportReviewWorkbook(workbook, file)` after the main parse (setTimeout, so the Dashboard is not slowed).
@@ -240,7 +241,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - `excelParser.js`: new `parseSupportReviewWorkbook(workbook, file)`; `parseExcelFile` still works and uses it.
 - `DashboardContext.jsx`: loads data from memory -> IndexedDB -> cloud (if newer); listens for the update event. uploadFile / triggerUpload / fileInputRef / isProcessing removed; old localStorage data cache removed (filters and meeting slides still in localStorage).
 - `SupportReviewApp.jsx`: removed hidden file input, "Upload / Replace Daily Basis Sheet" button and the Clear (trash) button. Sidebar text now says to upload the As On sheet from the main Dashboard. `NoDataBanner.jsx`: upload button removed, message points to the Dashboard upload.
-- Checked: tsc + build ok; ran the main parser on the As On file -> Support Review data event with 17,623 records. Not pushed yet.
+- Checked: tsc + build ok; ran the main parser on the As On file -> Support Review data event with 17,623 records. Pushed in `e747cbe`.
 
 ## Support Review: Nature grouped like the Daily Basis sheet (18 Dec)
 - Problem: live site (Daily Basis Live Points V1.0_08-01-2026, Points sheet) showed 2026 defects Sep 560 / Oct 516 / Nov 367, As On file showed 540 / 493 / 411.
@@ -248,21 +249,21 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Fix: `excelParser.js` `groupNature()` applies the same grouping when reading Support Analysis.
 - After fix: Sep 559 vs 560, Oct 516 = 516. Remaining gaps are real data changes between the two files: Nov +52 tickets raised 27–30 Nov (Daily Basis data ends 26 Nov), 1 Sep ticket not in As On, ~120 tickets released after the Daily Basis snapshot, a few tickets with changed Status / Module / IOP / Live Stoppage.
 - Data Logic PDF updated with the grouping and new example numbers: `Support Review - Data Logic v2.pdf` (Desktop\Claude test).
-- Not pushed yet.
+- Pushed in `e747cbe`.
 
 ## Support Review: Nature grouping also applied to already-saved data (18 Dec)
 - User confirmed: Defect count = Defect + Logical + Performance (As On, Sep 2026: 541 + 11 + 7 = 559; app showed 540 because the saved data was parsed before the grouping fix).
 - Fix: `sharedData.js` `normalizeNature()` runs `groupNature()` on records loaded from IndexedDB, old localStorage, and the cloud copy, so no re-upload is needed. `groupNature` is now exported from `excelParser.js`.
 - Test: ungrouped As On data gives 541/493/411 (Sep/Oct/Nov 2026); after load it gives 559/516/426. `tsc` + `npm run build` pass.
 - Revert: remove `normalizeNature` and its 3 calls in `sharedData.js`.
-- Not pushed yet.
+- Pushed in `e747cbe`.
 
 ## Main Dashboard: Defect count uses the same 5 Natures (18 Dec)
 - User asked: Defect = Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points, in Support Review and the main Dashboard.
 - `DashboardPage.tsx`: new `DEFECT_NATURES` / `isDefectNature()` (lowercase, extra spaces collapsed).
   - Top 5 IOP: before, the list was defect, logical, 'missed during test', 'due to impact of solved' (exact match, so the last two never matched; Performance missing). Now all 5. Clarified-ticket exclusion unchanged.
   - Previous Week → Defect: before, 'defect' only; now all 5 ("Others" goes down by the same amount).
-- `tsc` + `npm run build` pass. Not pushed yet.
+- `tsc` + `npm run build` pass. Pushed in `e747cbe`.
 - Revert: restore the old `allowedNatures` set in `top5IopMetrics` and `natureOf(t) === 'defect'` in `previousWeek`.
 
 ## Reverted
