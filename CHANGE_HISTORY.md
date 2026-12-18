@@ -378,6 +378,37 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - PPT: no change needed. Meeting slides already use the report slides' background, title font / size / colour, position and slide number; empty slides are skipped. The PPT has no animations (pptxgenjs cannot add them).
 - `tsc` + `npm run build` pass. Pushed in `c2bbeb8`.
 
+## Previous Week – Tickets In (Raised): date-wise cards first (18 Dec)
+- User: on the Tickets In (Raised) page, show date-wise cards (raised per day with Defect and Data Update) instead of the table first; clicking shows the ticket details.
+- `types/ticket.ts`: `AgingBucket.dateWise?: { from, to }` (YYYY-MM-DD).
+- `DashboardPage.tsx`: `previousWeek` also returns `fromYmd` / `toYmd`; Tickets In (Raised) card opens the list with `dateWise` (other Previous Week boxes unchanged).
+- `TicketListPage.tsx`: when `dateWise` is set: one card per day in the range (zero days included): date, raised count, `Def n | Dt.Uptd n` (same 5-nature Defect group / Data Update). Table hidden until a card is clicked; card click = all tickets of that day, Def / Dt.Uptd click = only those. Toolbar shows the chosen day (+ nature) with a Clear button; client panel / search work on that selection.
+- Then (user: client-wise on the side like Total Tickets): client panel now sits on the left of the date cards too. Before a day is picked it lists the whole week's clients; after, the chosen day / nature's clients. Picking a client also changes the date-card counts and the table; it is no longer reset when another day is clicked.
+- Bug fix (user screenshot: after picking Tue 15 Dec – Data Update the panel showed only 1 client and "All Clients" did nothing): the panel now always lists the whole week's clients; clicking "All Clients" when it is already selected also clears the day selection (back to the week view).
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Overdue Tickets page: overdue-days cards like Tickets In (18 Dec)
+- User: Overdue Tickets page should look like the Previous Week – Tickets In page (client panel, cards with Def / Dt.Uptd, click → tickets). Chosen grouping: overdue-days buckets.
+- `OverdueTicketsPage.tsx` (Dev / QA tabs, header card, Excel export unchanged):
+  - Cards: 1–7, 8–15, 16–30, 31–60, 60+ days, plus "No Publish Date" when such records exist. Each: count + `Def n | Dt.Uptd n`.
+  - Table only after a card (all) or its Def / Dt.Uptd is clicked; toolbar shows the bucket (+ nature) and a Clear button.
+  - Client panel on the left (whole tab's clients); a client filters the cards and the table; "All Clients" clicked again clears the card selection. Tab change resets all.
+  - Tickets Details has no Nature column, so Nature is taken from Support Analysis (`allSupportTickets`) by ticket no.
+  - Then on request: the "Milestone SLA Tracking" header card (rule text, Source / Excluded counts, "n Unique Overdue Tickets") removed; page starts with the Dev / QA tabs.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Tickets In + Overdue: same "Aging" design as Total Tickets, with Def / Dt.Uptd (18 Dec)
+- User (screenshot of Total Tickets aging: client panel, donut + boxes, "Click an aging box…"): Previous Week – Tickets In and Overdue Tickets pages should use that design, plus Defect / Data Update.
+- `components/charts/SupportAgingBarChart.tsx`: optional `defect` / `dataUpdate` per bucket → card shows a `Def n | Dt.Uptd n` row (clickable via `onNatureClick`, highlighted by `activeNature`). Other users of the chart (Dashboard, Escalations, Total Tickets) pass no counts, so they look the same.
+- `TicketListPage.tsx` (Tickets In): white card "Date-wise – <client> (by Raised Date)" + "n Tickets", donut + one box per day (count, %, Def / Dt.Uptd); "Click a date box…" placeholder with pointer icon, as in Total Tickets.
+- `OverdueTicketsPage.tsx`: white card "<Development|QA> Overdue – <client> (days past target date)" + donut + boxes 1–7 / 8–15 / 16–30 / 31–60 / 60+ / No Publish Date with Def / Dt.Uptd; same placeholder.
+- Tried a two-chip Def / Dt.Uptd design (tinted chips, solid when chosen); reverted on request: back to the plain `Def n | Dt.Uptd n` row.
+- Then (user screenshot: the row ran past the card edge, uneven): Def / Dt.Uptd row is now two equal columns inside the card: small coloured dot (rose / teal) + grey label on the left, bold count on the right; chosen one gets a light grey background and coloured count. Checked with a static render using the built CSS (fits with 3-digit counts).
+- Then (user screenshot: on narrow cards the labels were cut to "D…" / "Dt…" in some cards and not others): labels no longer truncate; each side is dot + label + count kept together (no wrap), Def at the left edge and Dt.Uptd at the right edge of the card. Checked at 150px card width and 125% zoom: full labels show with 3-digit counts.
+- Then (user: hover on Def / Dt.Uptd): on hover Def gets a light rose background + border and rose label, Dt.Uptd light teal + teal label; tooltip "Click to see Defect / Data Update tickets". Click already opens only those tickets (unchanged).
+- Then (user: words and counts not aligned in the Date-wise card): Def and Dt.Uptd now on two rows, label (with dot) on the left and count right-aligned, so labels and counts line up in every card. Checked with a static render using the built CSS.
+- Clicks, client panel and table behaviour unchanged from the earlier step. `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

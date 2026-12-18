@@ -174,6 +174,8 @@ export const DashboardPage: React.FC = () => {
       open: received - closed,
       closed,
       label: `${fmt(from)} – ${fmt(today)}`,
+      fromYmd,
+      toYmd,
       defect: defectList.length,
       dataUpdate: dataUpdateList.length,
       others: received - defectList.length - dataUpdateList.length,
@@ -181,7 +183,7 @@ export const DashboardPage: React.FC = () => {
     };
   }, [allSupportTickets, tickets]);
 
-  const openPrevWeekList = (title: string, list: TicketT[]) => {
+  const openPrevWeekList = (title: string, list: TicketT[], dateWise = false) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const withDays = list.map(t => ({
@@ -204,6 +206,7 @@ export const DashboardPage: React.FC = () => {
       color: '#006B81',
       tickets: withDays,
       titleOverride: `Previous Week (${previousWeek.label}) – ${title}`,
+      ...(dateWise ? { dateWise: { from: previousWeek.fromYmd, to: previousWeek.toYmd } } : {}),
     });
   };
 
@@ -344,7 +347,7 @@ export const DashboardPage: React.FC = () => {
           title="Tickets In (Raised)"
           value={previousWeek.received}
           icon={LogIn}
-          onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in)}
+          onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in, true)}
           rightContent={
             <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap">
               <span

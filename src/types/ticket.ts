@@ -80,6 +80,7 @@ export interface AgingBucket {
   tickets: Array<Ticket & { daysPending: number }>;
   scopeLabel?: string;
   titleOverride?: string; // full modal title (used by non-aging drill-downs, e.g. Previous Week) // e.g. 'Support Team', 'All Departments', 'Development'
+  dateWise?: { from: string; to: string }; // show date-wise cards (YYYY-MM-DD range) before the ticket table
 }
 
 export interface OverdueRecord {
