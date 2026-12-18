@@ -365,6 +365,12 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Client side panels (`ClientSidePanel.tsx`, `AllTicketsPage.tsx`, `EscalationDashboardPage.tsx`, `TempSolRegistryPage.tsx`) `lg:sticky lg:top-4` → `lg:top-[72px]` so they stop just under the header instead of behind it.
 - `tsc` + `npm run build` pass. Pushed in `0ba0b10`.
 
+## Sidebar sub-menus closed on load (18 Dec)
+- User: on refresh / new open, Escalations and Support Review sub-headings must be hidden; show them only when the arrow (group row) is clicked.
+- `Sidebar.tsx`: `escalationExpanded` and `reviewExpanded` start as `false` (were `true`). Click toggles as before.
+- `tsc` + `npm run build` pass. Not pushed yet.
+- Revert: set both back to `useState<boolean>(true)`.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.

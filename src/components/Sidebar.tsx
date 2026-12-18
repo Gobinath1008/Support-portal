@@ -29,8 +29,8 @@ const GROUP_ACTIVE = 'text-[#006B81] font-semibold hover:bg-slate-100';
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
   const { activePage, openRootPage } = useTickets();
-  const [escalationExpanded, setEscalationExpanded] = useState<boolean>(true);
-  const [reviewExpanded, setReviewExpanded] = useState<boolean>(true);
+  const [escalationExpanded, setEscalationExpanded] = useState<boolean>(false);
+  const [reviewExpanded, setReviewExpanded] = useState<boolean>(false);
   // Collapsed sidebar: hovering the logo opens it over the page until the mouse leaves
   const [hoverOpen, setHoverOpen] = useState<boolean>(false);
   const open = !collapsed || hoverOpen;
