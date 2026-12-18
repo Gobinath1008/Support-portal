@@ -1,20 +1,12 @@
 import React, { useState } from 'react';
 import {
   FileSpreadsheet,
-  BarChart3,
-  TrendingUp,
   Clock,
   Menu,
   X,
   CheckCircle2,
   AlertCircle,
-  PackageCheck,
-  FileText,
-  GitCompare,
-  CalendarCheck,
   ArrowLeft,
-  Layers,
-  Users,
 } from 'lucide-react';
 import { DashboardProvider, useDashboard } from './context/DashboardContext';
 import ClientDetailsPage from './pages/ClientDetailsPage';
@@ -27,20 +19,10 @@ import DataReportPage from './pages/DataReportPage';
 import MeetingSlidesPage from './pages/MeetingSlidesPage';
 import IopPage from './pages/IopPage';
 import { REPORT_PAGE_ORDER, isPageFilterApplied } from './utils/reportBuilder';
+import { NAV_ITEMS, useSupportReviewTab, setSupportReviewTab } from './navStore';
 
-const NAV_ITEMS = [
-  { id: 'client-details', label: 'Client Details', icon: Users },
-  { id: 'defect-summary', label: 'Month-wise Defect Summary', icon: BarChart3, filterKey: 'defectSummary' },
-  { id: 'iop', label: 'IOP List', icon: Layers, filterKey: 'iop' },
-  { id: 'release-status', label: 'Live Stoppage Summary', icon: PackageCheck, filterKey: 'liveStatus' },
-  { id: 'released-summary', label: 'Released Summary', icon: TrendingUp, filterKey: 'releasedSummary' },
-  { id: 'raised-vs-released', label: 'Raised vs Released', icon: GitCompare, filterKey: 'raisedVsReleased' },
-  { id: 'monthly-ticket-tracker', label: 'Monthly Ticket Tracker', icon: CalendarCheck, filterKey: 'monthlyTracker' },
-  { id: 'meeting-slides', label: 'Additional Slides', icon: FileText },
-  { id: 'data-report', label: 'Download Report', icon: FileText, showBadge: true },
-];
 
-function SupportReviewLayout({ onBack }) {
+function SupportReviewLayout({ onBack, embedded = false }) {
   const {
     data,
     error,
@@ -58,7 +40,11 @@ function SupportReviewLayout({ onBack }) {
   const totalReportCount = REPORT_PAGE_ORDER.length + meetingSlideCount;
   const readyReportCount = readyFilterCount + meetingSlideCount;
 
-  const [activeTab, setActiveTab] = useState('defect-summary');
+  // Embedded: the screen is chosen from the main portal sidebar (shared nav store)
+  const sharedTab = useSupportReviewTab();
+  const [localTab, setLocalTab] = useState('defect-summary');
+  const activeTab = embedded ? sharedTab : localTab;
+  const setActiveTab = embedded ? setSupportReviewTab : setLocalTab;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const formattedDate = data?.uploadedAt
@@ -91,6 +77,33 @@ function SupportReviewLayout({ onBack }) {
         return <Page3DefectSummary />;
     }
   };
+
+  const errorBox = error && (
+    <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 flex items-start gap-3">
+      <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+      <div className="flex-1 text-sm text-rose-800">
+        <p className="font-semibold">Unable to process Excel file</p>
+        <p className="mt-0.5">{error}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setError(null)}
+        className="text-xs font-medium text-rose-700 hover:underline cursor-pointer"
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+
+  // Inside the main portal: title + sheet details are in the main header, screens are in the main sidebar
+  if (embedded) {
+    return (
+      <div className="space-y-4">
+        {errorBox}
+        {renderPage()}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -270,10 +283,10 @@ function SupportReviewLayout({ onBack }) {
   );
 }
 
-export default function SupportReviewApp({ onBack }) {
+export default function SupportReviewApp({ onBack, embedded = false }) {
   return (
     <DashboardProvider>
-      <SupportReviewLayout onBack={onBack} />
+      <SupportReviewLayout onBack={onBack} embedded={embedded} />
     </DashboardProvider>
   );
 }

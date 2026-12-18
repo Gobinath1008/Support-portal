@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useTickets } from '../context/TicketContext';
+import { NAV_ITEMS as SR_NAV_ITEMS, useSupportReviewTab, setSupportReviewTab } from '../support-review/navStore';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -21,6 +22,25 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
   const { activePage, openRootPage } = useTickets();
   const [escalationExpanded, setEscalationExpanded] = useState<boolean>(true);
+  const [reviewExpanded, setReviewExpanded] = useState<boolean>(true);
+  const reviewTab = useSupportReviewTab();
+  const isReviewActive = activePage === 'support-review';
+
+  const handleReviewToggle = () => {
+    if (collapsed) {
+      onToggleCollapse();
+      setReviewExpanded(true);
+      openRootPage('support-review');
+    } else {
+      setReviewExpanded(prev => !prev);
+    }
+  };
+
+  const openReviewScreen = (id: string) => {
+    setSupportReviewTab(id);
+    if (!isReviewActive) openRootPage('support-review');
+    window.scrollTo({ top: 0 });
+  };
 
   const isEscalationActive =
     activePage === 'escalation-dashboard' ||
@@ -227,25 +247,60 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             {!collapsed && <span className="truncate">Target Date Management</span>}
           </button>
 
-          {/* 5. Support Review */}
-          <button
-            onClick={() => openRootPage('support-review')}
-            title="Support Review"
-            className={`flex items-center transition-colors cursor-pointer ${
-              collapsed ? 'h-10 w-10 justify-center rounded-lg mx-auto' : 'w-full gap-2.5 px-3 py-2 rounded-lg text-sm'
-            } ${
-              activePage === 'support-review'
-                ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
-                : 'text-slate-700 hover:bg-slate-100 font-medium'
-            }`}
-          >
-            <BarChart3
-              className={`w-4 h-4 shrink-0 ${
-                activePage === 'support-review' ? 'text-[#006B81]' : 'text-slate-500'
+          {/* 5. Support Review – separate section with its screens as a sub-menu */}
+          <div className={`pt-3 mt-2 border-t border-slate-200 ${collapsed ? 'flex flex-col items-center' : ''}`}>
+            {!collapsed && (
+              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Review Dashboard
+              </p>
+            )}
+            <button
+              onClick={handleReviewToggle}
+              title="Support Review"
+              className={`flex items-center transition-colors cursor-pointer ${
+                collapsed ? 'h-10 w-10 justify-center rounded-lg' : 'w-full justify-between gap-2.5 px-3 py-2 rounded-lg text-sm'
+              } ${
+                isReviewActive
+                  ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
+                  : 'text-slate-700 hover:bg-slate-100 font-medium'
               }`}
-            />
-            {!collapsed && <span className="truncate">Support Review</span>}
-          </button>
+            >
+              <div className={`flex items-center min-w-0 ${collapsed ? 'justify-center' : 'gap-2.5'}`}>
+                <BarChart3
+                  className={`w-4 h-4 shrink-0 ${isReviewActive ? 'text-[#006B81]' : 'text-slate-500'}`}
+                />
+                {!collapsed && <span className="truncate">Support Review</span>}
+              </div>
+              {!collapsed && (
+                <span className="text-slate-400">
+                  {reviewExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                </span>
+              )}
+            </button>
+
+            {!collapsed && reviewExpanded && (
+              <div className="ml-4 pl-3 mt-1 space-y-0.5 border-l border-slate-200">
+                {SR_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+                  const active = isReviewActive && reviewTab === id;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => openReviewScreen(id)}
+                      title={label}
+                      className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#E6F3F6] text-[#006B81] font-semibold'
+                          : 'text-slate-600 hover:bg-slate-100 font-medium'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </nav>
       </div>
 

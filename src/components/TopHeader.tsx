@@ -9,6 +9,7 @@ import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { getTicketListTitle } from '../pages/TicketListPage';
 import { loadEscalationData } from '../utils/escalationParser';
 import { EscalationFileMeta } from '../types/escalation';
+import { NAV_ITEMS as SR_NAV_ITEMS, useSupportReviewTab } from '../support-review/navStore';
 
 export const TopHeader: React.FC = () => {
   const {
@@ -21,6 +22,8 @@ export const TopHeader: React.FC = () => {
     filters,
     selectedAgingBucket,
   } = useTickets();
+  const supportReviewTab = useSupportReviewTab();
+  const supportReviewItem = SR_NAV_ITEMS.find(n => n.id === supportReviewTab);
 
   const getPageTitle = () => {
     switch (activePage) {
@@ -45,8 +48,10 @@ export const TopHeader: React.FC = () => {
         return 'Target Date Management';
       case 'temp-sol-registry':
         return 'Client-wise Temp Sol Registry';
-      case 'support-review':
-        return 'Support Review';
+      case 'support-review': {
+        const sub = SR_NAV_ITEMS.find(n => n.id === supportReviewTab)?.label;
+        return sub ? `Support Review / ${sub}` : 'Support Review';
+      }
       default:
         return 'Tactive Support Portal';
     }
@@ -147,9 +152,20 @@ export const TopHeader: React.FC = () => {
           </>
         )}
 
-        <h1 className="text-xl font-extrabold text-slate-900 uppercase tracking-wide truncate">
-          {getPageTitle()}
-        </h1>
+        {activePage === 'support-review' && supportReviewItem ? (
+          // Support Review: main title, then "/ <screen>" smaller and lighter on the same line
+          <h1 className="flex items-baseline gap-2 min-w-0">
+            <span className="text-xl font-extrabold text-slate-900 uppercase tracking-wide whitespace-nowrap">
+              Support Review
+            </span>
+            <span className="text-slate-300 text-lg font-light select-none" aria-hidden="true">/</span>
+            <span className="text-sm font-semibold text-[#006B81]/70 truncate">{supportReviewItem.label}</span>
+          </h1>
+        ) : (
+          <h1 className="text-xl font-extrabold text-slate-900 uppercase tracking-wide truncate">
+            {getPageTitle()}
+          </h1>
+        )}
       </div>
 
       {/* Right: File Pill + Upload Button */}

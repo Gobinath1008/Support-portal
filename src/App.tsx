@@ -33,10 +33,6 @@ const MainPortalLayout: React.FC = () => {
     return () => mobileBreakpoint.removeEventListener('change', handleBreakpointChange);
   }, []);
 
-  if (activePage === 'support-review') {
-    return <SupportReviewApp onBack={() => openRootPage('dashboard')} />;
-  }
-
   const renderActivePage = () => {
     switch (activePage) {
       case 'dashboard':
@@ -60,13 +56,16 @@ const MainPortalLayout: React.FC = () => {
         return <TargetDateManagementPage />;
       case 'ticket-list':
         return <TicketListPage />;
+      case 'support-review':
+        // Shown inside the main portal header / sidebar
+        return <SupportReviewApp embedded onBack={() => openRootPage('dashboard')} />;
       default:
         return <DashboardPage />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F8] flex w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F4F6F8] flex w-full max-w-full overflow-x-clip">
       {/* Persistent Left Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -75,7 +74,7 @@ const MainPortalLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden transition-[margin-left] duration-200 ease-in-out ${
+        className={`flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-clip transition-[margin-left] duration-200 ease-in-out ${
           sidebarCollapsed ? 'ml-16' : 'ml-60'
         }`}
       >
