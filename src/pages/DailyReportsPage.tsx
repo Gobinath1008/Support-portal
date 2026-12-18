@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import {
   CalendarDays,
   Download,
@@ -78,6 +80,12 @@ export const DailyReportsPage: React.FC = () => {
     () => (clientFilter === 'ALL' ? statusTickets : statusTickets.filter(t => clientKey(t.client) === clientFilter)),
     [statusTickets, clientFilter]
   );
+
+  const [tableSearch, setTableSearch] = useState('');
+  const tableRows = useMemo(() => {
+    const q = tableSearch.toLowerCase().trim();
+    return q ? displayedTickets.filter(t => ticketMatches(t, q)) : displayedTickets;
+  }, [displayedTickets, tableSearch]);
 
   const dateLabel = formatDateToDisplay(selectedDate);
 
@@ -246,43 +254,19 @@ export const DailyReportsPage: React.FC = () => {
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
           {/* Table Top Navigation & Easy Scroll Toolbar */}
           <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <TableSearch value={tableSearch} onChange={setTableSearch} />
               <span className="text-xs font-bold text-slate-800">
                 Tickets Raised on {dateLabel}
                 {statusFilter === 'OPEN' ? ' (Open)' : statusFilter === 'CLOSED' ? ' (Closed)' : ''}
               </span>
               <span className="text-xs text-slate-500 font-medium">
-                ({displayedTickets.length} records)
+                ({tableRows.length} records)
               </span>
+              <OpenClosedCounts statuses={tableRows.map(t => t.status)} />
             </div>
+            <TableClearButton onClick={() => { setTableSearch(''); setStatusFilter('ALL'); setClientFilter('ALL'); }} />
 
-            {/* Easy Horizontal Scroll Controls */}
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
-                Quick Scroll:
-              </span>
-              <button
-                onClick={() => scrollToPosition(0)}
-                title="Scroll to beginning"
-                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Start
-              </button>
-              <button
-                onClick={() => scrollHorizontally(-350)}
-                title="Scroll left"
-                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => scrollHorizontally(350)}
-                title="Scroll right"
-                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
 
           <div
@@ -307,7 +291,12 @@ export const DailyReportsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {displayedTickets.map((t, idx) => (
+                {tableRows.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="py-8 text-center text-slate-400">No tickets match your search.</td>
+                  </tr>
+                )}
+                {tableRows.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                       {idx + 1}

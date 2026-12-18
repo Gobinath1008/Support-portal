@@ -24,6 +24,10 @@ interface SupportAgingBarChartProps<T extends BucketLike> {
   onNatureClick?: (bucket: T, nature: Exclude<AgingNature, 'all'>) => void;
   /** Highlights the chosen Def / Dt.Uptd on the active card */
   activeNature?: AgingNature;
+  /** Click on the total in the middle of the donut (e.g. show all tickets) */
+  onCenterClick?: () => void;
+  /** Highlights the donut total as selected */
+  centerActive?: boolean;
 }
 
 export function SupportAgingBarChart<T extends BucketLike>({
@@ -35,6 +39,8 @@ export function SupportAgingBarChart<T extends BucketLike>({
   cardsGridClassName = 'grid grid-cols-2 gap-3',
   onNatureClick,
   activeNature = 'all',
+  onCenterClick,
+  centerActive = false,
 }: SupportAgingBarChartProps<T>) {
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
 
@@ -116,12 +122,32 @@ export function SupportAgingBarChart<T extends BucketLike>({
             </svg>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center">
-              <span className="text-2xl font-bold text-slate-900 tracking-tight leading-none tabular-nums">
-                {totalPending}
-              </span>
-              <span className="text-xs font-semibold text-slate-500 mt-1">
-                {centerLabel}
-              </span>
+              {onCenterClick ? (
+                <button
+                  type="button"
+                  title={`Click to see all ${totalPending} tickets`}
+                  onClick={onCenterClick}
+                  className={`pointer-events-auto w-[96px] h-[96px] rounded-full flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                    centerActive ? 'bg-[#E6F3F6] ring-2 ring-[#006B81]/30' : 'hover:bg-[#F0F9FB]'
+                  }`}
+                >
+                  <span className={`text-2xl font-bold tracking-tight leading-none tabular-nums ${centerActive ? 'text-[#006B81]' : 'text-slate-900'}`}>
+                    {totalPending}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 mt-1">
+                    {centerLabel}
+                  </span>
+                </button>
+              ) : (
+                <>
+                  <span className="text-2xl font-bold text-slate-900 tracking-tight leading-none tabular-nums">
+                    {totalPending}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 mt-1">
+                    {centerLabel}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>

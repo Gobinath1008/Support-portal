@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Search,
   X,
@@ -144,17 +146,7 @@ export const TargetDateManagementPage: React.FC = () => {
 
       {/* Search & Filter Bar */}
       <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2.5 text-xs">
-          <div className="sm:col-span-2 relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search Ticket No, Client, Module, Details..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full h-9 pl-9 pr-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81]"
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
 
           <div>
             <select
@@ -276,53 +268,29 @@ export const TargetDateManagementPage: React.FC = () => {
       {/* Main Target Dates Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
         <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <TableSearch value={search} onChange={setSearch} placeholder="Search ticket, client, module, details..." />
             <span className="text-xs font-bold text-slate-900">
               Target Milestones Matrix
             </span>
             <span className="text-xs text-slate-500 font-medium tabular-nums">
               ({filteredTickets.length} records)
             </span>
+            <OpenClosedCounts statuses={filteredTickets.map(t => t.status)} />
           </div>
+          <TableClearButton
+            onClick={() => {
+              setSearch('');
+              setClientFilter('ALL');
+              setModuleFilter('ALL');
+              setDepartmentFilter('ALL');
+              setTeamMilestoneFilter('ALL');
+              setDateFrom('');
+              setDateTo('');
+              setDateRangeError(null);
+            }}
+          />
 
-          <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 p-1 rounded-lg">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2">
-              Quick Scroll:
-            </span>
-
-            <button
-              onClick={() => scrollToPosition(0)}
-              title="Scroll to beginning"
-              className="px-2 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-white transition-colors cursor-pointer"
-            >
-              Start
-            </button>
-
-            <button
-              onClick={() => scrollHorizontally(-350)}
-              title="Scroll left"
-              className="p-1 rounded-md text-slate-600 hover:bg-white transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={scrollToTargetDates}
-              title="Jump directly to Target Dates"
-              className="px-2.5 py-1 rounded-md text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer flex items-center gap-1"
-            >
-              <span>Target Dates</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
-
-            <button
-              onClick={() => scrollHorizontally(350)}
-              title="Scroll right"
-              className="p-1 rounded-md text-slate-600 hover:bg-white transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
         <div
@@ -376,6 +344,11 @@ export const TargetDateManagementPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
+              {filteredTickets.length === 0 && (
+                <tr>
+                  <td colSpan={17} className="py-8 text-center text-slate-400">No tickets found.</td>
+                </tr>
+              )}
               {filteredTickets.map((t, idx) => {
                 const renderDateCell = (
                   field: MilestoneField,

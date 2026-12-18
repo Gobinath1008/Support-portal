@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Eye, Clock, X, MousePointerClick } from 'lucide-react';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { isDefectNature, natureKey } from '../utils/ticketMetrics';
 import { useTickets } from '../context/TicketContext';
@@ -57,7 +59,11 @@ export const TicketListPage: React.FC = () => {
     if (!bucket.dateWise) return bucket.tickets;
     if (!selDate) return [];
     return bucket.tickets.filter(t => {
-      if (ymdOf(t.raisedDate) !== selDate) return false;
+      // 'ALL' = donut total clicked: every day in the week
+      const ymd = ymdOf(t.raisedDate);
+      if (selDate === 'ALL') {
+        if (ymd < bucket.dateWise!.from || ymd > bucket.dateWise!.to) return false;
+      } else if (ymd !== selDate) return false;
       if (selNature === 'defect') return isDefectNature(t);
       if (selNature === 'dataUpdate') return natureKey(t) === 'data update';
       return true;
@@ -73,13 +79,7 @@ export const TicketListPage: React.FC = () => {
     if (!bucket) return [];
     const q = searchTerm.toLowerCase().trim();
     if (!q) return baseTickets;
-    return baseTickets.filter(
-      t =>
-        t.ticketNo.toLowerCase().includes(q) ||
-        t.client.toLowerCase().includes(q) ||
-        t.department.toLowerCase().includes(q) ||
-        t.status.toLowerCase().includes(q)
-    );
+    return baseTickets.filter(t => ticketMatches(t, q));
   }, [bucket, baseTickets, searchTerm]);
 
   const shown = useMemo(
@@ -164,6 +164,8 @@ export const TicketListPage: React.FC = () => {
                     cardsGridClassName="grid grid-cols-2 md:grid-cols-4 gap-3"
                     onBucketClick={b => pickDay(b.key, 'all')}
                     onNatureClick={(b, n) => pickDay(b.key, n)}
+                    onCenterClick={() => pickDay('ALL', 'all')}
+                    centerActive={selDate === 'ALL'}
                   />
                 );
               })()}
@@ -176,7 +178,7 @@ export const TicketListPage: React.FC = () => {
               <p className="text-sm font-semibold text-slate-800">Click a date box to see its tickets</p>
               <p className="text-xs text-slate-500">
                 Click <span className="font-semibold text-rose-600">Def</span> /{' '}
-                <span className="font-semibold text-[#006B81]">Dt.Uptd</span> for only those. Select a client on the left to see that client's dates.
+                <span className="font-semibold text-[#006B81]">Dt.Uptd</span> for only those, or the total in the circle for all. Select a client on the left to see that client's dates.
               </p>
             </div>
           ) : (
@@ -184,36 +186,23 @@ export const TicketListPage: React.FC = () => {
         <div className="flex-1 min-w-0 w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
           {/* Toolbar */}
           <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <TableSearch value={searchTerm} onChange={setSearchTerm} />
               <span className="text-xs font-bold text-slate-800">
-                {bucket.dateWise && selDate
+                {bucket.dateWise && selDate === 'ALL'
+                  ? `${bucket.label} – All dates`
+                  : bucket.dateWise && selDate
                   ? `${new Date(selDate + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' })}${
                       selNature === 'defect' ? ' – Defect' : selNature === 'dataUpdate' ? ' – Data Update' : ''
                     }`
                   : bucket.label}
               </span>
               <span className="text-xs text-slate-500 font-medium">({shown.length} records)</span>
-              {bucket.dateWise && selDate && (
-                <button
-                  type="button"
-                  onClick={() => { setSelDate(null); setSelNature('all'); }}
-                  title="Back to dates"
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:bg-slate-200 cursor-pointer"
-                >
-                  <X className="w-3 h-3" /> Clear
-                </button>
-              )}
+              <OpenClosedCounts statuses={shown.map(t => t.status)} />
             </div>
-            <div className="relative w-72 max-w-full">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search ticket, client, dept, status..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="w-full h-8 pl-8 pr-3 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#006B81]"
-              />
-            </div>
+            <TableClearButton
+              onClick={() => { setSearchTerm(''); setSelDate(null); setSelNature('all'); }}
+            />
           </div>
 
           {/* Table */}

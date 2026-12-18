@@ -17,6 +17,8 @@ import { StatusBadge } from '../components/StatusBadge';
 import { EmptyState } from '../components/EmptyState';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { exportOverdueReportToExcel } from '../utils/excelExporter';
 import { formatDateToDisplay } from '../utils/excelParser';
@@ -41,10 +43,12 @@ export const OverdueTicketsPage: React.FC = () => {
   // Overdue-days bucket cards (like Previous Week – Tickets In): chosen bucket + nature
   const [selBucket, setSelBucket] = useState<string | null>(null);
   const [selNature, setSelNature] = useState<'all' | 'defect' | 'dataUpdate'>('all');
+  const [tableSearch, setTableSearch] = useState('');
   useEffect(() => {
     setClientFilter('ALL');
     setSelBucket(null);
     setSelNature('all');
+    setTableSearch('');
   }, [activeTab]);
 
   const { devOverdue, qaOverdue, uniqueOverdueCount, stats } = overdueData;
@@ -91,55 +95,26 @@ export const OverdueTicketsPage: React.FC = () => {
       );
     }
 
+    const q = tableSearch.toLowerCase().trim();
+    const rows = q ? records.filter(r => ticketMatches(r.ticket, q)) : records;
+
     return (
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
         {/* Table Top Navigation & Easy Scroll Toolbar */}
         <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <TableSearch value={tableSearch} onChange={setTableSearch} />
             <span className="text-xs font-bold text-slate-800">
-              {label} Overdue – {OVERDUE_BUCKETS.find(b => b.key === selBucket)?.label}
+              {label} Overdue – {selBucket === 'ALL' ? 'All' : OVERDUE_BUCKETS.find(b => b.key === selBucket)?.label}
               {selNature === 'defect' ? ' – Defect' : selNature === 'dataUpdate' ? ' – Data Update' : ''}
             </span>
             <span className="text-xs text-slate-500 font-medium">
-              ({records.length} records)
+              ({rows.length} records)
             </span>
-            <button
-              type="button"
-              onClick={() => { setSelBucket(null); setSelNature('all'); }}
-              title="Back to overdue days"
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:bg-slate-200 cursor-pointer"
-            >
-              <X className="w-3 h-3" /> Clear
-            </button>
+            <OpenClosedCounts statuses={rows.map(r => r.ticket.status)} />
           </div>
+            <TableClearButton onClick={() => { setTableSearch(''); setSelBucket(null); setSelNature('all'); }} />
 
-          {/* Easy Horizontal Scroll Controls */}
-          <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
-              Quick Scroll:
-            </span>
-            <button
-              onClick={() => scrollToPosition(0)}
-              title="Scroll to beginning"
-              className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              Start
-            </button>
-            <button
-              onClick={() => scrollHorizontally(-350)}
-              title="Scroll left"
-              className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => scrollHorizontally(350)}
-              title="Scroll right"
-              className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
         <div
@@ -165,7 +140,12 @@ export const OverdueTicketsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {records.map((r, idx) => (
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="py-8 text-center text-slate-400">No tickets match your search.</td>
+                </tr>
+              )}
+              {rows.map((r, idx) => (
                 <tr key={`${r.ticket.ticketNo}-${r.milestoneType}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                   <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                     {idx + 1}
@@ -276,7 +256,10 @@ export const OverdueTicketsPage: React.FC = () => {
           };
         }).filter(c => c.key !== 'none' || tabRecords.some(r => !r.applicableDate));
         const bucket = OVERDUE_BUCKETS.find(b => b.key === selBucket);
-        const shown = bucket ? byClient.filter(r => bucket.test(r) && natureMatch(r, selNature)) : [];
+        const allPicked = selBucket === 'ALL';  // donut total clicked
+        const shown = allPicked
+          ? byClient
+          : bucket ? byClient.filter(r => bucket.test(r) && natureMatch(r, selNature)) : [];
         const pick = (key: string, n: 'all' | 'defect' | 'dataUpdate') => { setSelBucket(key); setSelNature(n); };
         return (
           <div className="flex flex-col lg:flex-row gap-4 items-start">
@@ -315,16 +298,18 @@ export const OverdueTicketsPage: React.FC = () => {
                   cardsGridClassName="grid grid-cols-2 md:grid-cols-3 gap-3"
                   onBucketClick={c => pick(c.key, 'all')}
                   onNatureClick={(c, n) => pick(c.key, n)}
+                  onCenterClick={() => pick('ALL', 'all')}
+                  centerActive={allPicked}
                 />
               </div>
 
-              {!bucket ? (
+              {!bucket && !allPicked ? (
                 <div className="bg-white rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center gap-1.5">
                   <MousePointerClick className="w-6 h-6 text-[#006B81]" />
                   <p className="text-sm font-semibold text-slate-800">Click an overdue box to see its tickets</p>
                   <p className="text-xs text-slate-500">
                     Click <span className="font-semibold text-rose-600">Def</span> /{' '}
-                    <span className="font-semibold text-[#006B81]">Dt.Uptd</span> for only those. Select a client on the left to see that client's overdue.
+                    <span className="font-semibold text-[#006B81]">Dt.Uptd</span> for only those, or the total in the circle for all. Select a client on the left to see that client's overdue.
                   </p>
                 </div>
               ) : (

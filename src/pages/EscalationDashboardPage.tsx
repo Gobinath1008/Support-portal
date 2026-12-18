@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   TrendingUp,
   Upload,
@@ -694,12 +696,14 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
           {/* Table Top Navigation & Easy Scroll Toolbar */}
           <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
+              <TableSearch value={searchQuery} onChange={setSearchQuery} />
               <span className="text-xs font-bold text-slate-800">
                 {activeDay === 'wednesday' ? 'Wednesday' : 'Friday'} Escalation Register
               </span>
               <span className="text-xs text-slate-500 font-medium">
                 ({filteredTickets.length} of {syncedCount} records)
               </span>
+              <OpenClosedCounts statuses={filteredTickets.map(t => t.status)} />
               {filterOnlyOverdueTargetDate && (
                 <button
                   type="button"
@@ -725,34 +729,19 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 </button>
               )}
             </div>
+            <TableClearButton
+              onClick={() => {
+                setSearchQuery('');
+                setFilterRegion('ALL');
+                setFilterPriority('ALL');
+                setFilterTeam('ALL');
+                setFilterClient('ALL');
+                setFilterDept('ALL');
+                setFilterOnlyNoTargetDate(false);
+                setFilterOnlyOverdueTargetDate(false);
+              }}
+            />
 
-            {/* Easy Horizontal Scroll Controls */}
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-2xs">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
-                Quick Scroll:
-              </span>
-              <button
-                onClick={() => scrollToPosition(0)}
-                title="Scroll to beginning"
-                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Start
-              </button>
-              <button
-                onClick={() => scrollHorizontally(-350)}
-                title="Scroll left"
-                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => scrollHorizontally(350)}
-                title="Scroll right"
-                className="p-1 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
 
           {/* Department-wise ticket count chips (click to filter) */}
@@ -833,6 +822,11 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
+                {filteredTickets.length === 0 && (
+                  <tr>
+                    <td colSpan={17} className="py-8 text-center text-slate-400">No tickets found.</td>
+                  </tr>
+                )}
                 {filteredTickets.map((t, idx) => (
                   <tr
                     key={`${t.ticketNo}-${idx}`}
@@ -1094,21 +1088,15 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
 
             {/* Modal Search Toolbar */}
             <div className="px-6 py-3 border-b border-slate-100 bg-white flex items-center justify-between gap-3 flex-wrap">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Search by ticket no, client, module, department..."
-                  value={modalSearchQuery}
-                  onChange={e => setModalSearchQuery(e.target.value)}
-                  className="w-full h-9 pl-10 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:border-[#006B81]"
-                />
+              <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium">
+                <TableSearch value={modalSearchQuery} onChange={setModalSearchQuery} />
+                <span>
+                  Showing <strong className="text-slate-800">{filteredModalTickets.length}</strong> of{' '}
+                  <strong className="text-slate-800">{activeModalTickets.length}</strong> tickets
+                </span>
+                <OpenClosedCounts statuses={filteredModalTickets.map(t => t.status)} />
               </div>
-
-              <div className="text-xs text-slate-500 font-medium">
-                Showing <strong className="text-slate-800">{filteredModalTickets.length}</strong> of{' '}
-                <strong className="text-slate-800">{activeModalTickets.length}</strong> tickets
-              </div>
+              <TableClearButton onClick={() => setModalSearchQuery('')} title="Clear search" />
             </div>
 
             {/* Modal Table Content */}

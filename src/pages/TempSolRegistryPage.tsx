@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import { ClipboardList, Search, Users, X, Upload } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { Ticket } from '../types/ticket';
@@ -102,15 +104,6 @@ export const TempSolRegistryPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search ticket, status, hotfix, SP name..."
-            className="h-10 w-72 pl-8 pr-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#006B81]"
-          />
-        </div>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
@@ -187,11 +180,16 @@ export const TempSolRegistryPage: React.FC = () => {
 
         {/* Table card (same design as Total Tickets register) */}
         <div className="flex-1 min-w-0 w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <TableSearch value={search} onChange={setSearch} placeholder="Search ticket, status, hotfix, SP name..." />
             <span className="text-xs font-bold text-slate-800">
               {selectedClient === 'ALL' ? 'All Clients' : clients.find(c => c.key === selectedClient)?.client || selectedClient} – Temp Sol Registry
             </span>
             <span className="text-xs text-slate-500 font-medium">({filtered.length} records)</span>
+            <OpenClosedCounts statuses={filtered.map(r => { const l = getLive(r.ticketNo); return l ? (l.openClosed || l.ticket.status) : undefined; })} />
+          </div>
+          <TableClearButton onClick={() => { setSearch(''); setSelectedClient('ALL'); }} />
           </div>
           <div className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth">
             <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">

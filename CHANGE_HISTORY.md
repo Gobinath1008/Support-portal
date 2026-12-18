@@ -409,6 +409,37 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Then (user: words and counts not aligned in the Date-wise card): Def and Dt.Uptd now on two rows, label (with dot) on the left and count right-aligned, so labels and counts line up in every card. Checked with a static render using the built CSS.
 - Clicks, client panel and table behaviour unchanged from the earlier step. `tsc` + `npm run build` pass. Pushed in `3266a54`.
 
+## Donut total click = all tickets (Tickets In + Overdue) (18 Dec)
+- User: on Previous Week – Tickets In, after choosing a client, clicking the number inside the circle (e.g. 13) should show all 13 tickets in the table.
+- `SupportAgingBarChart.tsx`: optional `onCenterClick` / `centerActive`; when given, the donut total is a round button (hover tint, tooltip "Click to see all n tickets", teal ring when chosen). Other pages pass nothing, so they look the same.
+- `TicketListPage.tsx`: centre click selects 'ALL' = every day in the week range for the chosen client (same count as the circle); toolbar "<title> – All dates", Clear works as before; hint text mentions the circle.
+- `OverdueTicketsPage.tsx`: same, centre click shows all overdue of the tab for the chosen client; toolbar "<Dev|QA> Overdue – All".
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Open / Closed count above the ticket table (18 Dec)
+- User: above the table's column names, show how many of the selected tickets are closed and how many open.
+- New `components/OpenClosedCounts.tsx`: "• Open n  • Closed n" (amber / green dots, same look and rule as the Dashboard Yesterday card: Closed = Status "Closed"/"Close", Open = the rest).
+- Shown in the table toolbar after "(n records)" in `TicketListPage.tsx` (all drill-down lists opened from Dashboard cards, incl. Tickets In) and `OverdueTicketsPage.tsx`; counts follow the shown rows (client / box / Def / Dt.Uptd / search).
+- Also on request: Daily Reports table (opened from the Dashboard Yesterday Tickets card) shows the same Open / Closed after "(n records)", following the shown rows (date / status / search filters).
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Whole app: Open / Closed on every ticket table, Quick Scroll removed (18 Dec)
+- User: every table with ticket details should show Closed and Open counts above it; remove Quick Scroll everywhere.
+- `OpenClosedCounts` added to the table toolbar (after the records count) in: `AllTicketsPage.tsx` (Total Tickets / dept / Live Stoppage / Temp Sol drill-downs), `EscalationDashboardPage.tsx` (status = escalation current status, else ticket status), `LiveMonitoringPage.tsx`, `TargetDateManagementPage.tsx`, `TempSolRegistryPage.tsx` (status looked up live from Support Analysis / Tickets Details by ticket no). Already on: Tickets list, Overdue, Daily Reports.
+- "Quick Scroll: Start / ‹ / › (/ Target Dates)" control removed from the table toolbars of: All Tickets, Daily Reports, Escalation Dashboard, Live Monitoring, Overdue, Target Date Management. The tables still scroll normally (mouse / trackpad / scrollbar). Scroll helper functions left in place, unused.
+- Dashboard month-wise module tables are counts, not ticket lists: unchanged.
+- Then (user screenshot): Total Tickets aging table button "Close ×" renamed to "× Clear", same grey style as the Clear on Tickets In / Overdue (still goes back to the aging boxes).
+- Then (user: on tables without a search box, put Clear at the top right above the table): in Total Tickets (aging) and Overdue the Clear button moved to the right end of the table toolbar (where Quick Scroll was), as a small white bordered button. Tickets In keeps Clear on the left because its right side has the search box.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
+## Whole app: search icon top-left + Clear top-right on every ticket table (18 Dec)
+- User: on every table, Clear at the top right (like Total Tickets / Overdue); search as a simple icon at the table's top left, open it only when needed.
+- New `components/TableToolbar.tsx`: `TableSearch` (small search icon; click opens a 224px box, stays open while it has text, Esc / × closes and clears), `TableClearButton` (white bordered "× Clear"), `ticketMatches` (ticket no, client, dept, assigned dept, module, status, ticket status, priority, support resource, details).
+- Applied to the table toolbar of: Tickets list (Previous Week etc.; the right-side search box removed), Total Tickets / All Tickets (big search box in the filter card removed, same `filters.search`), Overdue (new search), Daily Reports (new search), Live Monitoring ("Quick search" box removed from filters, same state), Target Date Management (search box removed from the filter bar, grid 7 → 5 cols), Temp Sol Registry (search box removed from the page header, same matching), Escalation Dashboard main register (uses the existing unused `searchQuery`) and its Target Date popup table (search box replaced; Open / Closed added there too).
+- Clear resets that table's search + its selections/filters: Tickets list (search, day, nature), All Tickets (search, aging box), Overdue (search, box, nature), Daily Reports (search, status, client), Live Monitoring (all its filters), Target Date (all its filters), Temp Sol (search, client), Escalation (search, region, priority, team, client, dept, target-date toggles), Escalation popup (search).
+- Tables stay visible with a "No tickets match your search." row when the search finds nothing, so the search can be changed / cleared.
+- Client-name search boxes in the client side panels unchanged. `tsc` + `npm run build` pass; toolbar look checked with a static render. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
