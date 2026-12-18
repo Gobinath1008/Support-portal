@@ -512,7 +512,7 @@ export const AllTicketsPage: React.FC = () => {
       {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}
       <div className="flex flex-col lg:flex-row gap-4 items-start">
         {(isTotalTicketsDrilldown || isLiveStoppageDrilldown || isTempSolDrilldown || filters.assignedDepartment !== 'ALL' || filters.department !== 'ALL') && clientMetrics.length > 0 && (
-          <aside className="w-full lg:w-72 shrink-0 bg-white rounded-xl border border-slate-200 overflow-hidden lg:sticky lg:top-4">
+          <aside className="w-full lg:w-72 shrink-0 bg-white rounded-xl border border-slate-200 overflow-hidden lg:sticky lg:top-[72px]">
             <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
               <div className="flex items-center gap-2 min-w-0">
                 <Users className="w-4 h-4 text-[#006B81] shrink-0" />

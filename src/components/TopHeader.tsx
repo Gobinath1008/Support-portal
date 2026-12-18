@@ -150,7 +150,7 @@ export const TopHeader: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-20 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Back button + title.
           Same style everywhere: MAIN PAGE (bold, uppercase) / sub page (small, light teal).
           Drill-down: main = page we came from, sub = current page; only the Back button goes back. */}
@@ -190,14 +190,17 @@ export const TopHeader: React.FC = () => {
       {/* Right: File Pill + Upload Button */}
       <div className="flex items-center gap-2.5 shrink-0">
         {activePillMeta && (
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#006B81] shrink-0" />
+          <div className="hidden md:flex items-center gap-2 h-8 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            <span className="relative flex shrink-0" title="Sheet loaded">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#006B81]" />
+              <span className="absolute -right-0.5 -bottom-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white" />
+            </span>
             <span className="font-medium max-w-[200px] truncate" title={activePillMeta.fileName}>
               {activePillMeta.fileName}
             </span>
             {uploadedAtText && (
               <>
-                <span className="text-slate-400">•</span>
+                <span className="w-px h-3.5 bg-slate-300" aria-hidden="true" />
                 <span className="text-slate-500 whitespace-nowrap" title="Uploaded">
                   {uploadedAtText}
                 </span>
@@ -208,7 +211,7 @@ export const TopHeader: React.FC = () => {
 
         <button
           onClick={handleUploadClick}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] shadow-xs transition-colors cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5" />
           <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'As on Date Sheet'}</span>

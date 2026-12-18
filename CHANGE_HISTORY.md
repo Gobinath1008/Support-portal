@@ -345,6 +345,26 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Tried a fast refresh without page reload (`refreshPortal()` in TicketContext); reverted on request. Click = `window.location.reload()` again; `TicketContext.tsx` unchanged.
 - `tsc` + `npm run build` pass. Pushed in `1982b84`.
 
+## Sidebar + header polish; collapsed sidebar opens on logo hover (18 Dec)
+- User: make sidebar and header neat / professional; when the sidebar is collapsed, hovering the logo should open it.
+- `Sidebar.tsx` (rewritten, same pages / same click actions):
+  - Collapsed: mouse over the logo opens the sidebar over the page (shadow), closes when the mouse leaves it; click logo / company name / › button keeps it open.
+  - One item style for all: active = light teal + 3px teal bar on the left; idle icons light grey.
+  - Section labels "NAVIGATION" and "REVIEW DASHBOARD"; collapsed shows a thin line instead.
+  - Sub-items (Wednesday / Friday, Support Review screens) slightly tighter; footer "Tactive Portal" + v1.2 tag.
+  - Expanded sidebar: company name click still reloads the site.
+- `TopHeader.tsx`: header slightly translucent + soft shadow; file chip light grey (h-8) with a thin divider before the upload time; upload button same height (h-8). Title / Back button unchanged.
+- Second pass (user asked again for a more professional look): active page = solid teal with white text + soft shadow (left bar removed); open Escalations / Support Review group header shows teal text, the open sub-item has a light-teal fill + teal mark on the tree line; sidebar background white → very light grey fade, brand area white. Header file chip: small green "loaded" dot on the sheet icon.
+- Checked in headless Edge (screenshot). `tsc` + `npm run build` pass. Not pushed yet.
+- Revert: `git checkout <last pushed commit> -- src/components/Sidebar.tsx src/components/TopHeader.tsx`.
+
+## Table column headers no longer cover the page header on scroll (18 Dec)
+- User screenshot: scrolling the Dashboard Month-Module table, its dark column header (Month - Year … Total) showed on top of the page header.
+- Cause: page header and table headers were both `z-20`; the table comes later in the page so it painted over the header (visible since the header became sticky).
+- Fix: `TopHeader.tsx` header `z-20` → `z-40` (all pages). `Sidebar.tsx` `z-30` → `z-[45]` so the hover-opened sidebar still shows over the header; modals / drawers stay on top (`z-50`).
+- Client side panels (`ClientSidePanel.tsx`, `AllTicketsPage.tsx`, `EscalationDashboardPage.tsx`, `TempSolRegistryPage.tsx`) `lg:sticky lg:top-4` → `lg:top-[72px]` so they stop just under the header instead of behind it.
+- `tsc` + `npm run build` pass. Not pushed yet.
+
 ## Reverted
 - 9-row fixed-height table change (reverted on request).
 - Single sidebar toggle (17 Dec): removing sidebar ‹ arrow / remembering collapsed state, reverted on request; both ☰ and ‹ work as before.
