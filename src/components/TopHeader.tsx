@@ -48,6 +48,8 @@ export const TopHeader: React.FC = () => {
         return 'Target Date Management';
       case 'temp-sol-registry':
         return 'Client-wise Temp Sol Registry';
+      case 'reopen-status':
+        return 'Reopen Status';
       case 'support-review': {
         const sub = SR_NAV_ITEMS.find(n => n.id === supportReviewTab)?.label;
         return sub ? `Support Review / ${sub}` : 'Support Review';
@@ -70,6 +72,7 @@ export const TopHeader: React.FC = () => {
     'overdue-tickets': 'Overdue Tickets',
     'target-dates': 'Target Date Management',
     'temp-sol-registry': 'Temp Sol Registry',
+    'reopen-status': 'Reopen Status',
     'support-review': 'Support Review',
   };
   const backLabel = previousPage ? PAGE_LABELS[previousPage] || 'Previous Page' : '';
@@ -214,7 +217,7 @@ export const TopHeader: React.FC = () => {
           className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] shadow-xs transition-colors cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5" />
-          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'As on Date Sheet'}</span>
+          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'Sheets'}</span>
         </button>
       </div>
     </header>

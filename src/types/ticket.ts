@@ -134,6 +134,7 @@ export interface FilterState {
 export type PageId =
   | 'dashboard'
   | 'temp-sol-registry'
+  | 'reopen-status'
   | 'escalation-dashboard'
   | 'escalation-wednesday'
   | 'escalation-friday'

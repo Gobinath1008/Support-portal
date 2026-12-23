@@ -12,6 +12,7 @@ import { parseExcelFile, parseDateToMidnight, formatDateToYMD } from '../utils/e
 import { isExcludedStatus } from '../utils/statusUtils';
 import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils/cloudSync';
 import { loadTempSolRegistry, saveTempSolRegistryFromCloud, type TempSolRegistryData } from '../utils/tempSolRegistry';
+import { loadReopenData, saveReopenData, type ReopenData } from '../utils/reopenSheet';
 import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
   computeDashboardKpis,
@@ -618,6 +619,16 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!localReg || localReg.rows.length === 0 || new Date(regEntry.uploadedAt).getTime() > localRegMs) {
           const cloudReg = await fetchPortalJson<TempSolRegistryData>(regEntry.url);
           if (cloudReg && !cancelled) saveTempSolRegistryFromCloud(cloudReg);
+        }
+      }
+
+      // Reopen Sheet - pull when missing or newer in cloud
+      const reopenEntry = files['portal/reopen-status.json'];
+      if (reopenEntry) {
+        const localReopen = loadReopenData();
+        if (!localReopen || new Date(reopenEntry.uploadedAt).getTime() > new Date(localReopen.updatedAt).getTime()) {
+          const cloudReopen = await fetchPortalJson<ReopenData>(reopenEntry.url);
+          if (cloudReopen && !cancelled) saveReopenData(cloudReopen, false);
         }
       }
 

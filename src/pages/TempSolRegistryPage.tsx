@@ -79,7 +79,7 @@ export const TempSolRegistryPage: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-900">No Client-wise Temp Sol Registry Found</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-          Upload the As on Date Sheet ("As on Date Support Status" Excel). The "Clientwise Temp Sol Registry" sheet will be read automatically.
+          Upload the Dashboard As on Sheet. The "Clientwise Temp Sol Registry" sheet will be read automatically.
         </p>
         <button
           onClick={() => setIsUploadModalOpen(true)}

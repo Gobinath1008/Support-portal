@@ -217,10 +217,10 @@ export const DashboardPage: React.FC = () => {
           <Upload className="w-5 h-5" />
         </div>
         <h2 className="mt-4 text-lg font-bold text-slate-900">
-          Upload As on Date Sheet
+          Upload Dashboard As on & Reopen Sheets
         </h2>
         <p className="mt-1 text-xs text-slate-500">
-          Import the As on Date Support Status Excel to view tickets, aging, and target dates.
+          Add the Dashboard As on Sheet and the Reopen Sheet together to view tickets, aging, and target dates.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           <button
@@ -228,7 +228,7 @@ export const DashboardPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#006B81] px-4 py-2 text-xs font-semibold text-white hover:bg-[#005567] transition-colors cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
-            Upload As on Date Sheet
+            Upload Dashboard As on & Reopen Sheets
           </button>
           <button
             onClick={() => downloadSampleExcel('A')}

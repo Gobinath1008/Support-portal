@@ -9,6 +9,7 @@ import {
   Calendar,
   BarChart3,
   ClipboardList,
+  RotateCcw,
   LucideIcon,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -160,6 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         {/* Navigation Items */}
         <nav className="space-y-0.5 px-2.5">
           <NavItem page="dashboard" label="Dashboard" icon={LayoutDashboard} />
+          <NavItem page="reopen-status" label="Reopen Status" icon={RotateCcw} />
           <NavItem page="temp-sol-registry" label="Client-wise Registry" icon={ClipboardList} />
 
           {/* Escalations */}

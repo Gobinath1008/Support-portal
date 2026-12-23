@@ -1,13 +1,21 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  UploadCloud,
-  FileSpreadsheet,
-  X,
-  AlertCircle,
-  Loader2,
-  CheckCircle2,
-} from 'lucide-react';
+import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, Plus, RotateCcw, X } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
+import { detectSheetKind, parseReopenFile, saveReopenData, type PortalSheetKind } from '../utils/reopenSheet';
+
+const SLOTS = [
+  { kind: 'as-on', label: 'Dashboard As on Sheet', example: 'Dashboard_AS_ON', icon: FileSpreadsheet },
+  { kind: 'reopen', label: 'Reopen Sheet', example: 'Reopen_Sheet', icon: RotateCcw },
+] as const;
+const AUDIT_SLOTS = [{ kind: 'audit', label: 'Audit Log', example: '', icon: FileSpreadsheet }] as const;
+
+/** Date and time written in the file name (…_23-12-2026_12-26-PM.xlsx). Null for other names. */
+const sheetStamp = (name?: string) => {
+  const m = name?.match(/(\d{2})-(\d{2})-(\d{4})_(\d{2})-(\d{2})-(AM|PM)/i);
+  if (!m) return null;
+  const month = new Date(Number(m[3]), Number(m[2]) - 1, 1).toLocaleDateString('en-GB', { month: 'short' });
+  return `${m[1]} ${month} ${m[3]}, ${m[4]}:${m[5]} ${m[6].toUpperCase()}`;
+};
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -15,8 +23,9 @@ interface UploadModalProps {
 }
 
 export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => {
-  const { loadNewFile } = useTickets();
-  const [stagedFile, setStagedFile] = useState<File | null>(null);
+  const { loadNewFile, setToastMessage } = useTickets();
+  const [staged, setStaged] = useState<Partial<Record<PortalSheetKind, File>>>({});
+  const [reopenCount, setReopenCount] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -24,7 +33,9 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const resetState = useCallback(() => {
-    setStagedFile(null);
+    setStaged({});
+    setReopenCount(null);
+    setIsDragging(false);
     setIsLoading(false);
     setErrorMessage(null);
     if (fileInputRef.current) {
@@ -38,32 +49,56 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     }
   }, [isOpen, resetState]);
 
-  const handleProcessFile = useCallback(
-    async (fileToProcess: File) => {
-      setIsLoading(true);
-      setErrorMessage(null);
+  // Both daily sheets are needed. An Audit Log export (Target Date history restore) is still accepted on its own.
+  const canUpload = Boolean((staged['as-on'] && staged.reopen) || staged.audit) && !isLoading;
 
-      const result = await loadNewFile(fileToProcess);
-      setIsLoading(false);
-
-      if (result.success) {
-        resetState();
-        onClose();
-      } else {
-        setErrorMessage(result.error || 'Failed to process Excel file.');
+  const stageFiles = useCallback(async (files: File[]) => {
+    setErrorMessage(null);
+    for (const file of files) {
+      if (!/\.xlsx?$/i.test(file.name)) {
+        setErrorMessage(`"${file.name}" is not an Excel file (.xlsx, .xls).`);
+        continue;
       }
-    },
-    [loadNewFile, onClose, resetState]
-  );
+      try {
+        const kind = await detectSheetKind(file);
+        // Small file: read it now, so a wrong sheet is reported before uploading
+        if (kind === 'reopen') setReopenCount((await parseReopenFile(file)).rows.length);
+        setStaged(prev => (kind === 'audit' ? { audit: file } : { ...prev, audit: undefined, [kind]: file }));
+      } catch (err) {
+        setErrorMessage(err instanceof Error && err.message.startsWith('Reopen Sheet') ? err.message : `Could not read "${file.name}".`);
+      }
+    }
+  }, []);
 
-  // Global 'Enter' key trigger when file is staged
+  const handleUpload = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      // Read the Reopen Sheet first: if either sheet is wrong, nothing is replaced
+      const reopen = staged.reopen && !staged.audit ? await parseReopenFile(staged.reopen) : null;
+      const result = await loadNewFile((staged.audit || staged['as-on'])!);
+      if (!result.success) throw new Error(result.error || 'Failed to process Excel file.');
+      if (reopen) {
+        saveReopenData(reopen, true);
+        setToastMessage(`Loaded Dashboard As on Sheet and Reopen Sheet (${reopen.rows.length} reopens)`);
+      }
+      resetState();
+      onClose();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to process Excel file.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [staged, loadNewFile, setToastMessage, onClose, resetState]);
+
+  // Global 'Enter' key trigger when both sheets are staged
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && stagedFile && !isLoading) {
+      if (e.key === 'Enter' && canUpload) {
         e.preventDefault();
-        handleProcessFile(stagedFile);
+        handleUpload();
       } else if (e.key === 'Escape' && !isLoading) {
         onClose();
       }
@@ -71,34 +106,31 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, stagedFile, isLoading, handleProcessFile, onClose]);
+  }, [isOpen, canUpload, isLoading, handleUpload, onClose]);
 
   if (!isOpen) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      const selected = e.target.files[0];
-      setStagedFile(selected);
-      setErrorMessage(null);
+      void stageFiles(Array.from(e.target.files));
+      e.target.value = ''; // allow choosing the same file again
     }
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
-    setIsDragging(true);
+    if (!isLoading) setIsDragging(true);
   };
 
-  const handleDragLeave = () => {
-    setIsDragging(false);
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) setIsDragging(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const dropped = e.dataTransfer.files[0];
-      setStagedFile(dropped);
-      setErrorMessage(null);
+    if (!isLoading && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      void stageFiles(Array.from(e.dataTransfer.files));
     }
   };
 
@@ -108,111 +140,151 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
+  const slots = staged.audit ? AUDIT_SLOTS : SLOTS;
+  const missing = slots.filter(slot => !staged[slot.kind]);
+  const asOnStamp = sheetStamp(staged['as-on']?.name);
+  const reopenStamp = sheetStamp(staged.reopen?.name);
+  const stampsDiffer = Boolean(asOnStamp && reopenStamp && asOnStamp !== reopenStamp);
+
+  const removeFile = (kind: PortalSheetKind) => {
+    setStaged(prev => ({ ...prev, [kind]: undefined }));
+    setErrorMessage(null);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+    <div
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fadeIn"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="upload-title"
+        className="w-full max-w-xl max-h-full overflow-y-auto bg-white rounded-2xl shadow-2xl"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div className="flex items-start justify-between gap-4 px-6 pt-5">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Upload / Replace As on Date Sheet</h2>
-            <p className="text-xs text-slate-500">Atomic reset: replaces all tickets & resets filters</p>
+            <h2 id="upload-title" className="text-xl font-bold text-slate-900">Upload daily sheets</h2>
+            <p className="text-sm text-slate-500 mt-0.5">Drop both files anywhere here, or click a box to browse.</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            aria-label="Close"
+            className="w-8 h-8 -mr-2 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-4">
-          {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-900 text-white text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-[#38BDF8] mt-0.5" />
-              <div className="leading-relaxed">{errorMessage}</div>
-            </div>
-          )}
+        <input ref={fileInputRef} type="file" accept=".xlsx,.xls" multiple onChange={handleFileChange} className="hidden" />
 
-          {/* Dropzone */}
-          <div
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
-              isDragging
-                ? 'border-[#006B81] bg-[#E6F3F6]/60'
-                : 'border-slate-200 hover:border-[#006B81]/60 hover:bg-slate-50'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <div className="w-14 h-14 rounded-full bg-[#E6F3F6] text-[#006B81] mx-auto flex items-center justify-center mb-3">
-              <UploadCloud className="w-7 h-7" />
-            </div>
-            <h3 className="text-base font-semibold text-slate-900">
-              Drag & Drop the As on Date Support Status sheet here
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">or click to browse (.xlsx, .xls)</p>
-          </div>
-
-          {/* Staged File Info */}
-          {stagedFile && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-3 overflow-hidden">
-                <div className="w-10 h-10 rounded-lg bg-[#E6F3F6] text-[#006B81] flex items-center justify-center shrink-0">
-                  <FileSpreadsheet className="w-5 h-5" />
-                </div>
-                <div className="truncate">
-                  <div className="text-xs font-semibold text-slate-900 truncate">
-                    {stagedFile.name}
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    {formatFileSize(stagedFile.size)}
-                  </div>
-                </div>
+        {/* One box per sheet; a file finds its own box from its content */}
+        <div className={`grid gap-3 px-6 py-5 ${slots.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : ''}`}>
+          {slots.map(({ kind, label, example, icon: Icon }) => {
+            const file = staged[kind];
+            const details = file && [kind === 'reopen' && reopenCount !== null && `${reopenCount} reopens`, formatFileSize(file.size)].filter(Boolean).join(' · ');
+            return (
+              <div key={kind} className="relative">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isLoading}
+                  className={`w-full h-44 p-4 rounded-xl border text-left flex flex-col transition-colors cursor-pointer disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40 ${
+                    file
+                      ? 'border-[#006B81] bg-[#E6F3F6]/40'
+                      : isDragging
+                        ? 'border-dashed border-[#006B81] bg-[#E6F3F6]/60'
+                        : 'border-dashed border-slate-300 hover:border-[#006B81] hover:bg-slate-50'
+                  }`}
+                >
+                  <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${file ? 'bg-[#006B81] text-white' : 'bg-slate-100 text-slate-500'}`}>
+                    {file ? <Check className="w-5 h-5" /> : <Icon className="w-4 h-4" />}
+                  </span>
+                  <span className="mt-auto text-base font-semibold text-slate-900">{label}</span>
+                  {file ? (
+                    <>
+                      <span className="w-full text-xs text-slate-600 truncate mt-0.5" title={file.name}>{sheetStamp(file.name) ?? file.name}</span>
+                      <span className="text-xs text-slate-500 tabular-nums mt-0.5">{details}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-xs text-slate-500 mt-0.5">{example}_….xlsx</span>
+                      <span className="text-xs font-semibold text-[#006B81] inline-flex items-center gap-1 mt-0.5">
+                        <Plus className="w-3 h-3" /> {isDragging ? 'Drop to add' : 'Choose file'}
+                      </span>
+                    </>
+                  )}
+                </button>
+                {file && !isLoading && (
+                  <button
+                    type="button"
+                    onClick={() => removeFile(kind)}
+                    aria-label={`Remove ${label}`}
+                    title="Remove"
+                    className="absolute top-3 right-3 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
-              <span className="text-xs font-semibold text-[#006B81] flex items-center gap-1 shrink-0">
-                <CheckCircle2 className="w-4 h-4" /> Ready
-              </span>
-            </div>
-          )}
+            );
+          })}
         </div>
+
+        {(errorMessage || stampsDiffer) && (
+          <div
+            role="alert"
+            className={`mx-6 mb-5 px-3 py-2.5 rounded-lg text-sm flex items-start gap-2 ${errorMessage ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-900'}`}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+            <span className="min-w-0 break-words">
+              {errorMessage || 'These two sheets were downloaded at different times. You can still upload, but the counts may not match.'}
+            </span>
+          </div>
+        )}
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-          <button
-            onClick={onClose}
-            disabled={isLoading}
-            className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() => stagedFile && handleProcessFile(stagedFile)}
-            disabled={!stagedFile || isLoading}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all ${
-              !stagedFile || isLoading
-                ? 'bg-slate-300 cursor-not-allowed'
-                : 'bg-[#006B81] hover:bg-[#005567] cursor-pointer'
-            }`}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Processing...</span>
-              </>
-            ) : (
-              <span>Analyze & Generate Report (Press Enter)</span>
-            )}
-          </button>
+        <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-sm text-slate-500" aria-live="polite">
+            {isLoading
+              ? 'Reading the sheets…'
+              : missing.length === 0
+                ? 'Ready. This replaces the current data.'
+                : missing.length === slots.length
+                  ? 'Both sheets are needed'
+                  : `${missing[0].label} is still needed`}
+          </span>
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isLoading}
+              className="h-9 px-3.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleUpload}
+              disabled={!canUpload}
+              className={`h-9 px-4 rounded-lg text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
+                canUpload || isLoading ? 'bg-[#006B81] text-white hover:bg-[#005567] cursor-pointer' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              }`}
+            >
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              {isLoading ? 'Uploading…' : 'Upload'}
+              {!isLoading && (
+                <kbd className={`inline-flex items-center gap-1 px-1.5 h-5 rounded text-xs font-medium ${canUpload ? 'bg-white/20' : 'bg-slate-200/70'}`}>
+                  <CornerDownLeft className="w-3 h-3" /> Enter
+                </kbd>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

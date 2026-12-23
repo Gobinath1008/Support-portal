@@ -447,3 +447,10 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Open items / notes
 - **Month-wise Pending (Module Breakdown) "Unknown" row**: ticket `C3_E_B1195-001072` — Raised Date blank in Tickets Details (row 360, likely merged cell); Support Analysis has 22 Oct 2026. Fix options: fill Excel, or code fallback to Support Analysis Raised Date (not done yet).
 - **Security review (no changes made)**: no login/auth; `/api/blob-upload` is unauthenticated with overwrite allowed; blobs are public; `npm audit` shows 7 high (xlsx, image-size, zod). Suggested: Vercel Deployment Protection / auth on upload API. Not decided yet.
+
+## Reopen Status page + two-sheet upload (23 Dec)
+- New page `src/pages/ReopenStatusPage.tsx` (sidebar, below Dashboard): Live + UTA reopen counts, Client / Support split, client panel, table.
+- Source: "Reopen Sheet" file (`src/utils/reopenSheet.ts`), stored in localStorage and shared via `portal/reopen-status.json`.
+- Upload popup takes the As on Date Sheet and the Reopen Sheet together; Enter works only when both are added. An Audit Log export is still accepted alone.
+- One reopen = ticket reaches QA as Reopened from the client or Support (Client -> Support -> QA = one).
+- Upload popup redesigned: one box per sheet (date, reopen count, remove button), drop anywhere, warning when the two sheets have different download times.
