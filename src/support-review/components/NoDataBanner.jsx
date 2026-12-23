@@ -11,7 +11,7 @@ export default function NoDataBanner({ title = 'No Support Review Data Yet', mes
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
       <p className="mt-2 text-sm text-slate-600">
         {message ||
-          'Upload the Dashboard As on Sheet from the main Dashboard (Upload button at the top). All Support Review pages use the same file.'}
+          'Upload the Dashboard Sheet from the main Dashboard (Upload button at the top). All Support Review pages use the same file.'}
       </p>
     </div>
   );

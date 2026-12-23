@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, Plus, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, X } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
-import { detectSheetKind, parseReopenFile, saveReopenData, type PortalSheetKind } from '../utils/reopenSheet';
+import { detectSheetKind, parseReopenFile, saveReopenData, type ReopenData } from '../utils/reopenSheet';
 
-const SLOTS = [
-  { kind: 'as-on', label: 'Dashboard As on Sheet', example: 'Dashboard_AS_ON', icon: FileSpreadsheet },
-  { kind: 'reopen', label: 'Reopen Sheet', example: 'Reopen_Sheet', icon: RotateCcw },
-] as const;
-const AUDIT_SLOTS = [{ kind: 'audit', label: 'Audit Log', example: '', icon: FileSpreadsheet }] as const;
+/** reopen = the Reopen Sheet tab, already read. Null for an Audit Log export (Target Date history restore). */
+interface StagedFile {
+  file: File;
+  reopen: ReopenData | null;
+}
 
 /** Date and time written in the file name (…_23-12-2026_12-26-PM.xlsx). Null for other names. */
 const sheetStamp = (name?: string) => {
@@ -24,8 +24,8 @@ interface UploadModalProps {
 
 export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => {
   const { loadNewFile, setToastMessage } = useTickets();
-  const [staged, setStaged] = useState<Partial<Record<PortalSheetKind, File>>>({});
-  const [reopenCount, setReopenCount] = useState<number | null>(null);
+  const [staged, setStaged] = useState<StagedFile | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -33,8 +33,8 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const resetState = useCallback(() => {
-    setStaged({});
-    setReopenCount(null);
+    setStaged(null);
+    setIsChecking(false);
     setIsDragging(false);
     setIsLoading(false);
     setErrorMessage(null);
@@ -49,38 +49,37 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     }
   }, [isOpen, resetState]);
 
-  // Both daily sheets are needed. An Audit Log export (Target Date history restore) is still accepted on its own.
-  const canUpload = Boolean((staged['as-on'] && staged.reopen) || staged.audit) && !isLoading;
+  const canUpload = Boolean(staged) && !isLoading && !isChecking;
 
-  const stageFiles = useCallback(async (files: File[]) => {
+  // Check the tabs and read the Reopen Sheet now, so a wrong file is reported before anything is replaced
+  const stageFile = useCallback(async (file: File) => {
     setErrorMessage(null);
-    for (const file of files) {
-      if (!/\.xlsx?$/i.test(file.name)) {
-        setErrorMessage(`"${file.name}" is not an Excel file (.xlsx, .xls).`);
-        continue;
-      }
-      try {
-        const kind = await detectSheetKind(file);
-        // Small file: read it now, so a wrong sheet is reported before uploading
-        if (kind === 'reopen') setReopenCount((await parseReopenFile(file)).rows.length);
-        setStaged(prev => (kind === 'audit' ? { audit: file } : { ...prev, audit: undefined, [kind]: file }));
-      } catch (err) {
-        setErrorMessage(err instanceof Error && err.message.startsWith('Reopen Sheet') ? err.message : `Could not read "${file.name}".`);
-      }
+    setStaged(null);
+    if (!/\.xlsx?$/i.test(file.name)) {
+      setErrorMessage(`"${file.name}" is not an Excel file (.xlsx, .xls).`);
+      return;
+    }
+    setIsChecking(true);
+    try {
+      const kind = await detectSheetKind(file);
+      setStaged({ file, reopen: kind === 'dashboard' ? await parseReopenFile(file) : null });
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : `Could not read "${file.name}".`);
+    } finally {
+      setIsChecking(false);
     }
   }, []);
 
   const handleUpload = useCallback(async () => {
+    if (!staged) return;
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      // Read the Reopen Sheet first: if either sheet is wrong, nothing is replaced
-      const reopen = staged.reopen && !staged.audit ? await parseReopenFile(staged.reopen) : null;
-      const result = await loadNewFile((staged.audit || staged['as-on'])!);
+      const result = await loadNewFile(staged.file);
       if (!result.success) throw new Error(result.error || 'Failed to process Excel file.');
-      if (reopen) {
-        saveReopenData(reopen, true);
-        setToastMessage(`Loaded Dashboard As on Sheet and Reopen Sheet (${reopen.rows.length} reopens)`);
+      if (staged.reopen) {
+        saveReopenData(staged.reopen, true);
+        setToastMessage(`Loaded Dashboard Sheet (${staged.reopen.rows.length} reopens)`);
       }
       resetState();
       onClose();
@@ -91,7 +90,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     }
   }, [staged, loadNewFile, setToastMessage, onClose, resetState]);
 
-  // Global 'Enter' key trigger when both sheets are staged
+  // Global 'Enter' key trigger when the sheet is staged
   useEffect(() => {
     if (!isOpen) return;
 
@@ -112,7 +111,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      void stageFiles(Array.from(e.target.files));
+      void stageFile(e.target.files[0]);
       e.target.value = ''; // allow choosing the same file again
     }
   };
@@ -130,7 +129,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     e.preventDefault();
     setIsDragging(false);
     if (!isLoading && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      void stageFiles(Array.from(e.dataTransfer.files));
+      void stageFile(e.dataTransfer.files[0]);
     }
   };
 
@@ -138,17 +137,6 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-
-  const slots = staged.audit ? AUDIT_SLOTS : SLOTS;
-  const missing = slots.filter(slot => !staged[slot.kind]);
-  const asOnStamp = sheetStamp(staged['as-on']?.name);
-  const reopenStamp = sheetStamp(staged.reopen?.name);
-  const stampsDiffer = Boolean(asOnStamp && reopenStamp && asOnStamp !== reopenStamp);
-
-  const removeFile = (kind: PortalSheetKind) => {
-    setStaged(prev => ({ ...prev, [kind]: undefined }));
-    setErrorMessage(null);
   };
 
   return (
@@ -162,13 +150,13 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
         role="dialog"
         aria-modal="true"
         aria-labelledby="upload-title"
-        className="w-full max-w-xl max-h-full overflow-y-auto bg-white rounded-2xl shadow-2xl"
+        className="w-full max-w-lg max-h-full overflow-y-auto bg-white rounded-2xl shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 pt-5">
           <div>
-            <h2 id="upload-title" className="text-xl font-bold text-slate-900">Upload daily sheets</h2>
-            <p className="text-sm text-slate-500 mt-0.5">Drop both files anywhere here, or click a box to browse.</p>
+            <h2 id="upload-title" className="text-xl font-bold text-slate-900">Upload Dashboard Sheet</h2>
+            <p className="text-sm text-slate-500 mt-0.5">One file: tickets and reopens together.</p>
           </div>
           <button
             type="button"
@@ -181,83 +169,69 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
           </button>
         </div>
 
-        <input ref={fileInputRef} type="file" accept=".xlsx,.xls" multiple onChange={handleFileChange} className="hidden" />
+        <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleFileChange} className="hidden" />
 
-        {/* One box per sheet; a file finds its own box from its content */}
-        <div className={`grid gap-3 px-6 py-5 ${slots.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : ''}`}>
-          {slots.map(({ kind, label, example, icon: Icon }) => {
-            const file = staged[kind];
-            const details = file && [kind === 'reopen' && reopenCount !== null && `${reopenCount} reopens`, formatFileSize(file.size)].filter(Boolean).join(' · ');
-            return (
-              <div key={kind} className="relative">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isLoading}
-                  className={`w-full h-44 p-4 rounded-xl border text-left flex flex-col transition-colors cursor-pointer disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40 ${
-                    file
-                      ? 'border-[#006B81] bg-[#E6F3F6]/40'
-                      : isDragging
-                        ? 'border-dashed border-[#006B81] bg-[#E6F3F6]/60'
-                        : 'border-dashed border-slate-300 hover:border-[#006B81] hover:bg-slate-50'
-                  }`}
-                >
-                  <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${file ? 'bg-[#006B81] text-white' : 'bg-slate-100 text-slate-500'}`}>
-                    {file ? <Check className="w-5 h-5" /> : <Icon className="w-4 h-4" />}
-                  </span>
-                  <span className="mt-auto text-base font-semibold text-slate-900">{label}</span>
-                  {file ? (
-                    <>
-                      <span className="w-full text-xs text-slate-600 truncate mt-0.5" title={file.name}>{sheetStamp(file.name) ?? file.name}</span>
-                      <span className="text-xs text-slate-500 tabular-nums mt-0.5">{details}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-xs text-slate-500 mt-0.5">{example}_….xlsx</span>
-                      <span className="text-xs font-semibold text-[#006B81] inline-flex items-center gap-1 mt-0.5">
-                        <Plus className="w-3 h-3" /> {isDragging ? 'Drop to add' : 'Choose file'}
-                      </span>
-                    </>
-                  )}
-                </button>
-                {file && !isLoading && (
-                  <button
-                    type="button"
-                    onClick={() => removeFile(kind)}
-                    aria-label={`Remove ${label}`}
-                    title="Remove"
-                    className="absolute top-3 right-3 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-white transition-colors cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
+        <div className="relative px-6 py-5">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isLoading || isChecking}
+            className={`w-full min-h-[104px] p-5 rounded-xl border text-left flex items-center gap-4 transition-colors cursor-pointer disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006B81]/40 ${
+              isDragging
+                ? 'border-dashed border-[#006B81] bg-[#E6F3F6]/60'
+                : staged
+                  ? 'border-[#006B81] bg-[#E6F3F6]/40'
+                  : 'border-dashed border-slate-300 hover:border-[#006B81] hover:bg-slate-50'
+            }`}
+          >
+            <span className={`w-11 h-11 rounded-lg shrink-0 flex items-center justify-center ${staged ? 'bg-[#006B81] text-white' : 'bg-slate-100 text-slate-500'}`}>
+              {isChecking ? <Loader2 className="w-5 h-5 animate-spin" /> : staged ? <Check className="w-5 h-5" /> : <FileSpreadsheet className="w-5 h-5" />}
+            </span>
+            {staged ? (
+              <span className="min-w-0 pr-8">
+                <span className="block text-base font-semibold text-slate-900">
+                  {staged.reopen ? 'Dashboard Sheet' : 'Audit Log'}
+                </span>
+                <span className="block text-sm text-slate-600 truncate mt-0.5" title={staged.file.name}>
+                  {sheetStamp(staged.file.name) ?? staged.file.name}
+                </span>
+                <span className="block text-xs text-slate-500 tabular-nums mt-0.5">
+                  {staged.reopen ? `${staged.reopen.rows.length} reopens · ` : ''}{formatFileSize(staged.file.size)}
+                </span>
+              </span>
+            ) : (
+              <span className="min-w-0">
+                <span className="block text-base font-semibold text-slate-900">
+                  {isChecking ? 'Checking the file…' : isDragging ? 'Drop to add' : 'Drop the file here, or click to browse'}
+                </span>
+                <span className="block text-xs text-slate-500 mt-0.5">Dashboard_Sheet_….xlsx</span>
+              </span>
+            )}
+          </button>
+          {staged && !isLoading && (
+            <button
+              type="button"
+              onClick={() => { setStaged(null); setErrorMessage(null); }}
+              aria-label="Remove file"
+              title="Remove"
+              className="absolute top-8 right-9 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-white transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
-        {(errorMessage || stampsDiffer) && (
-          <div
-            role="alert"
-            className={`mx-6 mb-5 px-3 py-2.5 rounded-lg text-sm flex items-start gap-2 ${errorMessage ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-900'}`}
-          >
+        {errorMessage && (
+          <div role="alert" className="mx-6 mb-5 px-3 py-2.5 rounded-lg text-sm flex items-start gap-2 bg-rose-50 text-rose-800">
             <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-            <span className="min-w-0 break-words">
-              {errorMessage || 'These two sheets were downloaded at different times. You can still upload, but the counts may not match.'}
-            </span>
+            <span className="min-w-0 break-words">{errorMessage}</span>
           </div>
         )}
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
           <span className="text-sm text-slate-500" aria-live="polite">
-            {isLoading
-              ? 'Reading the sheets…'
-              : missing.length === 0
-                ? 'Ready. This replaces the current data.'
-                : missing.length === slots.length
-                  ? 'Both sheets are needed'
-                  : `${missing[0].label} is still needed`}
+            {isLoading ? 'Reading the sheet…' : staged ? 'Ready. This replaces the current data.' : 'No file chosen'}
           </span>
           <div className="flex items-center gap-2 ml-auto">
             <button

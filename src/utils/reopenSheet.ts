@@ -35,20 +35,22 @@ export const REOPEN_EVENT = 'reopen-sheet-updated';
 
 const norm = (v: unknown) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export type PortalSheetKind = 'reopen' | 'as-on' | 'audit';
-
-/** Tells which daily sheet a file is, from its sheet names (the file name does not matter). */
-export async function detectSheetKind(file: File): Promise<PortalSheetKind> {
+/** Checks the tabs of an upload: the full Dashboard Sheet, or an Audit Log export. Throws when a needed tab is missing. */
+export async function detectSheetKind(file: File): Promise<'dashboard' | 'audit'> {
   const names = XLSX.read(await file.arrayBuffer(), { type: 'array', bookSheets: true }).SheetNames.map(norm);
-  if (names.includes('reopensheet')) return 'reopen';
   if (names.length === 1 && names[0] === 'auditlog') return 'audit';
-  return 'as-on';
+  const missing = ['Support Analysis', 'Reopen Sheet'].filter(tab => !names.includes(norm(tab)));
+  if (missing.length > 0) {
+    throw new Error(`"${file.name}" has no ${missing.join(' and no ')} tab. Upload the Dashboard Sheet from "download sheets".`);
+  }
+  return 'dashboard';
 }
 
 export async function parseReopenFile(file: File): Promise<ReopenData> {
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-  const sheetName = workbook.SheetNames.find(n => norm(n) === 'reopensheet');
+  const bytes = await file.arrayBuffer();
+  const sheetName = XLSX.read(bytes, { type: 'array', bookSheets: true }).SheetNames.find(n => norm(n) === 'reopensheet');
   if (!sheetName) throw new Error(`"${file.name}" has no "Reopen Sheet" tab.`);
+  const workbook = XLSX.read(bytes, { type: 'array', sheets: sheetName }); // only this tab: the other tabs are large
   const raw = XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[sheetName], { header: 1, defval: '' });
   const headers = (raw[0] || []).map(norm);
   const missing = ['Ticket No', 'Type', 'Client', 'Sent to QA Date'].filter(h => !headers.includes(norm(h)));

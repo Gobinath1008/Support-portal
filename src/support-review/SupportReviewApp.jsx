@@ -208,7 +208,7 @@ function SupportReviewLayout({ onBack, embedded = false }) {
             </div>
           ) : (
             <p className="text-xs text-slate-500">
-              Upload the <strong>Dashboard As on Sheet</strong> from the main Dashboard. Support Review uses the same file.
+              Upload the <strong>Dashboard Sheet</strong> from the main Dashboard. Support Review uses the same file.
             </p>
           )}
         </div>

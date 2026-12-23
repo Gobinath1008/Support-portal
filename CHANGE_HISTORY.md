@@ -454,3 +454,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Upload popup takes the As on Date Sheet and the Reopen Sheet together; Enter works only when both are added. An Audit Log export is still accepted alone.
 - One reopen = ticket reaches QA as Reopened from the client or Support (Client -> Support -> QA = one).
 - Upload popup redesigned: one box per sheet (date, reopen count, remove button), drop anywhere, warning when the two sheets have different download times.
+
+## One Dashboard Sheet upload (23 Dec)
+- The upload is one file again: Dashboard Sheet, with the As on tabs plus "Reopen Sheet" and "Not Counted". It replaces the two-file upload.
+- The ticket parser skips the two reopen tabs (they hold UTA tickets). A file without the Reopen Sheet tab is refused before anything is replaced.

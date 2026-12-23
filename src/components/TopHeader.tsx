@@ -217,7 +217,7 @@ export const TopHeader: React.FC = () => {
           className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] shadow-xs transition-colors cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5" />
-          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'Sheets'}</span>
+          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'Dashboard Sheet'}</span>
         </button>
       </div>
     </header>

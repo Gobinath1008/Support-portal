@@ -69,13 +69,13 @@ export const ReopenStatusPage: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-900">No Reopen Sheet Found</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-          Upload the Dashboard As on Sheet and the Reopen Sheet together to see the reopen counts.
+          Upload the Dashboard Sheet to see the reopen counts.
         </p>
         <button
           onClick={() => setIsUploadModalOpen(true)}
           className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006B81] hover:bg-[#005567] cursor-pointer inline-flex items-center gap-1.5"
         >
-          <Upload className="w-3.5 h-3.5" /> Upload Sheets
+          <Upload className="w-3.5 h-3.5" /> Upload Dashboard Sheet
         </button>
       </div>
     );
