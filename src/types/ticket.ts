@@ -135,6 +135,7 @@ export type PageId =
   | 'dashboard'
   | 'temp-sol-registry'
   | 'reopen-status'
+  | 'temp-sol-analysis'
   | 'escalation-dashboard'
   | 'escalation-wednesday'
   | 'escalation-friday'

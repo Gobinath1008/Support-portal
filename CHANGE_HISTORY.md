@@ -458,3 +458,9 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## One Dashboard Sheet upload (23 Dec)
 - The upload is one file again: Dashboard Sheet, with the As on tabs plus "Reopen Sheet" and "Not Counted". It replaces the two-file upload.
 - The ticket parser skips the two reopen tabs (they hold UTA tickets). A file without the Reopen Sheet tab is refused before anything is replaced.
+
+## Temp Sol Analysis page (24 Dec)
+- New page `src/pages/TempSolAnalysisPage.tsx` (sidebar, below Reopen Status): total / within 6 hours / above 6 hours, client panel, module boxes, ticket table. Click a client, then a module.
+- Source: "Temp Sol Analysis" tab of the Dashboard Sheet (`src/utils/tempSolAnalysis.ts`), stored in localStorage and shared via `portal/temp-sol-analysis.json`.
+- Time = Live Stoppage marked to Temp Solution marked, in office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. Live tickets raised from 1 Dec 2026.
+- The ticket parser skips this tab. A Dashboard Sheet without it is still accepted; the page then keeps the last analysis.

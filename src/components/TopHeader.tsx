@@ -50,6 +50,8 @@ export const TopHeader: React.FC = () => {
         return 'Client-wise Temp Sol Registry';
       case 'reopen-status':
         return 'Reopen Status';
+      case 'temp-sol-analysis':
+        return 'Temp Sol Analysis';
       case 'support-review': {
         const sub = SR_NAV_ITEMS.find(n => n.id === supportReviewTab)?.label;
         return sub ? `Support Review / ${sub}` : 'Support Review';
@@ -73,6 +75,7 @@ export const TopHeader: React.FC = () => {
     'target-dates': 'Target Date Management',
     'temp-sol-registry': 'Temp Sol Registry',
     'reopen-status': 'Reopen Status',
+    'temp-sol-analysis': 'Temp Sol Analysis',
     'support-review': 'Support Review',
   };
   const backLabel = previousPage ? PAGE_LABELS[previousPage] || 'Previous Page' : '';

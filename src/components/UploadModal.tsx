@@ -2,11 +2,13 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, X } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { detectSheetKind, parseReopenFile, saveReopenData, type ReopenData } from '../utils/reopenSheet';
+import { parseTempSolFile, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
 
 /** reopen = the Reopen Sheet tab, already read. Null for an Audit Log export (Target Date history restore). */
 interface StagedFile {
   file: File;
   reopen: ReopenData | null;
+  tempSol: TempSolData | null; // null also for a Dashboard Sheet made before the Temp Sol Analysis tab
 }
 
 /** Date and time written in the file name (…_23-12-2026_12-26-PM.xlsx). Null for other names. */
@@ -62,7 +64,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     setIsChecking(true);
     try {
       const kind = await detectSheetKind(file);
-      setStaged({ file, reopen: kind === 'dashboard' ? await parseReopenFile(file) : null });
+      setStaged({
+        file,
+        reopen: kind === 'dashboard' ? await parseReopenFile(file) : null,
+        tempSol: kind === 'dashboard' ? await parseTempSolFile(file) : null,
+      });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : `Could not read "${file.name}".`);
     } finally {
@@ -77,6 +83,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     try {
       const result = await loadNewFile(staged.file);
       if (!result.success) throw new Error(result.error || 'Failed to process Excel file.');
+      if (staged.tempSol) saveTempSolData(staged.tempSol, true);
       if (staged.reopen) {
         saveReopenData(staged.reopen, true);
         setToastMessage(`Loaded Dashboard Sheet (${staged.reopen.rows.length} reopens)`);

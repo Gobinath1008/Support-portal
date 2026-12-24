@@ -304,8 +304,8 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
   let firstNonEmpty: { name: string; sheet: XLSX.WorkSheet; rawRows: unknown[][] } | null = null;
 
   for (const name of workbook.SheetNames) {
-    // Reopen tabs are for the Reopen Status page (they hold UTA tickets too): never the ticket list
-    if (['reopen sheet', 'not counted'].includes(name.toLowerCase().trim())) continue;
+    // Tabs of the Reopen Status page (they hold UTA tickets too) and the Temp Sol Analysis page: never the ticket list
+    if (['reopen sheet', 'not counted', 'temp sol analysis'].includes(name.toLowerCase().trim())) continue;
     const sheet = workbook.Sheets[name];
     if (!sheet || !sheet['!ref']) continue;
 

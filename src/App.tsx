@@ -16,6 +16,7 @@ import { OverdueTicketsPage } from './pages/OverdueTicketsPage';
 import { TargetDateManagementPage } from './pages/TargetDateManagementPage';
 import { TempSolRegistryPage } from './pages/TempSolRegistryPage';
 import { ReopenStatusPage } from './pages/ReopenStatusPage';
+import { TempSolAnalysisPage } from './pages/TempSolAnalysisPage';
 import SupportReviewApp from './support-review/SupportReviewApp';
 
 const MainPortalLayout: React.FC = () => {
@@ -42,6 +43,8 @@ const MainPortalLayout: React.FC = () => {
         return <TempSolRegistryPage />;
       case 'reopen-status':
         return <ReopenStatusPage />;
+      case 'temp-sol-analysis':
+        return <TempSolAnalysisPage />;
       case 'escalation-dashboard':
       case 'escalation-wednesday':
         return <EscalationDashboardPage key="wednesday" initialDay="wednesday" />;

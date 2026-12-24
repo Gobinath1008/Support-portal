@@ -12,6 +12,7 @@ import { parseExcelFile, parseDateToMidnight, formatDateToYMD } from '../utils/e
 import { isExcludedStatus } from '../utils/statusUtils';
 import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils/cloudSync';
 import { loadTempSolRegistry, saveTempSolRegistryFromCloud, type TempSolRegistryData } from '../utils/tempSolRegistry';
+import { loadTempSolData, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
 import { loadReopenData, saveReopenData, type ReopenData } from '../utils/reopenSheet';
 import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
@@ -629,6 +630,16 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!localReopen || new Date(reopenEntry.uploadedAt).getTime() > new Date(localReopen.updatedAt).getTime()) {
           const cloudReopen = await fetchPortalJson<ReopenData>(reopenEntry.url);
           if (cloudReopen && !cancelled) saveReopenData(cloudReopen, false);
+        }
+      }
+
+      // Temp Sol Analysis - pull when missing or newer in cloud
+      const tempSolEntry = files['portal/temp-sol-analysis.json'];
+      if (tempSolEntry) {
+        const localTempSol = loadTempSolData();
+        if (!localTempSol || new Date(tempSolEntry.uploadedAt).getTime() > new Date(localTempSol.updatedAt).getTime()) {
+          const cloudTempSol = await fetchPortalJson<TempSolData>(tempSolEntry.url);
+          if (cloudTempSol && !cancelled) saveTempSolData(cloudTempSol, false);
         }
       }
 
