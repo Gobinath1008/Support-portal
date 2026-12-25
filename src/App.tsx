@@ -78,7 +78,7 @@ const MainPortalLayout: React.FC = () => {
       {/* Main Content Area */}
       <div
         className={`flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-clip transition-[margin-left] duration-200 ease-in-out ${
-          sidebarCollapsed ? 'ml-16' : 'ml-60'
+          sidebarCollapsed ? 'ml-16' : 'ml-64'
         }`}
       >
         <TopHeader />

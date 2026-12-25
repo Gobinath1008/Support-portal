@@ -28,7 +28,7 @@ export const TopHeader: React.FC = () => {
   const getPageTitle = () => {
     switch (activePage) {
       case 'dashboard':
-        return 'Dashboard Overview';
+        return 'Summary Overview';
       case 'escalation-dashboard':
       case 'escalation-wednesday':
         return 'Wednesday Escalations';
@@ -47,7 +47,7 @@ export const TopHeader: React.FC = () => {
       case 'temp-sol-registry':
         return 'Client-wise Temp Sol Registry';
       case 'reopen-status':
-        return 'Reopen Status';
+        return 'Reopen Summary';
       case 'temp-sol-analysis':
         return 'Temp Sol Analysis';
       case 'support-review': {
@@ -61,7 +61,7 @@ export const TopHeader: React.FC = () => {
 
   // Short names for the page the Back button returns to
   const PAGE_LABELS: Record<string, string> = {
-    dashboard: 'Dashboard',
+    dashboard: 'Summary Overview',
     'escalation-dashboard': 'Wednesday Escalations',
     'escalation-wednesday': 'Wednesday Escalations',
     'escalation-friday': 'Friday Escalations',
@@ -71,7 +71,7 @@ export const TopHeader: React.FC = () => {
     'live-monitoring': 'Live Stoppage',
     'target-dates': 'Target Date Management',
     'temp-sol-registry': 'Temp Sol Registry',
-    'reopen-status': 'Reopen Status',
+    'reopen-status': 'Reopen Summary',
     'temp-sol-analysis': 'Temp Sol Analysis',
     'support-review': 'Support Review',
   };
@@ -155,7 +155,7 @@ export const TopHeader: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-4 sm:px-6 flex items-center justify-between gap-3">
       {/* Left: Back button + title.
-          Same style everywhere: MAIN PAGE (bold, uppercase) / sub page (small, light teal).
+          Same style everywhere: Main Page (bold, Each Word With a Capital) / sub page (small, light teal).
           Drill-down: main = page we came from, sub = current page; only the Back button goes back. */}
       {(() => {
         const isReview = activePage === 'support-review' && !!supportReviewItem;
@@ -174,7 +174,7 @@ export const TopHeader: React.FC = () => {
               </button>
             )}
             <h1 className="flex items-baseline gap-2 min-w-0">
-              <span className={`text-xl font-extrabold text-slate-900 uppercase tracking-wide ${sub ? 'whitespace-nowrap' : 'truncate'}`}>
+              <span className={`text-xl font-extrabold text-slate-900 tracking-tight ${sub ? 'whitespace-nowrap' : 'truncate'}`}>
                 {main}
               </span>
               {sub && (

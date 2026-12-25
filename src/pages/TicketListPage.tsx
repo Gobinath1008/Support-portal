@@ -90,7 +90,7 @@ export const TicketListPage: React.FC = () => {
   );
 
   if (!bucket) {
-    return <EmptyState title="No tickets selected" message="Open a box or bar from the Dashboard to see its tickets here." />;
+    return <EmptyState title="No tickets selected" message="Open a box or bar from the Summary Overview to see its tickets here." />;
   }
 
   const isAging = !bucket.titleOverride;

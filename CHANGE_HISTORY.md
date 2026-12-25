@@ -545,3 +545,10 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 
 ## Daily Reports: closed tickets of older dates (25 Dec)
 - The page had only the open tickets and the last days' tickets, so older dates left out closed ones. It now also uses all Support Analysis tickets; every date shows open + closed as in the sheet.
+
+## Sidebar redesign (25 Dec)
+- Choosing a Support Review screen no longer moves the menu back to the top. The menu parts were defined inside `Sidebar`, so React made them again on every click; they are now outside it.
+- Two sections, Tickets and Reviews; Target Date Management and Escalations (last) are under Tickets, Support Review under Reviews. Escalations and Support Review open one at a time, still closed when the site loads. Dark look; Dashboard stays highlighted on the pages opened from its cards.
+- The sidebar is a little wider (`w-64`), so no name is cut. The logo row and the footer (© year Tactive, Version) stay in place, only the menu scrolls. Version: `VERSION` in `Sidebar.tsx`.
+- The clicked row gets its colour at once, the page opens right after (`go` in `Sidebar.tsx`). Before, the colour waited until the page was ready.
+- The Dashboard page is now called Summary Overview (menu, title, Back button). Reopen Status is now called Reopen Summary. Page names in the header are no longer in full capitals.
