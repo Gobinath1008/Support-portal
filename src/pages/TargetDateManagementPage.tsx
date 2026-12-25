@@ -3,15 +3,16 @@ import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Search,
-  X,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
+  Filter,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { Ticket } from '../types/ticket';
 import { formatDateToDisplay } from '../utils/excelParser';
 import { StatusBadge } from '../components/StatusBadge';
+import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 
 type MilestoneField =
   | 'dev1TargetDate'
@@ -145,125 +146,79 @@ export const TargetDateManagementPage: React.FC = () => {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
-
-          <div>
-            <select
-              value={clientFilter}
-              onChange={e => setClientFilter(e.target.value)}
-              className="w-full h-9 px-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] truncate"
-            >
-              <option value="ALL">All Clients ({filterOptions.clients.length})</option>
-              {filterOptions.clients.map(c => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={moduleFilter}
-              onChange={e => setModuleFilter(e.target.value)}
-              className="w-full h-9 px-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] truncate"
-            >
-              <option value="ALL">All Modules ({filterOptions.modules.length})</option>
-              {filterOptions.modules.map(m => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={departmentFilter}
-              onChange={e => setDepartmentFilter(e.target.value)}
-              className="w-full h-9 px-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] truncate"
-            >
-              <option value="ALL">All Departments</option>
-              {filterOptions.departments.map(d => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={teamMilestoneFilter}
-              onChange={e => setTeamMilestoneFilter(e.target.value as any)}
-              className="w-full h-9 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-[#006B81] truncate"
-            >
-              <option value="ALL">All Milestone States</option>
-              <option value="DevPending">Dev Target Pending</option>
-              <option value="QAPending">QA Target Pending</option>
-              <option value="AllSet">All Milestones Set</option>
-            </select>
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <input
-                type="date"
-                value={dateFrom}
-                max={dateTo || undefined}
-                onChange={e => {
-                  const val = e.target.value;
-                  if (val && dateTo && val > dateTo) {
-                    setDateRangeError('From Date must be earlier than To Date');
-                    return;
-                  }
-                  setDateRangeError(null);
-                  setDateFrom(val);
-                }}
-                title="Raised Date From"
-                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-xs text-slate-700 outline-none focus:border-[#006B81] ${
-                  dateRangeError ? 'border-slate-900' : 'border-slate-200'
-                }`}
-              />
-              <span className="text-slate-400">-</span>
-              <input
-                type="date"
-                value={dateTo}
-                min={dateFrom || undefined}
-                onChange={e => {
-                  const val = e.target.value;
-                  if (val && dateFrom && val < dateFrom) {
-                    setDateRangeError('To Date must be greater than From Date');
-                    return;
-                  }
-                  setDateRangeError(null);
-                  setDateTo(val);
-                }}
-                title="Raised Date To"
-                className={`w-1/2 h-9 px-2 bg-white border rounded-lg text-xs text-slate-700 outline-none focus:border-[#006B81] ${
-                  dateRangeError ? 'border-slate-900' : 'border-slate-200'
-                }`}
-              />
-              {hasActiveFilters && (
-                <button
-                  onClick={() => {
-                    setSearch('');
-                    setClientFilter('ALL');
-                    setModuleFilter('ALL');
-                    setDepartmentFilter('ALL');
-                    setTeamMilestoneFilter('ALL');
-                    setDateFrom('');
-                    setDateTo('');
-                    setDateRangeError(null);
-                  }}
-                  title="Reset all filters"
-                  className="h-9 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium text-xs flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            {dateRangeError && (
-              <p className="text-xs font-semibold text-slate-900 mt-1">{dateRangeError}</p>
-            )}
-          </div>
-        </div>
-      </div>
+      <FilterBox
+        right={hasActiveFilters && (
+          <TableClearButton
+            title="Reset all filters"
+            onClick={() => {
+              setSearch('');
+              setClientFilter('ALL');
+              setModuleFilter('ALL');
+              setDepartmentFilter('ALL');
+              setTeamMilestoneFilter('ALL');
+              setDateFrom('');
+              setDateTo('');
+              setDateRangeError(null);
+            }}
+          />
+        )}
+      >
+        <FilterSelect label="Client" icon={<Filter className="w-4 h-4 text-[#006B81]" />} value={clientFilter} onChange={setClientFilter}>
+          <option value="ALL">All Clients ({filterOptions.clients.length})</option>
+          {filterOptions.clients.map(c => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Module" value={moduleFilter} onChange={setModuleFilter}>
+          <option value="ALL">All Modules ({filterOptions.modules.length})</option>
+          {filterOptions.modules.map(m => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Department" value={departmentFilter} onChange={setDepartmentFilter}>
+          <option value="ALL">All Departments</option>
+          {filterOptions.departments.map(d => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Milestone" value={teamMilestoneFilter} onChange={v => setTeamMilestoneFilter(v as any)}>
+          <option value="ALL">All Milestone States</option>
+          <option value="DevPending">Dev Target Pending</option>
+          <option value="QAPending">QA Target Pending</option>
+          <option value="AllSet">All Milestones Set</option>
+        </FilterSelect>
+        <FilterRange>
+          <FilterDate
+            label="Raised From"
+            value={dateFrom}
+            max={dateTo}
+            invalid={Boolean(dateRangeError)}
+            onChange={val => {
+              if (val && dateTo && val > dateTo) {
+                setDateRangeError('From Date must be earlier than To Date');
+                return;
+              }
+              setDateRangeError(null);
+              setDateFrom(val);
+            }}
+          />
+          <FilterDate
+            label="To"
+            value={dateTo}
+            min={dateFrom}
+            invalid={Boolean(dateRangeError)}
+            onChange={val => {
+              if (val && dateFrom && val < dateFrom) {
+                setDateRangeError('To Date must be greater than From Date');
+                return;
+              }
+              setDateRangeError(null);
+              setDateTo(val);
+            }}
+          />
+        </FilterRange>
+        {dateRangeError && <FilterError>{dateRangeError}</FilterError>}
+      </FilterBox>
 
       {/* Main Target Dates Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">

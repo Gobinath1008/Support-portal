@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlarmClock, CheckCircle2, Timer, Upload } from 'lucide-react';
+import { AlarmClock, CalendarDays, CheckCircle2, Timer, Upload } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
+import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 import { KpiCard } from '../components/KpiCard';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TableClearButton, TableSearch } from '../components/TableToolbar';
-import { loadTempSolData, TEMP_SOL_EVENT, TempSolData, TempSolRow } from '../utils/tempSolAnalysis';
+import { ALL_DATES, loadPeriod, loadTempSolData, periodRange, raisedDay, savePeriod, TEMP_SOL_EVENT, TempSolData, TempSolPeriod, TempSolRow } from '../utils/tempSolAnalysis';
 
 type LimitFilter = 'ALL' | 'ABOVE' | 'WITHIN';
 
@@ -13,7 +14,10 @@ const showTime = (m: number | null) => (m === null ? '—' : `${Math.floor(m / 6
 const inLimit = (r: TempSolRow, f: LimitFilter) => f === 'ALL' || (f === 'ABOVE') === r.above6;
 const average = (rows: TempSolRow[]) => (rows.length ? Math.round(rows.reduce((sum, r) => sum + r.minutes, 0) / rows.length) : null);
 
-const HEADERS = ['Client', 'Module', 'Time Taken', 'Live Stoppage', 'Temp Solution', 'Before Dept', 'First Dept', 'Dept to Temp Sol', 'Raise to Dept', 'Raised', 'Current Dept', 'Ticket Status', 'Priority', 'Department Path', 'Detail'];
+const showDay = (d: string) => new Date(`${d}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const showMonth = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Raise to Dept', 'First Dept', 'Dept to Temp Sol', 'Time Taken', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
 
 export const TempSolAnalysisPage: React.FC = () => {
   const { setIsUploadModalOpen, allSupportTickets, tickets, setSelectedTicket } = useTickets();
@@ -22,6 +26,7 @@ export const TempSolAnalysisPage: React.FC = () => {
   const [client, setClient] = useState('ALL');
   const [module, setModule] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [period, setPeriod] = useState<TempSolPeriod>(loadPeriod);
 
   useEffect(() => {
     const refresh = () => setData(loadTempSolData());
@@ -29,7 +34,20 @@ export const TempSolAnalysisPage: React.FC = () => {
     return () => window.removeEventListener(TEMP_SOL_EVENT, refresh);
   }, []);
 
-  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const allRows = useMemo(() => data?.rows ?? [], [data]);
+  const range = periodRange(period);
+  const wrongRange = Boolean(range.from && range.to && range.from > range.to);
+  // Cards, clients, modules and table all use the tickets raised in the chosen period
+  const rows = useMemo(() => allRows.filter(r => {
+    const day = raisedDay(r);
+    return (!range.from || day >= range.from) && (!range.to || day <= range.to);
+  }), [allRows, range.from, range.to]);
+  const firstDay = useMemo(() => allRows.map(raisedDay).filter(Boolean).sort()[0] ?? '', [allRows]);
+  const months = useMemo(() => {
+    const set = new Set(allRows.map(r => raisedDay(r).slice(0, 7)).filter(Boolean));
+    if (/^\d{4}-\d{2}$/.test(period.period)) set.add(period.period); // a remembered month stays in the list
+    return [...set].sort().reverse();
+  }, [allRows, period.period]);
   const inScope = useMemo(() => rows.filter(r => inLimit(r, limit)), [rows, limit]);
   const ofClient = useMemo(() => inScope.filter(r => client === 'ALL' || clientKey(r.client) === client), [inScope, client]);
 
@@ -51,6 +69,7 @@ export const TempSolAnalysisPage: React.FC = () => {
 
   // A new card or client starts again from all modules
   const chooseLimit = (f: LimitFilter) => { setLimit(f); setClient('ALL'); setModule('ALL'); };
+  const choosePeriod = (p: TempSolPeriod) => { setPeriod(p); savePeriod(p); setClient('ALL'); setModule('ALL'); };
   const chooseClient = (c: string) => { setClient(c); setModule('ALL'); };
 
   if (!data) {
@@ -81,6 +100,33 @@ export const TempSolAnalysisPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <FilterBox
+        right={
+          <>
+            <span className="text-slate-500 font-medium tabular-nums">{rows.length} of {allRows.length} tickets</span>
+            {period.period !== 'ALL' && <TableClearButton title="Show all dates" onClick={() => choosePeriod(ALL_DATES)} />}
+          </>
+        }
+      >
+        <FilterSelect
+          label="Raised Date"
+          icon={<CalendarDays className="w-4 h-4 text-[#006B81]" />}
+          value={period.period}
+          onChange={v => choosePeriod({ period: v, ...(v === 'CUSTOM' ? range : { from: '', to: '' }) })}
+        >
+          <option value="ALL">All Dates</option>
+          <option value="LAST_7">Last 7 Days</option>
+          <option value="THIS_MONTH">This Month</option>
+          {months.map(m => <option key={m} value={m}>{showMonth(m)}</option>)}
+          <option value="CUSTOM">Custom Dates</option>
+        </FilterSelect>
+        <FilterRange>
+          <FilterDate label="From" value={range.from} invalid={wrongRange} onChange={v => choosePeriod({ period: 'CUSTOM', ...range, from: v })} />
+          <FilterDate label="To" value={range.to} invalid={wrongRange} onChange={v => choosePeriod({ period: 'CUSTOM', ...range, to: v })} />
+        </FilterRange>
+        {wrongRange && <FilterError>From date is after To date</FilterError>}
+      </FilterBox>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {cards.map(c => {
           const list = rows.filter(r => inLimit(r, c.key));
@@ -164,7 +210,7 @@ export const TempSolAnalysisPage: React.FC = () => {
                 <tbody className="divide-y divide-slate-200">
                   {shown.map((r, i) => {
                     const ticket = ticketByNo.get(r.ticketNo.toLowerCase());
-                    const cells = [r.client, r.module, showTime(r.minutes), r.liveStoppage, r.tempSolution, showTime(r.beforeDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.raiseToDept), r.raised, r.department, r.ticketStatus, r.priority, r.path];
+                    const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.raiseToDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.minutes), r.path, r.department, r.ticketStatus, r.priority];
                     return (
                       <tr key={r.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                         <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{i + 1}</td>
@@ -200,7 +246,7 @@ export const TempSolAnalysisPage: React.FC = () => {
               </table>
             </div>
             <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
-              Time from Live Stoppage to Temp Solution, in office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. Tickets raised from 1 Dec 2026. Sheet: {data.fileName}
+              Time from Live Stoppage to Temp Solution, in office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. {firstDay && `The sheet has tickets raised from ${showDay(firstDay)}. `}Sheet: {data.fileName}
             </div>
           </div>
         </div>

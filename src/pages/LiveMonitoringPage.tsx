@@ -8,11 +8,13 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Filter,
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
+import { FilterBox, FilterField, FilterSelect } from '../components/FilterControls';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { formatDateToDisplay } from '../utils/excelParser';
 
@@ -189,73 +191,49 @@ export const LiveMonitoringPage: React.FC = () => {
               <span className="w-2 h-2 rounded-full bg-[#006B81]" />
               <span className="text-xs font-semibold text-[#006B81] whitespace-nowrap">Live Stoppage Only</span>
             </div>
-
-            {/* Include Hold Toggle */}
-            <div className="flex items-center gap-3 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
-              <label htmlFor="holdToggle" className="text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap">
-                Include Hold Status
-              </label>
-              <button
-                id="holdToggle"
-                type="button"
-                role="switch"
-                aria-checked={includeHold}
-                onClick={() => setIncludeHold(prev => !prev)}
-                className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors duration-200 ease-in-out cursor-pointer ${
-                  includeHold ? 'bg-[#006B81]' : 'bg-slate-300'
-                }`}
-              >
-                <div
-                  className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
-                    includeHold ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-xs">
-
-          <select
-            value={filterDept}
-            aria-label="Filter by department"
-            onChange={e => setFilterDept(e.target.value)}
-            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-          >
-            <option value="ALL">All Departments</option>
-            {filterOptions.depts.map(d => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
-
-          <select
-            value={filterPriority}
-            aria-label="Filter by priority"
-            onChange={e => setFilterPriority(e.target.value)}
-            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-          >
-            <option value="ALL">All Priorities</option>
-            {filterOptions.priorities.map(p => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-
-          <select
-            value={filterStatus}
-            aria-label="Filter by status"
-            onChange={e => setFilterStatus(e.target.value)}
-            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-          >
-            <option value="ALL">All Statuses</option>
-            {filterOptions.statuses.map(s => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-
-        </div>
       </div>
+
+      <FilterBox>
+        <FilterSelect label="Department" icon={<Filter className="w-4 h-4 text-[#006B81]" />} value={filterDept} onChange={setFilterDept}>
+          <option value="ALL">All Departments</option>
+          {filterOptions.depts.map(d => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Priority" value={filterPriority} onChange={setFilterPriority}>
+          <option value="ALL">All Priorities</option>
+          {filterOptions.priorities.map(p => (
+            <option key={p} value={p}>{p}</option>
+          ))}
+        </FilterSelect>
+        <FilterSelect label="Status" value={filterStatus} onChange={setFilterStatus}>
+          <option value="ALL">All Statuses</option>
+          {filterOptions.statuses.map(s => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </FilterSelect>
+        <FilterField label="Include Hold Status">
+          <button
+            id="holdToggle"
+            type="button"
+            role="switch"
+            aria-checked={includeHold}
+            onClick={() => setIncludeHold(prev => !prev)}
+            className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors duration-200 ease-in-out cursor-pointer ${
+              includeHold ? 'bg-[#006B81]' : 'bg-slate-300'
+            }`}
+          >
+            <div
+              className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ease-in-out ${
+                includeHold ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </FilterField>
+      </FilterBox>
 
       {/* Table */}
       {activeTickets.length > 0 || searchQuery.trim() !== '' ? (

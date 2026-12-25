@@ -3,7 +3,6 @@ import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Search,
-  RotateCcw,
   Download,
   Eye,
   ChevronLeft, 
@@ -17,6 +16,7 @@ import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
+import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { exportTicketsToExcel } from '../utils/excelExporter';
 import { Ticket } from '../types/ticket';
@@ -348,156 +348,68 @@ export const AllTicketsPage: React.FC = () => {
 
       {/* Search & Export Toolbar (hidden when drilled down from Dashboard Department-wise Tickets) */}
       {filters.assignedDepartment === 'ALL' && (
-        <div className="bg-white rounded-2xl border border-[#E5ECF6] p-4 sm:p-5 shadow-sm space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="hidden md:block flex-1" />
-
-          <div className="flex items-center gap-2 flex-wrap md:justify-end">
-            {hasActiveFilters && (
-              <button
-                onClick={() => { resetFilters(); }}
-                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Filters</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 8 Independent Filters Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
-          {/* 1. Priority */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Priority</label>
-            <select
-              value={filters.priority}
-              onChange={e => {
-                setFilters(prev => ({ ...prev, priority: e.target.value }));
+        <FilterBox right={hasActiveFilters && <TableClearButton title="Reset all filters" onClick={() => { resetFilters(); }} />}>
+          <FilterSelect label="Priority" icon={<Filter className="w-4 h-4 text-[#006B81]" />} value={filters.priority} onChange={v => setFilters(prev => ({ ...prev, priority: v }))}>
+            <option value="ALL">All Priorities</option>
+            {filterOptions.priorities.map(p => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </FilterSelect>
+          <FilterSelect label="Department" value={filters.department} onChange={v => setFilters(prev => ({ ...prev, department: v }))}>
+            <option value="ALL">All Departments</option>
+            {filterOptions.departments.map(d => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </FilterSelect>
+          <FilterSelect label="Status" value={filters.status} onChange={v => setFilters(prev => ({ ...prev, status: v }))}>
+            <option value="ALL">All (Open &amp; Closed)</option>
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+          </FilterSelect>
+          <FilterSelect label="Client" value={filters.client} onChange={v => setFilters(prev => ({ ...prev, client: v }))}>
+            <option value="ALL">All Clients</option>
+            {filterOptions.clients.map(c => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </FilterSelect>
+          <FilterSelect label="Module" value={filters.module} onChange={v => setFilters(prev => ({ ...prev, module: v }))}>
+            <option value="ALL">All Modules</option>
+            {filterOptions.modules.map(m => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </FilterSelect>
+          <FilterRange>
+            <FilterDate
+              label="Raised From"
+              value={filters.fromDate}
+              max={filters.toDate}
+              invalid={Boolean(dateRangeError)}
+              onChange={val => {
+                if (val && filters.toDate && val > filters.toDate) {
+                  setDateRangeError('From Date must be earlier than To Date');
+                  return;
+                }
+                setDateRangeError(null);
+                setFilters(prev => ({ ...prev, fromDate: val }));
               }}
-              className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500"
-            >
-              <option value="ALL">All Priorities</option>
-              {filterOptions.priorities.map(p => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* 2. Department */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Department</label>
-            <select
-              value={filters.department}
-              onChange={e => {
-                setFilters(prev => ({ ...prev, department: e.target.value }));
+            />
+            <FilterDate
+              label="To"
+              value={filters.toDate}
+              min={filters.fromDate}
+              invalid={Boolean(dateRangeError)}
+              onChange={val => {
+                if (val && filters.fromDate && val < filters.fromDate) {
+                  setDateRangeError('To Date must be greater than From Date');
+                  return;
+                }
+                setDateRangeError(null);
+                setFilters(prev => ({ ...prev, toDate: val }));
               }}
-              className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500"
-            >
-              <option value="ALL">All Departments</option>
-              {filterOptions.departments.map(d => (
-                <option key={d} value={d}>{d}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* 3. Status (Open / Closed) */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Status</label>
-            <select
-              value={filters.status}
-              onChange={e => {
-                setFilters(prev => ({ ...prev, status: e.target.value }));
-              }}
-              className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
-            >
-              <option value="ALL">All (Open &amp; Closed)</option>
-              <option value="Open">Open</option>
-              <option value="Closed">Closed</option>
-            </select>
-          </div>
-
-          {/* 4. Client */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Client</label>
-            <select
-              value={filters.client}
-              onChange={e => {
-                setFilters(prev => ({ ...prev, client: e.target.value }));
-              }}
-              className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
-            >
-              <option value="ALL">All Clients</option>
-              {filterOptions.clients.map(c => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* 5. Module */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Module</label>
-            <select
-              value={filters.module}
-              onChange={e => {
-                setFilters(prev => ({ ...prev, module: e.target.value }));
-              }}
-              className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-[#006B81]"
-            >
-              <option value="ALL">All Modules</option>
-              {filterOptions.modules.map(m => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* 6. Raised Date Range */}
-          <div>
-            <label className="text-xs font-semibold text-slate-500 block mb-1">Date Range</label>
-            <div className="flex min-w-0 items-center gap-2">
-              <input
-                type="date"
-                value={filters.fromDate}
-                max={filters.toDate || undefined}
-                onChange={e => {
-                  const val = e.target.value;
-                  if (val && filters.toDate && val > filters.toDate) {
-                    setDateRangeError('From Date must be earlier than To Date');
-                    return;
-                  }
-                  setDateRangeError(null);
-                  setFilters(prev => ({ ...prev, fromDate: val }));
-                }}
-                className={`min-w-0 w-1/2 h-10 px-2 bg-slate-50 border rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] ${
-                  dateRangeError ? 'border-slate-900' : 'border-slate-200'
-                }`}
-                title="From Date"
-              />
-              <input
-                type="date"
-                value={filters.toDate}
-                min={filters.fromDate || undefined}
-                onChange={e => {
-                  const val = e.target.value;
-                  if (val && filters.fromDate && val < filters.fromDate) {
-                    setDateRangeError('To Date must be greater than From Date');
-                    return;
-                  }
-                  setDateRangeError(null);
-                  setFilters(prev => ({ ...prev, toDate: val }));
-                }}
-                className={`min-w-0 w-1/2 h-10 px-2 bg-slate-50 border rounded-lg text-xs text-slate-800 outline-none focus:border-[#006B81] ${
-                  dateRangeError ? 'border-slate-900' : 'border-slate-200'
-                }`}
-                title="To Date"
-              />
-            </div>
-            {dateRangeError && (
-              <p className="text-xs font-semibold text-slate-900 mt-1">{dateRangeError}</p>
-            )}
-          </div>
-        </div>
-        </div>
+            />
+          </FilterRange>
+          {dateRangeError && <FilterError>{dateRangeError}</FilterError>}
+        </FilterBox>
       )}
 
       {/* Split Master-Detail Layout when drilled down into Department, otherwise full-width table */}

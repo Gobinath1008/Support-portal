@@ -16,6 +16,7 @@ import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
+import { FilterBox, FilterDate, FilterSelect } from '../components/FilterControls';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import {
@@ -127,60 +128,19 @@ export const DailyReportsPage: React.FC = () => {
       />
 
       {/* Date Switcher & Export Header */}
-      <div className="bg-white rounded-2xl border border-[#E5ECF6] p-5 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Quick Toggles */}
-        <div className="flex items-center gap-2">
-          <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-semibold">
-            <button
-              onClick={() => setDateMode('today')}
-              className={`px-4 py-2 rounded-lg transition-all ${
-                dateMode === 'today'
-                  ? 'bg-white text-[#1D63ED] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Today
-            </button>
-            <button
-              onClick={() => setDateMode('yesterday')}
-              className={`px-4 py-2 rounded-lg transition-all ${
-                dateMode === 'yesterday'
-                  ? 'bg-white text-[#1D63ED] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Yesterday
-            </button>
-            <button
-              onClick={() => setDateMode('custom')}
-              className={`px-4 py-2 rounded-lg transition-all ${
-                dateMode === 'custom'
-                  ? 'bg-white text-[#1D63ED] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Custom Date
-            </button>
-          </div>
-
-          {dateMode === 'custom' && (
-            <input
-              type="date"
-              value={customDate}
-              onChange={e => setCustomDate(e.target.value)}
-              className="py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
-            />
-          )}
-        </div>
-
-        {/* Selected Date Notice */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 bg-[#E6F3F6] border border-[#006B81]/30 px-3.5 py-2 rounded-xl">
-            <CalendarDays className="w-4 h-4 text-[#006B81]" />
-            <span>Reporting Date: {dateLabel}</span>
-          </div>
-        </div>
-      </div>
+      <FilterBox right={<span className="text-slate-500 font-medium">Reporting Date: {dateLabel}</span>}>
+        <FilterSelect
+          label="Report Date"
+          icon={<CalendarDays className="w-4 h-4 text-[#006B81]" />}
+          value={dateMode}
+          onChange={v => setDateMode(v as typeof dateMode)}
+        >
+          <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
+          <option value="custom">Custom Date</option>
+        </FilterSelect>
+        {dateMode === 'custom' && <FilterDate label="Date" value={customDate} onChange={setCustomDate} />}
+      </FilterBox>
 
       {/* 4 Summary KPIs Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

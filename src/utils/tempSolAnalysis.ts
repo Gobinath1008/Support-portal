@@ -18,7 +18,6 @@ export interface TempSolRow {
   minutes: number; // Live Stoppage -> Temp Solution
   above6: boolean;
   raiseToDept: number | null;
-  beforeDept: number | null;
   firstDept: string;
   deptToTempSol: number | null;
   path: string;
@@ -79,7 +78,6 @@ export async function parseTempSolFile(file: File): Promise<TempSolData | null> 
       minutes: minutes('Time Taken') ?? 0,
       above6: text('Above 6 Hrs').toLowerCase() === 'yes',
       raiseToDept: minutes('Raise to Department'),
-      beforeDept: minutes('Before Department'),
       firstDept: text('First Department'),
       deptToTempSol: minutes('Department to Temp Solution'),
       path: text('Department Path'),
@@ -107,5 +105,52 @@ export function loadTempSolData(): TempSolData | null {
     return raw ? (JSON.parse(raw) as TempSolData) : null;
   } catch {
     return null;
+  }
+}
+
+/** Raised-date filter of the page. period: ALL, THIS_MONTH, LAST_7, CUSTOM or one month ("2027-01"). from / to are used by CUSTOM only. */
+export interface TempSolPeriod {
+  period: string;
+  from: string; // YYYY-MM-DD, '' = open
+  to: string;
+}
+
+const PERIOD_KEY = 'it_portal_temp_sol_period_v1';
+export const ALL_DATES: TempSolPeriod = { period: 'ALL', from: '', to: '' };
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** "23/12/2026 06:05 PM" -> "2026-12-23" */
+export const raisedDay = (r: TempSolRow): string => {
+  const m = r.raised.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+};
+
+/** First and last day of the chosen period ('' = open). */
+export function periodRange(p: TempSolPeriod, today = new Date()): { from: string; to: string } {
+  const [y, m, d] = [today.getFullYear(), today.getMonth(), today.getDate()];
+  if (p.period === 'CUSTOM') return { from: p.from, to: p.to };
+  if (p.period === 'THIS_MONTH') return { from: ymd(new Date(y, m, 1)), to: ymd(new Date(y, m + 1, 0)) };
+  if (p.period === 'LAST_7') return { from: ymd(new Date(y, m, d - 6)), to: ymd(today) };
+  if (/^\d{4}-\d{2}$/.test(p.period)) {
+    const [py, pm] = p.period.split('-').map(Number);
+    return { from: `${p.period}-01`, to: ymd(new Date(py, pm, 0)) };
+  }
+  return { from: '', to: '' };
+}
+
+/** The last choice is kept in this browser, so the page opens with it again. */
+export function savePeriod(p: TempSolPeriod): void {
+  try {
+    localStorage.setItem(PERIOD_KEY, JSON.stringify(p));
+  } catch { /* the filter still works for this visit */ }
+}
+
+export function loadPeriod(): TempSolPeriod {
+  try {
+    const p = JSON.parse(localStorage.getItem(PERIOD_KEY) || 'null');
+    return p && typeof p.period === 'string' ? { period: p.period, from: String(p.from || ''), to: String(p.to || '') } : ALL_DATES;
+  } catch {
+    return ALL_DATES;
   }
 }

@@ -13,11 +13,13 @@ import {
   LogOut,
   FolderOpen,
   CheckCircle2,
+  ChevronDown,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import type { Ticket as TicketT } from '../types/ticket';
 import { isDefectNature } from '../utils/ticketMetrics';
 import { KpiCard } from '../components/KpiCard';
+import { FILTER_CONTROL } from '../components/FilterControls';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
@@ -446,17 +448,14 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIopDropdownOpen(prev => (prev === 'year' ? null : 'year'))}
-                    className={`h-7 px-2.5 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
-                      iopSelectedYears.length > 0
-                        ? 'bg-[#E6F3F6] border-[#006B81] text-[#006B81] font-semibold'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                    }`}
+                    className={`${FILTER_CONTROL} max-w-[190px] flex items-center gap-2`}
                   >
-                    {iopSelectedYears.length === 0 ? 'All Years' : iopSelectedYears.join(', ')} ▾
+                    <span className="truncate">{iopSelectedYears.length === 0 ? 'All Years' : iopSelectedYears.join(', ')}</span>
+                    <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${iopDropdownOpen === 'year' ? 'rotate-180' : ''}`} />
                   </button>
                   {iopDropdownOpen === 'year' && (
-                    <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2.5 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-0.5">
+                    <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-3 space-y-2">
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs font-bold text-slate-700">
                         <span>Select Years</span>
                         {iopSelectedYears.length > 0 && (
                           <button
@@ -500,13 +499,9 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIopDropdownOpen(prev => (prev === 'month' ? null : 'month'))}
-                    className={`h-7 px-2.5 text-xs font-medium rounded-md border cursor-pointer transition-colors ${
-                      iopSelectedMonths.length > 0
-                        ? 'bg-[#E6F3F6] border-[#006B81] text-[#006B81] font-semibold'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                    }`}
+                    className={`${FILTER_CONTROL} max-w-[190px] flex items-center gap-2`}
                   >
-                    {iopSelectedMonths.length === 0
+                    <span className="truncate">{iopSelectedMonths.length === 0
                       ? 'All Months'
                       : iopSelectedMonths
                           .map(
@@ -517,12 +512,12 @@ export const DashboardPage: React.FC = () => {
                                 '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec',
                               }[c] || c)
                           )
-                          .join(', ')}{' '}
-                    ▾
+                          .join(', ')}</span>
+                    <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${iopDropdownOpen === 'month' ? 'rotate-180' : ''}`} />
                   </button>
                   {iopDropdownOpen === 'month' && (
-                    <div className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2.5 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 px-0.5">
+                    <div className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-3 space-y-2">
+                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 text-xs font-bold text-slate-700">
                         <span>Select Months</span>
                         {iopSelectedMonths.length > 0 && (
                           <button
@@ -607,7 +602,7 @@ export const DashboardPage: React.FC = () => {
                 <select
                   value={agingDept}
                   onChange={e => setAgingDept(e.target.value)}
-                  className="h-7 max-w-[180px] px-2 rounded-md border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006B81] cursor-pointer"
+                  className={`${FILTER_CONTROL} max-w-[190px] truncate`}
                   title="Select department"
                 >
                   <option value="SUPPORT">Support Team</option>

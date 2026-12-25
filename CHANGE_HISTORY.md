@@ -464,3 +464,22 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Source: "Temp Sol Analysis" tab of the Dashboard Sheet (`src/utils/tempSolAnalysis.ts`), stored in localStorage and shared via `portal/temp-sol-analysis.json`.
 - Time = Live Stoppage marked to Temp Solution marked, in office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. Live tickets raised from 1 Dec 2026.
 - The ticket parser skips this tab. A Dashboard Sheet without it is still accepted; the page then keeps the last analysis.
+
+## Column name on Temp Sol Analysis (24 Dec)
+- "Before Dept" is now "Live to Dept" (Live Stoppage to first department). Only the name changed; the sheet column is still "Before Department".
+- Table columns are in the order things happen: Raised, Raise to Dept, First Dept, Live Stoppage, Live to Dept, Temp Solution, Dept to Temp Sol, Time Taken, Department Path.
+
+## Temp Sol Analysis: "Live to Dept" removed (25 Dec)
+- Column removed from the page: Live Stoppage is ticked while sending the ticket to the department, so the time was 0h 00m for 61 of 62 tickets. Time Taken is unchanged and still starts at Live Stoppage.
+- The sheet still has the "Before Department" column; the portal no longer reads it.
+- Column order: Raised, Live Stoppage, Temp Solution (the three times together), then Raise to Dept, First Dept, Dept to Temp Sol, Time Taken, Department Path, Current Dept, Ticket Status, Priority, Detail.
+
+## Temp Sol Analysis: Raised Date filter (25 Dec)
+- Filter bar above the cards: All Dates, Last 7 Days, This Month, each month found in the sheet, Custom Dates; From / To can also be typed directly (either side can be left empty).
+- Cards, averages, client panel, modules and table all follow it. The choice is remembered in that browser; Clear in the bar goes back to All Dates.
+- "download sheets" is unchanged: the tab has every ticket raised from 1 Dec 2026, the page narrows it. Tickets before that need the start date changed in the script.
+
+## One filter design on every page (25 Dec)
+- New `src/components/FilterControls.tsx` (FilterBox, FilterSelect, FilterDate, FilterField, FilterRange, FilterError): white bar, name beside the control, same dropdown / date box, Clear at the right. Taken from Temp Sol Analysis.
+- Used by: Temp Sol Analysis, All Tickets, Daily Reports, Live Stoppage, Target Date Management, Dashboard (Top 5 IOP years / months, Action Pending - Aging department) and the six Support Review pages (`FilterBar.jsx`).
+- Only the design changed: options, rules, Apply on Support Review and the date checks are the same. Daily Reports Today / Yesterday / Custom Date is now a dropdown; Include Hold Status is in the filter bar.
