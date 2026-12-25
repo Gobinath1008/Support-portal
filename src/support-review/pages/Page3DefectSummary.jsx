@@ -199,15 +199,15 @@ export default function Page3DefectSummary() {
                       <td className="px-3 py-1 text-slate-700">{changeRow.label}</td>
                       {PAGE3_MODULES.map((mod) => {
                         const diff = changeRow.diffs[mod];
-                        const badgeClass =
+                        const textClass =
                           diff < 0
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'text-emerald-700'
                             : diff > 0
-                            ? 'bg-rose-50 text-rose-700'
-                            : 'bg-slate-100 text-slate-600';
+                            ? 'text-rose-700'
+                            : 'text-slate-600';
                         return (
                           <td key={mod} className="px-3 py-1 tabular-nums">
-                            <span className={`inline-block px-2 py-0.5 rounded-md text-xs ${badgeClass}`}>
+                            <span className={`text-xs ${textClass}`}>
                               {diff > 0 ? `+${diff}` : diff}
                             </span>
                           </td>
@@ -215,12 +215,12 @@ export default function Page3DefectSummary() {
                       })}
                       <td className="px-3 py-1 tabular-nums">
                         <span
-                          className={`inline-block px-2.5 py-0.5 rounded-md text-xs ${
+                          className={`text-xs ${
                             changeRow.totalDiff < 0
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'text-emerald-700'
                               : changeRow.totalDiff > 0
-                              ? 'bg-rose-100 text-rose-800'
-                              : 'bg-slate-100 text-slate-700'
+                              ? 'text-rose-700'
+                              : 'text-slate-700'
                           }`}
                         >
                           {changeRow.totalDiff > 0 ? `+${changeRow.totalDiff}` : changeRow.totalDiff}

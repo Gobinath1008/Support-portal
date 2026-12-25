@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Eye, Clock, X, MousePointerClick } from 'lucide-react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { isDefectNature, natureKey } from '../utils/ticketMetrics';
@@ -15,6 +16,7 @@ export const getTicketListTitle = (b: { titleOverride?: string; scopeLabel?: str
 
 /** Full-page ticket list that replaces the old drill-down popup. */
 export const TicketListPage: React.FC = () => {
+  const pageOf = usePaging();
   const { selectedAgingBucket: bucket, setSelectedTicket } = useTickets();
   const [searchTerm, setSearchTerm] = useState('');
   const [clientFilter, setClientFilter] = useState<string>('ALL');
@@ -92,6 +94,8 @@ export const TicketListPage: React.FC = () => {
   }
 
   const isAging = !bucket.titleOverride;
+
+  const page = pageOf(shown, t => t.ticketNo);
 
   return (
     <div className="space-y-4">
@@ -221,10 +225,10 @@ export const TicketListPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {shown.map((t, idx) => (
+                {page.rows.map((t, idx) => (
                   <tr key={`${t.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group align-middle">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
-                      {idx + 1}
+                      {page.start + idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[45px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button
@@ -238,10 +242,7 @@ export const TicketListPage: React.FC = () => {
                     <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
                     <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">{t.raisedDateFormatted}</td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold text-white"
-                        style={{ backgroundColor: bucket.color }}
-                      >
+                      <span className="font-medium text-slate-700 tabular-nums">
                         {t.daysPending} Days
                       </span>
                     </td>
@@ -251,7 +252,7 @@ export const TicketListPage: React.FC = () => {
                     <td className="py-1 px-3 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
+                        className="inline-flex align-middle items-center gap-1 text-xs font-semibold text-[#006B81] hover:underline cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         View
@@ -267,6 +268,7 @@ export const TicketListPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <TablePager paged={page} />
         </div>
           )}
         </div>

@@ -16,14 +16,14 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
-import type { Ticket as TicketT } from '../types/ticket';
+import type { AgingBucket, Ticket as TicketT } from '../types/ticket';
 import { isDefectNature } from '../utils/ticketMetrics';
 import { KpiCard } from '../components/KpiCard';
 import { FILTER_CONTROL } from '../components/FilterControls';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
-import { computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
+import { allAgesBucket, computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -245,6 +245,11 @@ export const DashboardPage: React.FC = () => {
   }
 
   const supportAgingTotal = selectedAgingBuckets.reduce((acc, b) => acc + b.count, 0);
+  const openAging = (bucket: AgingBucket) =>
+    setSelectedAgingBucket({
+      ...bucket,
+      scopeLabel: agingDept === 'SUPPORT' ? 'Support Team' : agingDept === 'ALL' ? 'All Departments' : agingDept,
+    });
 
   return (
     <div className="space-y-4">
@@ -623,12 +628,8 @@ export const DashboardPage: React.FC = () => {
 
             <SupportAgingBarChart
               buckets={selectedAgingBuckets}
-              onBucketClick={bucket =>
-                setSelectedAgingBucket({
-                  ...bucket,
-                  scopeLabel: agingDept === 'SUPPORT' ? 'Support Team' : agingDept === 'ALL' ? 'All Departments' : agingDept,
-                })
-              }
+              onBucketClick={openAging}
+              onCenterClick={() => supportAgingTotal > 0 && openAging(allAgesBucket(selectedAgingBuckets))}
             />
           </div>
         </div>
@@ -776,7 +777,7 @@ export const DashboardPage: React.FC = () => {
                           }`}
                         >
                           {isHighest ? (
-                            <span className="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-md bg-[#006B81] text-white font-bold shadow-2xs">
+                            <span className="font-bold text-[#006B81]">
                               {count}
                             </span>
                           ) : count > 0 ? (

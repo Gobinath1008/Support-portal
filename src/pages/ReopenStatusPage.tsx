@@ -4,6 +4,7 @@ import { useTickets } from '../context/TicketContext';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import { KpiCard } from '../components/KpiCard';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableClearButton, TableSearch } from '../components/TableToolbar';
 import { formatDateToDisplay, parseDateToMidnight } from '../utils/excelParser';
 import { loadReopenData, REOPEN_EVENT, ReopenData, ReopenRow } from '../utils/reopenSheet';
@@ -23,6 +24,7 @@ const ticketCount = (rows: ReopenRow[]) => new Set(rows.map(r => r.ticketNo)).si
 const HEADERS = ['Type', 'Client', 'Module', 'Reopen No', 'Reopened By', 'Reopened Date', 'Sent to QA', 'Status Before Reopen', 'Current Dept', 'Ticket Status', 'Priority', 'Raised Date', 'Detail'];
 
 export const ReopenStatusPage: React.FC = () => {
+  const pageOf = usePaging();
   const { setIsUploadModalOpen, allSupportTickets, tickets, setSelectedTicket } = useTickets();
   const [data, setData] = useState<ReopenData | null>(() => loadReopenData());
   const [type, setType] = useState<TypeFilter>('ALL');
@@ -87,6 +89,8 @@ export const ReopenStatusPage: React.FC = () => {
     { key: 'UTA' as const, title: 'UTA Reopens', rows: uta, icon: FlaskConical },
   ];
 
+  const page = pageOf(filtered, r => `${r.ticketNo}-${r.reopenNo}`);
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -149,12 +153,12 @@ export const ReopenStatusPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filtered.map((r, i) => {
+                {page.rows.map((r, i) => {
                   const ticket = ticketByNo.get(r.ticketNo.toLowerCase());
                   const cells = [r.type, r.client, r.module, r.reopenNo, r.reopenedBy, showDate(r.reopenedDate), showDate(r.sentToQaDate), r.statusBefore, r.department, r.ticketStatus, r.priority, showDate(r.raisedDate)];
                   return (
                     <tr key={`${r.ticketNo}-${r.reopenNo}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                      <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{i + 1}</td>
+                      <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{page.start + i + 1}</td>
                       <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50">
                         {ticket ? (
                           <button type="button" onClick={() => setSelectedTicket(ticket)} className="text-[#006B81] hover:underline font-bold cursor-pointer" title="Click to view ticket details">
@@ -179,9 +183,7 @@ export const ReopenStatusPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
-            One reopen = the ticket goes to QA as Reopened from the client or Support. Cims Web only. Sheet: {data.fileName}
-          </div>
+          <TablePager paged={page} />
         </div>
       </div>
     </div>

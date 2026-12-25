@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Search,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
+import { StoppageMark } from '../components/StoppageMark';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
 import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
@@ -22,6 +24,9 @@ import { exportTicketsToExcel } from '../utils/excelExporter';
 import { Ticket } from '../types/ticket';
 import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
+
+/** The total in the middle of the circle was clicked: every ticket, whatever its age */
+const ALL_AGES = 'ALL';
 
 // Aging buckets for the Total Tickets drill-down (days since Raised Date)
 const AGING_BUCKETS: { key: string; label: string; min: number; max: number; color: string }[] = [
@@ -51,6 +56,7 @@ const bucketKeyOf = (t: Ticket): string => {
 };
 
 export const AllTicketsPage: React.FC = () => {
+  const pageOf = usePaging();
   const {
     tickets,
     allSupportTickets,
@@ -77,16 +83,13 @@ export const AllTicketsPage: React.FC = () => {
         ? allSupportTickets
         : tickets;
 
-  // No pagination: all rows in one scrollable box; rows are added in chunks while scrolling
-  const ROW_CHUNK = 200;
-  const [visibleCount, setVisibleCount] = useState<number>(ROW_CHUNK);
   const [dateRangeError, setDateRangeError] = useState<string | null>(null);
   const [clientQuickSearch, setClientQuickSearch] = useState<string>('');
   const [agingBucket, setAgingBucket] = useState<string | null>(null);
 
-  // New client selection -> start again from the aging summary
+  // New client selection -> start again from the aging summary (the all tickets view stays open)
   useEffect(() => {
-    setAgingBucket(null);
+    setAgingBucket(prev => (prev === ALL_AGES ? prev : null));
   }, [filters.client]);
 
   // Table horizontal scrolling ref & helpers
@@ -284,28 +287,13 @@ export const AllTicketsPage: React.FC = () => {
 
   const selectedBucketMeta = agingSummary.find(b => b.key === agingBucket) || null;
 
-  // Rows shown in the register: in Total Tickets drill-down only the clicked aging bucket
+  // Rows shown in the register: in Total Tickets drill-down only the clicked aging bucket, or all; oldest first
   const displayTickets = useMemo(() => {
     if (!isTotalTicketsDrilldown || !agingBucket) return filteredTickets;
     return filteredTickets
-      .filter(t => bucketKeyOf(t) === agingBucket)
+      .filter(t => agingBucket === ALL_AGES || bucketKeyOf(t) === agingBucket)
       .sort((a, b) => (ticketAgeDays(b) ?? -1) - (ticketAgeDays(a) ?? -1));
   }, [filteredTickets, isTotalTicketsDrilldown, agingBucket]);
-
-  // Start again from the top whenever the list changes
-  useEffect(() => {
-    setVisibleCount(ROW_CHUNK);
-    tableContainerRef.current?.scrollTo({ top: 0 });
-  }, [displayTickets]);
-
-  const visibleTickets = useMemo(() => displayTickets.slice(0, visibleCount), [displayTickets, visibleCount]);
-
-  const handleTableScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    if (visibleCount < displayTickets.length && el.scrollTop + el.clientHeight >= el.scrollHeight - 300) {
-      setVisibleCount(c => Math.min(c + ROW_CHUNK, displayTickets.length));
-    }
-  };
 
   const hasActiveFilters =
     filters.search !== '' ||
@@ -334,6 +322,8 @@ export const AllTicketsPage: React.FC = () => {
     ...(filters.fromDate ? [{ label: 'From', value: filters.fromDate, onRemove: () => { setFilters(p => ({ ...p, fromDate: '' })); } }] : []),
     ...(filters.toDate ? [{ label: 'To', value: filters.toDate, onRemove: () => { setFilters(p => ({ ...p, toDate: '' })); } }] : []),
   ];
+
+  const page = pageOf(displayTickets, t => t.ticketNo);
 
   return (
     <div className="space-y-5">
@@ -536,6 +526,8 @@ export const AllTicketsPage: React.FC = () => {
                   if (b.count === 0) return;
                   setAgingBucket(b.key);
                 }}
+                onCenterClick={() => setAgingBucket(ALL_AGES)}
+                centerActive={agingBucket === ALL_AGES}
               />
             </div>
           )}
@@ -543,7 +535,7 @@ export const AllTicketsPage: React.FC = () => {
           {isTotalTicketsDrilldown && !agingBucket ? (
             <div className="bg-white rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center gap-1.5">
               <MousePointerClick className="w-6 h-6 text-[#006B81]" />
-              <p className="text-sm font-semibold text-slate-800">Click an aging box to see its tickets</p>
+              <p className="text-sm font-semibold text-slate-800">Click the total in the circle to see all tickets, or an aging box for only those</p>
               <p className="text-xs text-slate-500">Select a client on the left to see that client's aging.</p>
             </div>
           ) : displayTickets.length > 0 || filters.search.trim() !== '' ? (
@@ -557,8 +549,8 @@ export const AllTicketsPage: React.FC = () => {
                 placeholder="Search ticket, client, dept, module, details..."
               />
               <span className="text-xs font-bold text-slate-800">
-                {isTotalTicketsDrilldown && selectedBucketMeta
-                  ? `${filters.client === 'ALL' ? 'All Clients' : filters.client} – ${selectedBucketMeta.label}`
+                {isTotalTicketsDrilldown && agingBucket
+                  ? `${filters.client === 'ALL' ? 'All Clients' : filters.client} – ${selectedBucketMeta?.label ?? 'All Tickets'}`
                   : `${getAllTicketsTitle(filters)} Register`}
               </span>
               <span className="text-xs text-slate-500 font-medium">
@@ -572,7 +564,6 @@ export const AllTicketsPage: React.FC = () => {
 
           <div
             ref={tableContainerRef}
-            onScroll={handleTableScroll}
             className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth"
           >
             <table className="w-full text-left text-xs border-collapse [&_tbody_td]:h-9">
@@ -604,26 +595,22 @@ export const AllTicketsPage: React.FC = () => {
                     <td colSpan={12} className="py-8 text-center text-slate-400">No tickets match your search.</td>
                   </tr>
                 )}
-                {visibleTickets.map((t: Ticket, idx: number) => {
-                  const rowSlNo = idx + 1;
+                {page.rows.map((t, idx) => {
+                  const rowSlNo = page.start + idx + 1;
                   return (
                     <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                       <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
                         {rowSlNo}
                       </td>
                       <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-3">
                           <button
                             onClick={() => setSelectedTicket(t)}
                             className="text-[#006B81] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                           >
                             {t.ticketNo}
                           </button>
-                          {t.isLiveStoppage && (
-                            <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white">
-                              Stoppage
-                            </span>
-                          )}
+                          {t.isLiveStoppage && <StoppageMark />}
                         </div>
                       </td>
                       <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">
@@ -658,7 +645,7 @@ export const AllTicketsPage: React.FC = () => {
                       <td className="py-1 px-3 whitespace-nowrap">
                         <button
                           onClick={() => setSelectedTicket(t)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
+                          className="inline-flex align-middle items-center gap-1 text-xs font-semibold text-[#006B81] hover:underline cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>View</span>
@@ -670,18 +657,7 @@ export const AllTicketsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-
-          {/* Footer: row count (no page switching) */}
-          <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3 text-xs text-slate-600">
-            <span>
-              Showing <span className="font-semibold text-slate-800 tabular-nums">{displayTickets.length}</span> tickets
-            </span>
-            {visibleTickets.length < displayTickets.length && (
-              <span className="text-slate-500 tabular-nums">
-                Loaded {visibleTickets.length} – scroll down for more
-              </span>
-            )}
-          </div>
+          <TablePager paged={page} />
         </div>
       ) : (
         <EmptyState

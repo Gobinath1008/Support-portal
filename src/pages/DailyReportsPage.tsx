@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import {
   CalendarDays,
@@ -28,6 +29,7 @@ import { exportDailyReportToExcel } from '../utils/excelExporter';
 import { formatDateToDisplay, formatDateToYMD } from '../utils/excelParser';
 
 export const DailyReportsPage: React.FC = () => {
+  const pageOf = usePaging();
   const { tickets, dailyReportTickets, rawHeaders, setSelectedTicket } = useTickets();
 
   const reportSourceTickets = useMemo(() => {
@@ -103,6 +105,8 @@ export const DailyReportsPage: React.FC = () => {
       tableContainerRef.current.scrollTo({ left, behavior: 'smooth' });
     }
   };
+
+  const page = pageOf(tableRows, t => t.ticketNo);
 
   return (
     <div className="space-y-6">
@@ -256,10 +260,10 @@ export const DailyReportsPage: React.FC = () => {
                     <td colSpan={8} className="py-8 text-center text-slate-400">No tickets match your search.</td>
                   </tr>
                 )}
-                {tableRows.map((t, idx) => (
+                {page.rows.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {idx + 1}
+                      {page.start + idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button
@@ -281,7 +285,7 @@ export const DailyReportsPage: React.FC = () => {
                     <td className="py-1 px-3 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
+                        className="inline-flex align-middle items-center gap-1 text-xs font-semibold text-[#006B81] hover:underline cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>View</span>
@@ -292,6 +296,7 @@ export const DailyReportsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <TablePager paged={page} />
         </div>
       ) : (
         <EmptyState

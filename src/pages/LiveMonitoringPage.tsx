@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Activity,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
+import { StoppageMark } from '../components/StoppageMark';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { EmptyState } from '../components/EmptyState';
 import { FilterBox, FilterField, FilterSelect } from '../components/FilterControls';
@@ -19,6 +21,7 @@ import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { formatDateToDisplay } from '../utils/excelParser';
 
 export const LiveMonitoringPage: React.FC = () => {
+  const pageOf = usePaging();
   const { tickets, setSelectedTicket } = useTickets();
 
   const [includeHold, setIncludeHold] = useState<boolean>(false);
@@ -147,6 +150,8 @@ export const LiveMonitoringPage: React.FC = () => {
     ...(filterResource !== 'ALL' ? [{ label: 'Assignee', value: filterResource, onRemove: () => setFilterResource('ALL') }] : []),
     ...(searchQuery.trim() ? [{ label: 'Search', value: `"${searchQuery}"`, onRemove: () => setSearchQuery('') }] : []),
   ];
+
+  const page = pageOf(activeTickets, t => t.ticketNo);
 
   return (
     <div className="space-y-5">
@@ -283,24 +288,20 @@ export const LiveMonitoringPage: React.FC = () => {
                     <td colSpan={10} className="py-8 text-center text-slate-400">No tickets match your search.</td>
                   </tr>
                 )}
-                {activeTickets.map((t, idx) => (
+                {page.rows.map((t, idx) => (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {idx + 1}
+                      {page.start + idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-3">
                         <button
                           onClick={() => setSelectedTicket(t)}
                           className="text-[#006B81] hover:underline flex items-center gap-1 font-bold cursor-pointer"
                         >
                           {t.ticketNo}
                         </button>
-                        {t.isLiveStoppage && (
-                          <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white">
-                            Stoppage
-                          </span>
-                        )}
+                        {t.isLiveStoppage && <StoppageMark />}
                       </div>
                     </td>
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
@@ -329,7 +330,7 @@ export const LiveMonitoringPage: React.FC = () => {
                     <td className="py-1 px-3 whitespace-nowrap">
                       <button
                         onClick={() => setSelectedTicket(t)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
+                        className="inline-flex align-middle items-center gap-1 text-xs font-semibold text-[#006B81] hover:underline cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>View</span>
@@ -340,6 +341,7 @@ export const LiveMonitoringPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <TablePager paged={page} />
         </div>
       ) : (
         <EmptyState

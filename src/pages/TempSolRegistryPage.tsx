@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import { ClipboardList, Search, Users, X, Upload } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
@@ -17,6 +18,7 @@ const clientKey = (name: string) => {
 };
 
 export const TempSolRegistryPage: React.FC = () => {
+  const pageOf = usePaging();
   const { setIsUploadModalOpen, allSupportTickets, ticketsDetailsAll, setSelectedTicket } = useTickets();
   const [data, setData] = useState<TempSolRegistryData | null>(() => loadTempSolRegistry());
   const [selectedClient, setSelectedClient] = useState('ALL');
@@ -90,6 +92,8 @@ export const TempSolRegistryPage: React.FC = () => {
       </div>
     );
   }
+
+  const page = pageOf(filtered, r => r.ticketNo);
 
   return (
     <div className="space-y-4">
@@ -209,11 +213,11 @@ export const TempSolRegistryPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filtered.map((r, idx) => {
+                {page.rows.map((r, idx) => {
                   const live = getLive(r.ticketNo);
                   return (
                   <tr key={`${r.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{idx + 1}</td>
+                    <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{page.start + idx + 1}</td>
                     <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       {live ? (
                         <button
@@ -248,9 +252,7 @@ export const TempSolRegistryPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
-            Showing <span className="font-semibold text-slate-800 tabular-nums">{filtered.length}</span> records
-          </div>
+          <TablePager paged={page} />
         </div>
       </div>
     </div>

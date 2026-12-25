@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from './StatusBadge';
+import { StoppageMark } from './StoppageMark';
 import { PriorityBadge } from './PriorityBadge';
 import { formatDateToDisplay, parseDateToMidnight } from '../utils/excelParser';
 
@@ -76,7 +77,9 @@ export const TicketDetailDrawer: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900">{t.ticketNo}</h2>
+                <span className="text-slate-300">|</span>
                 <StatusBadge status={t.status} />
+                <span className="text-slate-300">|</span>
                 <PriorityBadge priority={t.priority} />
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -153,9 +156,7 @@ export const TicketDetailDrawer: React.FC = () => {
               </div>
               <div>
                 <span className="text-slate-400 block mb-0.5">Live Stoppage</span>
-                <span className={`font-semibold ${t.isLiveStoppage ? 'text-slate-900' : 'text-slate-700'}`}>
-                  {t.isLiveStoppage ? 'Yes (Live Stoppage)' : 'No'}
-                </span>
+                {t.isLiveStoppage ? <StoppageMark label="Yes" /> : <span className="font-medium text-slate-800">No</span>}
               </div>
             </div>
             {t.temporarySolution && (

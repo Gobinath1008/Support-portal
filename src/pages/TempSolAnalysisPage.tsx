@@ -6,6 +6,7 @@ import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '.
 import { DepartmentPath } from '../components/DepartmentPath';
 import { KpiCard } from '../components/KpiCard';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableClearButton, TableSearch } from '../components/TableToolbar';
 import { ALL_DATES, loadPeriod, loadTempSolData, periodRange, raisedDay, savePeriod, TEMP_SOL_EVENT, TempSolData, TempSolPeriod, TempSolRow } from '../utils/tempSolAnalysis';
 
@@ -15,12 +16,12 @@ const showTime = (m: number | null) => (m === null ? '—' : `${Math.floor(m / 6
 const inLimit = (r: TempSolRow, f: LimitFilter) => f === 'ALL' || (f === 'ABOVE') === r.above6;
 const average = (rows: TempSolRow[]) => (rows.length ? Math.round(rows.reduce((sum, r) => sum + r.minutes, 0) / rows.length) : null);
 
-const showDay = (d: string) => new Date(`${d}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const showMonth = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
 const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Live to Temp Sol', 'Raise to Dept', 'First Dept', 'Dept to Temp Sol', 'Total Time', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
 
 export const TempSolAnalysisPage: React.FC = () => {
+  const pageOf = usePaging();
   const { setIsUploadModalOpen, allSupportTickets, tickets, setSelectedTicket } = useTickets();
   const [data, setData] = useState<TempSolData | null>(() => loadTempSolData());
   const [limit, setLimit] = useState<LimitFilter>('ALL');
@@ -43,7 +44,6 @@ export const TempSolAnalysisPage: React.FC = () => {
     const day = raisedDay(r);
     return (!range.from || day >= range.from) && (!range.to || day <= range.to);
   }), [allRows, range.from, range.to]);
-  const firstDay = useMemo(() => allRows.map(raisedDay).filter(Boolean).sort()[0] ?? '', [allRows]);
   const months = useMemo(() => {
     const set = new Set(allRows.map(r => raisedDay(r).slice(0, 7)).filter(Boolean));
     if (/^\d{4}-\d{2}$/.test(period.period)) set.add(period.period); // a remembered month stays in the list
@@ -98,6 +98,8 @@ export const TempSolAnalysisPage: React.FC = () => {
     { key: 'WITHIN' as const, title: 'Within 6 Hours', icon: CheckCircle2 },
     { key: 'ABOVE' as const, title: 'Above 6 Hours', icon: AlarmClock },
   ];
+
+  const page = pageOf(shown, r => r.ticketNo);
 
   return (
     <div className="space-y-4">
@@ -209,12 +211,12 @@ export const TempSolAnalysisPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {shown.map((r, i) => {
+                  {page.rows.map((r, i) => {
                     const ticket = ticketByNo.get(r.ticketNo.toLowerCase());
                     const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.minutes), showTime(r.raiseToDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.total ?? null), r.path, r.department, r.ticketStatus, r.priority];
                     return (
                       <tr key={r.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
-                        <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{i + 1}</td>
+                        <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{page.start + i + 1}</td>
                         <td className="py-1 px-3 font-bold border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50">
                           {ticket ? (
                             <button type="button" onClick={() => setSelectedTicket(ticket)} className="text-[#006B81] hover:underline font-bold cursor-pointer" title="Click to view ticket details">
@@ -248,9 +250,7 @@ export const TempSolAnalysisPage: React.FC = () => {
                 </tbody>
               </table>
             </div>
-            <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
-              6 hours and averages: Live to Temp Sol (Live Stoppage to Temp Solution). Total Time = Raise to Dept + Dept to Temp Sol. Department Path: who had the ticket from Live Stoppage to Temp Solution, in order. Current Dept: time with that department until the sheet was made, open tickets only. Office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. {firstDay && `The sheet has tickets raised from ${showDay(firstDay)}. `}Sheet: {data.fileName}
-            </div>
+            <TablePager paged={page} />
           </div>
         </div>
       </div>

@@ -494,3 +494,26 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Temp Sol Analysis: time with the Current Dept (25 Dec)
 - Current Dept shows the department and, below it, how long the ticket has been there (office hours) up to when the sheet was made. Open tickets only.
 - Comes from the new "Current Department Time" column of the Dashboard Sheet ("download sheets" of 25 Dec or later). Older sheets still work and show only the department.
+
+## Commits of 25 Dec
+- `8a93e34`: one filter design on every page, Raised Date filter, "Live to Dept" removed.
+- `ea327e7`: Live to Temp Sol, Total Time, Department Path layout, time with the Current Dept.
+- `tsc` + `npm run build` pass; filters and Temp Sol Analysis checked in a browser with the 25 Dec sheet.
+
+## Paging in every ticket table (25 Dec)
+- 10 records on a page, with Previous / page numbers / Next below the table, so the sideways scroll bar is in view without scrolling down first. "Rows per page" 10 / 25 / 100; the choice is kept in that browser for every table.
+- New `src/components/TablePager.tsx` (`usePaging`, `TablePager`). Used by All Tickets, Daily Reports, Live Stoppage, Overdue, Target Date Management, Reopen Status, Temp Sol Analysis, Client-wise Registry, Escalations and the drill-down ticket list. Summary tables are unchanged. This replaces "No pagination" of 17 Dec.
+- Sl No goes on from page to page. A filter, search or client change goes back to page 1. Counts and Excel exports still use all tickets.
+
+## Every aging circle: click the total for all tickets (25 Dec)
+- The total in the middle of the aging circle shows every ticket (oldest first), as on the Overdue page; the aging boxes work as before. Choosing a client keeps the all tickets view open for that client.
+- Same on Dashboard "Action Pending - Aging" (chosen department) and Escalation "Aging Details" (Wednesday / Friday): opens the ticket list with every ticket in the circle (`allAgesBucket`). Overdue and Previous Week already had it.
+- The list opened from an Escalation page is now titled "Wednesday / Friday Escalation" instead of "Support Team".
+
+## Plain text in table cells (25 Dec)
+- No boxes or background colours inside the cells of any table: Status, Priority, Stoppage, Days Pending / Overdue, target dates, "Revised" and View are plain text in one style. Same in the ticket detail panel (`StatusBadge`, `PriorityBadge`).
+- Colour is kept only as text colour where it has a meaning: Escalation ageing, the change row of Month-wise Defect Summary, Live to Temp Sol, and the highest count in the Dashboard month tables.
+- Live Stoppage beside the ticket number: red stop icon and red text, no box (`src/components/StoppageMark.tsx`).
+
+## No notes below the tables (25 Dec)
+- The explanation text and sheet name below the paging bar of Reopen Status and Temp Sol Analysis are removed; the paging bar is the last line of every ticket table. The sheet name is still in the header.

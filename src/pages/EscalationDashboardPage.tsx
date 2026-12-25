@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   TrendingUp,
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { EscalationTicket, EscalationDay, EscalationFileMeta } from '../types/escalation';
-import { Ticket } from '../types/ticket';
+import { AgingBucket, Ticket } from '../types/ticket';
 import { parseDateToMidnight } from '../utils/excelParser';
 import {
   loadEscalationData,
@@ -39,7 +40,7 @@ import { uploadPortalJson } from '../utils/cloudSync';
 import { StatusBadge } from '../components/StatusBadge';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
-import { computeAgingBuckets } from '../utils/ticketMetrics';
+import { allAgesBucket, computeAgingBuckets } from '../utils/ticketMetrics';
 
 interface EscalationDashboardPageProps {
   initialDay?: EscalationDay;
@@ -48,6 +49,8 @@ interface EscalationDashboardPageProps {
 export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = ({
   initialDay = 'wednesday',
 }) => {
+  const pageOf = usePaging();
+  const pageOfModal = usePaging();
   const { tickets: mainTickets, allSupportTickets, ticketsDetailsAll, activePage, setActivePage, setSelectedAgingBucket, setToastMessage } = useTickets();
   const supportSourceTickets = allSupportTickets.length > 0 ? allSupportTickets : mainTickets;
 
@@ -243,6 +246,9 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
     return escalationAgingBuckets.reduce((acc, b) => acc + b.count, 0);
   }, [escalationAgingBuckets]);
 
+  const openAging = (bucket: AgingBucket) =>
+    setSelectedAgingBucket({ ...bucket, scopeLabel: activeDay === 'friday' ? 'Friday Escalation' : 'Wednesday Escalation' });
+
   // Fast map to check if a main ticket has target dates committed
   // Check whether an escalation ticket has NO Publish Date set in Tickets Details
   const isTicketMissingTargetDate = (t: EscalationTicket) => {
@@ -280,12 +286,12 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
     return Math.max(0, Math.round((today.getTime() - d.getTime()) / 86400000));
   };
 
-  const ageBadgeClass = (days: number | null): string => {
-    if (days === null) return 'bg-slate-100 text-slate-400';
-    if (days > 30) return 'bg-red-100 text-red-700';
-    if (days > 15) return 'bg-orange-100 text-orange-700';
-    if (days > 7) return 'bg-amber-100 text-amber-700';
-    return 'bg-emerald-100 text-emerald-700';
+  const ageTextClass = (days: number | null): string => {
+    if (days === null) return 'text-slate-400';
+    if (days > 30) return 'text-red-700';
+    if (days > 15) return 'text-orange-700';
+    if (days > 7) return 'text-amber-700';
+    return 'text-emerald-700';
   };
 
   const getTargetDateOverdueDays = (t: EscalationTicket): number => {
@@ -410,6 +416,9 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
   const totalUploaded = escalationTickets.length;
   const syncedCount = syncedTickets.length;
   const totalSheetCount = fileMeta?.rawRecordCount ?? totalUploaded;
+
+  const page = pageOf(filteredTickets, t => t.ticketNo);
+  const modalPage = pageOfModal(filteredModalTickets, t => t.ticketNo);
 
   return (
     <div className="space-y-6">
@@ -564,7 +573,8 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
         </div>
         <SupportAgingBarChart
           buckets={escalationAgingBuckets}
-          onBucketClick={bucket => setSelectedAgingBucket(bucket)}
+          onBucketClick={openAging}
+          onCenterClick={() => escalationAgingPendingCount > 0 && openAging(allAgesBucket(escalationAgingBuckets))}
         />
       </div>
 
@@ -827,13 +837,13 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                     <td colSpan={17} className="py-8 text-center text-slate-400">No tickets found.</td>
                   </tr>
                 )}
-                {filteredTickets.map((t, idx) => (
+                {page.rows.map((t, idx) => (
                   <tr
                     key={`${t.ticketNo}-${idx}`}
                     className="hover:bg-[#E6F3F6]/40 transition-colors group"
                   >
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                      {idx + 1}
+                      {page.start + idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <span className="text-[#006B81] font-bold">{t.ticketNo}</span>
@@ -859,7 +869,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       {(() => {
                         const age = getEscalationAgeDays(t);
                         return (
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${ageBadgeClass(age)}`}>
+                          <span className={`text-xs font-semibold tabular-nums ${ageTextClass(age)}`}>
                             {age === null ? '—' : `${age}d`}
                           </span>
                         );
@@ -898,6 +908,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
               </tbody>
             </table>
           </div>
+          <TablePager paged={page} />
           </div>
         </div>
       )}
@@ -1139,10 +1150,10 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {filteredModalTickets.map((t, idx) => (
+                      {modalPage.rows.map((t, idx) => (
                         <tr key={`${t.ticketNo}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors">
                           <td className="py-1 px-3 text-slate-400 font-medium border-r border-slate-200">
-                            {idx + 1}
+                            {modalPage.start + idx + 1}
                           </td>
                           <td className="py-1 px-3 font-bold text-[#006B81] border-r border-slate-200 whitespace-nowrap">
                             {t.ticketNo}
@@ -1159,7 +1170,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                                 {t.targetDate}
                               </td>
                               <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
-                                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
+                                <span className="text-xs font-medium text-slate-700 tabular-nums">
                                   {getTargetDateOverdueDays(t)}d
                                 </span>
                               </td>
@@ -1184,6 +1195,7 @@ export const EscalationDashboardPage: React.FC<EscalationDashboardPageProps> = (
                       ))}
                     </tbody>
                   </table>
+                  <TablePager paged={modalPage} />
                 </div>
               )}
             </div>

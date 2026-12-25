@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { isDefectNature, natureKey } from '../utils/ticketMetrics';
 import {
-  AlertTriangle,
   Download,
   Code,
   CheckSquare,
@@ -18,6 +17,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { exportOverdueReportToExcel } from '../utils/excelExporter';
@@ -25,6 +25,7 @@ import { formatDateToDisplay } from '../utils/excelParser';
 import { OverdueRecord } from '../types/ticket';
 
 export const OverdueTicketsPage: React.FC = () => {
+  const pageOf = usePaging();
   const { overdueData, rawHeaders, setSelectedTicket, allSupportTickets } = useTickets();
 
   // Tickets Details has no Nature column: take Nature from Support Analysis by ticket no
@@ -98,6 +99,8 @@ export const OverdueTicketsPage: React.FC = () => {
     const q = tableSearch.toLowerCase().trim();
     const rows = q ? records.filter(r => ticketMatches(r.ticket, q)) : records;
 
+    const page = pageOf(rows, r => `${r.ticket.ticketNo}-${r.milestoneType}`);
+
     return (
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
         {/* Table Top Navigation & Easy Scroll Toolbar */}
@@ -145,10 +148,10 @@ export const OverdueTicketsPage: React.FC = () => {
                   <td colSpan={9} className="py-8 text-center text-slate-400">No tickets match your search.</td>
                 </tr>
               )}
-              {rows.map((r, idx) => (
+              {page.rows.map((r, idx) => (
                 <tr key={`${r.ticket.ticketNo}-${r.milestoneType}-${idx}`} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                   <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">
-                    {idx + 1}
+                    {page.start + idx + 1}
                   </td>
                   <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                     <button
@@ -173,7 +176,7 @@ export const OverdueTicketsPage: React.FC = () => {
                         {formatDateToDisplay(r.applicableDate)}
                       </span>
                       {r.isRevised && (
-                        <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30">
+                        <span className="text-xs font-medium text-slate-500">
                           Revised
                         </span>
                       )}
@@ -185,8 +188,7 @@ export const OverdueTicketsPage: React.FC = () => {
                     )}
                   </td>
                   <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">
-                      <AlertTriangle className="w-3 h-3 text-[#38BDF8]" />
+                    <span className="font-medium text-slate-700 tabular-nums">
                       {r.applicableDate ? `${r.daysOverdue} Days Overdue` : 'No Publish Date'}
                     </span>
                   </td>
@@ -196,7 +198,7 @@ export const OverdueTicketsPage: React.FC = () => {
                   <td className="py-1 px-3 whitespace-nowrap">
                     <button
                       onClick={() => setSelectedTicket(r.ticket)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#006B81] bg-[#E6F3F6] hover:bg-[#d6ebf0] transition-colors cursor-pointer"
+                      className="inline-flex align-middle items-center gap-1 text-xs font-semibold text-[#006B81] hover:underline cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>View</span>
@@ -207,6 +209,7 @@ export const OverdueTicketsPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <TablePager paged={page} />
       </div>
     );
   };

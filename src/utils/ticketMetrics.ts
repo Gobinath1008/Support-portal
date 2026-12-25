@@ -497,3 +497,21 @@ export function computeMonthModuleMatrix(tickets: Ticket[]): MonthModuleMatrix {
     grandTotal,
   };
 }
+
+/** Every ticket of the aging boxes together: opened by a click on the total in the circle. */
+export function allAgesBucket(buckets: AgingBucket[]): AgingBucket {
+  const tickets = buckets.flatMap(b => b.tickets).sort((a, b) => b.daysPending - a.daysPending);
+  const byDept = new Map<string, number>();
+  tickets.forEach(t => byDept.set(t.department || 'General', (byDept.get(t.department || 'General') || 0) + 1));
+  const [dept, count] = [...byDept].sort((a, b) => b[1] - a[1])[0] ?? ['—', 0];
+  return {
+    label: 'All Tickets',
+    minDays: 0,
+    maxDays: null,
+    count: tickets.length,
+    sharePercent: 100,
+    primaryDepartment: count > 1 ? `${dept} (${count})` : dept,
+    color: '#006B81',
+    tickets,
+  };
+}

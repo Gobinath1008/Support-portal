@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
+import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
 import {
   Search,
@@ -25,6 +26,7 @@ type MilestoneField =
   | 'qa2RevisedDate';
 
 export const TargetDateManagementPage: React.FC = () => {
+  const pageOf = usePaging();
   const { tickets, setSelectedTicket } = useTickets();
 
   // Filters
@@ -130,6 +132,8 @@ export const TargetDateManagementPage: React.FC = () => {
       dateFrom ||
       dateTo
   );
+
+  const page = pageOf(filteredTickets, t => t.ticketNo);
 
   return (
     <div className="space-y-4">
@@ -304,7 +308,7 @@ export const TargetDateManagementPage: React.FC = () => {
                   <td colSpan={17} className="py-8 text-center text-slate-400">No tickets found.</td>
                 </tr>
               )}
-              {filteredTickets.map((t, idx) => {
+              {page.rows.map((t, idx) => {
                 const renderDateCell = (
                   field: MilestoneField,
                   isDev: boolean
@@ -319,7 +323,7 @@ export const TargetDateManagementPage: React.FC = () => {
                     >
                       <div className="flex items-center">
                         {val ? (
-                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#E6F3F6] text-[#006B81] border border-[#006B81]/30 tabular-nums">
+                          <span className="text-xs font-medium text-slate-700 tabular-nums">
                             {formatDateToDisplay(val)}
                           </span>
                         ) : (
@@ -333,7 +337,7 @@ export const TargetDateManagementPage: React.FC = () => {
                 return (
                   <tr key={t.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                     <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50 tabular-nums">
-                      {idx + 1}
+                      {page.start + idx + 1}
                     </td>
                     <td className="py-1 px-3 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-slate-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.06)]">
                       <button
@@ -382,6 +386,7 @@ export const TargetDateManagementPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <TablePager paged={page} />
       </div>
     </div>
   );
