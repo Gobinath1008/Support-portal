@@ -542,3 +542,6 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 ## Support Review: IOP count in the PPT (25 Dec)
 - The IOP slide and the Download Report preview counted Clarified tickets, the IOP page did not. Both now use `filterIopRecords`, so the PPT shows the same counts as the page.
 - Both also leave out tickets whose Rootcause Reason has "clarified", as Top 5 IOP on the Dashboard already did. New record field `rcr`: upload the sheet once after the deploy, saved data does not have it.
+
+## Daily Reports: closed tickets of older dates (25 Dec)
+- The page had only the open tickets and the last days' tickets, so older dates left out closed ones. It now also uses all Support Analysis tickets; every date shows open + closed as in the sheet.

@@ -30,20 +30,20 @@ import { formatDateToDisplay, formatDateToYMD } from '../utils/excelParser';
 
 export const DailyReportsPage: React.FC = () => {
   const pageOf = usePaging();
-  const { tickets, dailyReportTickets, rawHeaders, setSelectedTicket } = useTickets();
+  const { tickets, dailyReportTickets, allSupportTickets, rawHeaders, setSelectedTicket } = useTickets();
 
+  // Every ticket of the sheet, open and closed. Support Analysis (all dates) fills in the closed tickets
+  // that the open list and the last-days list do not have.
   const reportSourceTickets = useMemo(() => {
-    if (!dailyReportTickets || dailyReportTickets.length === 0) return tickets;
     const map = new Map<string, typeof tickets[number]>();
-    tickets.forEach(t => map.set(t.ticketNo.toLowerCase().trim(), t));
-    dailyReportTickets.forEach(t => {
-      const key = t.ticketNo.toLowerCase().trim();
-      if (!map.has(key)) {
-        map.set(key, t);
-      }
-    });
+    [tickets, dailyReportTickets, allSupportTickets].forEach(list =>
+      (list || []).forEach(t => {
+        const key = t.ticketNo.toLowerCase().trim();
+        if (!map.has(key)) map.set(key, t);
+      })
+    );
     return Array.from(map.values());
-  }, [tickets, dailyReportTickets]);
+  }, [tickets, dailyReportTickets, allSupportTickets]);
 
   const [dateMode, setDateMode] = useState<'today' | 'yesterday' | 'custom'>('yesterday');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
