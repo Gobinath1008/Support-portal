@@ -11,11 +11,13 @@ export interface TempSolRow {
   priority: string;
   status: string; // Open / Closed
   department: string;
+  departmentTime?: number | null; // time with the current department when the sheet was made; none for closed tickets and older sheets
   ticketStatus: string;
   raised: string; // dd/mm/yyyy hh:mm AM/PM
   liveStoppage: string;
   tempSolution: string;
-  minutes: number; // Live Stoppage -> Temp Solution
+  minutes: number; // Live Stoppage -> Temp Solution: the 6 hour rule and the averages use this
+  total?: number; // Raised -> Temp Solution, set by withTotal
   above6: boolean;
   raiseToDept: number | null;
   firstDept: string;
@@ -71,6 +73,7 @@ export async function parseTempSolFile(file: File): Promise<TempSolData | null> 
       priority: text('Priority'),
       status: text('Status'),
       department: text('Current Department'),
+      departmentTime: minutes('Current Department Time'),
       ticketStatus: text('Ticket Status'),
       raised: dateTime(get('Raised Time')),
       liveStoppage: dateTime(get('Live Stoppage Time')),
@@ -99,10 +102,40 @@ export function saveTempSolData(data: TempSolData, share: boolean): void {
   if (share) void uploadPortalJson('portal/temp-sol-analysis.json', data);
 }
 
+/** "23/12/2026 06:05 PM" -> Date */
+const toDate = (v: string): Date | null => {
+  const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}) (AM|PM)$/);
+  return m ? new Date(+m[3], +m[2] - 1, +m[1], (+m[4] % 12) + (m[6] === 'PM' ? 12 : 0), +m[5]) : null;
+};
+
+/** Office minutes between two moments: 9 AM - 1 PM and 2 PM - 6 PM, without Sundays and the 2nd Saturday (same rule as "download sheets"). */
+export function officeMinutes(from: Date, to: Date): number {
+  let total = 0;
+  for (const d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); d <= to; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() === 0 || (d.getDay() === 6 && d.getDate() >= 8 && d.getDate() <= 14)) continue;
+    for (const [start, end] of [[9, 13], [14, 18]]) {
+      const a = Math.max(from.getTime(), new Date(d).setHours(start));
+      const b = Math.min(to.getTime(), new Date(d).setHours(end));
+      total += Math.max(0, b - a);
+    }
+  }
+  return Math.floor(total / 60000);
+}
+
+/** Total Time on the page = Raise to Dept + Dept to Temp Sol, so the columns add up. Without a department step: Raised to Temp Solution. */
+function withTotal(r: TempSolRow): TempSolRow {
+  const [from, to] = [toDate(r.raised), toDate(r.tempSolution)];
+  const total = r.raiseToDept !== null && r.deptToTempSol !== null
+    ? r.raiseToDept + r.deptToTempSol
+    : from && to ? officeMinutes(from, to) : r.minutes;
+  return { ...r, total };
+}
+
 export function loadTempSolData(): TempSolData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as TempSolData) : null;
+    const data = raw ? (JSON.parse(raw) as TempSolData) : null;
+    return data && { ...data, rows: data.rows.map(withTotal) };
   } catch {
     return null;
   }

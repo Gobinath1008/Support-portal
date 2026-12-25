@@ -483,3 +483,14 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - New `src/components/FilterControls.tsx` (FilterBox, FilterSelect, FilterDate, FilterField, FilterRange, FilterError): white bar, name beside the control, same dropdown / date box, Clear at the right. Taken from Temp Sol Analysis.
 - Used by: Temp Sol Analysis, All Tickets, Daily Reports, Live Stoppage, Target Date Management, Dashboard (Top 5 IOP years / months, Action Pending - Aging department) and the six Support Review pages (`FilterBar.jsx`).
 - Only the design changed: options, rules, Apply on Support Review and the date checks are the same. Daily Reports Today / Yesterday / Custom Date is now a dropdown; Include Hold Status is in the filter bar.
+
+## Temp Sol Analysis: Total Time and Live to Temp Sol (25 Dec)
+- "Time Taken" is now "Total Time" = Raise to Dept + Dept to Temp Sol (example: 0h 04m + 118h 53m = 118h 57m), worked out in the portal when the data is loaded (`withTotal`).
+- The 6 hour rule is unchanged: Live Stoppage to Temp Solution. That time has its own column, "Live to Temp Sol", next to Temp Solution (red above 6 hours); Within / Above 6 Hours and the averages use it.
+
+## Temp Sol Analysis: Department Path layout (25 Dec)
+- Each step in the order the ticket moved: department name above, time below, an arrow between the steps. Times are not added up. New `src/components/DepartmentPath.tsx`; the data is the same.
+
+## Temp Sol Analysis: time with the Current Dept (25 Dec)
+- Current Dept shows the department and, below it, how long the ticket has been there (office hours) up to when the sheet was made. Open tickets only.
+- Comes from the new "Current Department Time" column of the Dashboard Sheet ("download sheets" of 25 Dec or later). Older sheets still work and show only the department.

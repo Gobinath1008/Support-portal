@@ -3,6 +3,7 @@ import { AlarmClock, CalendarDays, CheckCircle2, Timer, Upload } from 'lucide-re
 import { useTickets } from '../context/TicketContext';
 import { ClientSidePanel, clientKey } from '../components/ClientSidePanel';
 import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
+import { DepartmentPath } from '../components/DepartmentPath';
 import { KpiCard } from '../components/KpiCard';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TableClearButton, TableSearch } from '../components/TableToolbar';
@@ -17,7 +18,7 @@ const average = (rows: TempSolRow[]) => (rows.length ? Math.round(rows.reduce((s
 const showDay = (d: string) => new Date(`${d}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const showMonth = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
-const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Raise to Dept', 'First Dept', 'Dept to Temp Sol', 'Time Taken', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
+const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Live to Temp Sol', 'Raise to Dept', 'First Dept', 'Dept to Temp Sol', 'Total Time', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
 
 export const TempSolAnalysisPage: React.FC = () => {
   const { setIsUploadModalOpen, allSupportTickets, tickets, setSelectedTicket } = useTickets();
@@ -210,7 +211,7 @@ export const TempSolAnalysisPage: React.FC = () => {
                 <tbody className="divide-y divide-slate-200">
                   {shown.map((r, i) => {
                     const ticket = ticketByNo.get(r.ticketNo.toLowerCase());
-                    const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.raiseToDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.minutes), r.path, r.department, r.ticketStatus, r.priority];
+                    const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.minutes), showTime(r.raiseToDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.total ?? null), r.path, r.department, r.ticketStatus, r.priority];
                     return (
                       <tr key={r.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                         <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{i + 1}</td>
@@ -227,10 +228,12 @@ export const TempSolAnalysisPage: React.FC = () => {
                           <td
                             key={HEADERS[c]}
                             className={`py-1 px-3 border-r border-slate-200 whitespace-nowrap tabular-nums ${
-                              HEADERS[c] === 'Time Taken' ? `font-bold ${r.above6 ? 'text-rose-700' : 'text-emerald-700'}` : 'text-slate-700 font-medium'
+                              HEADERS[c] === 'Live to Temp Sol' ? `font-bold ${r.above6 ? 'text-rose-700' : 'text-emerald-700'}` : 'text-slate-700 font-medium'
                             }`}
                           >
-                            {v || '—'}
+                            {HEADERS[c] === 'Department Path' ? <DepartmentPath path={r.path} />
+                              : HEADERS[c] === 'Current Dept' && r.departmentTime != null ? <DepartmentPath path={`${r.department} ${showTime(r.departmentTime)}`} />
+                              : v || '—'}
                           </td>
                         ))}
                         <td className="py-1 px-3 text-slate-700 font-medium max-w-[360px] truncate" title={r.detail}>{r.detail || '—'}</td>
@@ -246,7 +249,7 @@ export const TempSolAnalysisPage: React.FC = () => {
               </table>
             </div>
             <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50/50 text-xs text-slate-600">
-              Time from Live Stoppage to Temp Solution, in office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. {firstDay && `The sheet has tickets raised from ${showDay(firstDay)}. `}Sheet: {data.fileName}
+              6 hours and averages: Live to Temp Sol (Live Stoppage to Temp Solution). Total Time = Raise to Dept + Dept to Temp Sol. Department Path: who had the ticket from Live Stoppage to Temp Solution, in order. Current Dept: time with that department until the sheet was made, open tickets only. Office hours: 9 AM to 6 PM without lunch (1 to 2 PM), Sundays and the 2nd Saturday. {firstDay && `The sheet has tickets raised from ${showDay(firstDay)}. `}Sheet: {data.fileName}
             </div>
           </div>
         </div>
