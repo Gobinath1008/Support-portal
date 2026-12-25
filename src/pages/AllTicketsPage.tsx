@@ -21,6 +21,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { exportTicketsToExcel } from '../utils/excelExporter';
+import { hasTemporarySolution } from '../utils/ticketMetrics';
 import { Ticket } from '../types/ticket';
 import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
@@ -74,7 +75,7 @@ export const AllTicketsPage: React.FC = () => {
 
   // When drilling down from Dashboard Department-wise Tickets (assignedDepartment filter),
   // use the active open `tickets` list so counts match Dashboard 100%;
-  // when drilling down from Live Stoppage or Temp Sol Given KPI, use `ticketsDetailsAll` so all 127 / 51 match.
+  // when drilling down from Live Stoppage or Temp Sol Given KPI, use `ticketsDetailsAll` so the list matches the card.
   const sourceTickets = isLiveStoppageDrilldown || isTempSolDrilldown
     ? (ticketsDetailsAll.length > 0 ? ticketsDetailsAll : tickets)
     : filters.assignedDepartment !== 'ALL'
@@ -172,13 +173,7 @@ export const AllTicketsPage: React.FC = () => {
       }
 
       // 3d. Temp Sol Given (from Dashboard Temp Sol Given click: Live Stoppage + Temp Sol Given)
-      if (isTempSolDrilldown) {
-        if (!t.isLiveStoppage) return false;
-        const ts = (t.temporarySolution || '').trim().toLowerCase();
-        if (!ts || ts === 'no' || ts === 'n' || ts === 'false' || ts === '-' || ts === 'na' || ts === 'n/a') {
-          return false;
-        }
-      }
+      if (isTempSolDrilldown && !(t.isLiveStoppage && hasTemporarySolution(t))) return false;
 
       // 4. Client
       if (filters.client !== 'ALL' && ((t.client || '').trim() || 'Internal') !== filters.client) return false;
@@ -232,11 +227,7 @@ export const AllTicketsPage: React.FC = () => {
         if (curDept !== filters.assignedDepartment) return false;
       }
       if (isLiveStoppageDrilldown && !t.isLiveStoppage) return false;
-      if (isTempSolDrilldown) {
-        if (!t.isLiveStoppage) return false;
-        const ts = (t.temporarySolution || '').trim().toLowerCase();
-        if (!ts || ts === 'no' || ts === 'n' || ts === 'false' || ts === '-' || ts === 'na' || ts === 'n/a') return false;
-      }
+      if (isTempSolDrilldown && !(t.isLiveStoppage && hasTemporarySolution(t))) return false;
       if (filters.module !== 'ALL' && t.module !== filters.module) return false;
       if (filters.status !== 'ALL') {
         const s = (t.status || '').toLowerCase().trim();

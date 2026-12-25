@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import type { AgingBucket, Ticket as TicketT } from '../types/ticket';
-import { isDefectNature } from '../utils/ticketMetrics';
+import { getYesterdayMidnight, isDefectNature, isSameDay } from '../utils/ticketMetrics';
 import { KpiCard } from '../components/KpiCard';
 import { FILTER_CONTROL } from '../components/FilterControls';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
@@ -29,6 +29,7 @@ export const DashboardPage: React.FC = () => {
   const {
     tickets,
     allSupportTickets,
+    ticketsDetailsAll,
     dashboardKpis,
     agingBuckets,
     departmentMetrics,
@@ -133,6 +134,20 @@ export const DashboardPage: React.FC = () => {
     return computeAgingBuckets(tickets, { department: agingDept });
   }, [agingDept, agingBuckets, tickets]);
 
+  // Raised yesterday and a live stoppage: Priority Type in Tickets Details (as the card) or the Live Stoppage column in Support Analysis
+  const yesterdayStoppage = useMemo(() => {
+    const day = getYesterdayMidnight();
+    const keyOf = (t: TicketT) => (t.ticketNo || '').trim().toLowerCase();
+    const inDetails = new Set(ticketsDetailsAll.filter(t => t.isLiveStoppage).map(keyOf));
+    const source = allSupportTickets.length > 0 ? allSupportTickets : tickets;
+    return {
+      label: day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+      list: source
+        .filter(t => isSameDay(t.raisedDate, day) && (t.isLiveStoppage || inDetails.has(keyOf(t))))
+        .map(t => ({ ...t, isLiveStoppage: true })),
+    };
+  }, [allSupportTickets, ticketsDetailsAll, tickets]);
+
   // Previous week: from (today - 7 days) up to today
   const previousWeek = useMemo(() => {
     const today = new Date();
@@ -185,7 +200,8 @@ export const DashboardPage: React.FC = () => {
     };
   }, [allSupportTickets, tickets]);
 
-  const openPrevWeekList = (title: string, list: TicketT[], dateWise = false) => {
+  /** Opens the ticket list page (clients on the left, tickets on the right) for these tickets. */
+  const openTicketList = (label: string, titleOverride: string, list: TicketT[], extra: Partial<AgingBucket> = {}) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const withDays = list.map(t => ({
@@ -199,7 +215,7 @@ export const DashboardPage: React.FC = () => {
     });
     const primary = Object.entries(deptCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
     setSelectedAgingBucket({
-      label: title,
+      label,
       minDays: 0,
       maxDays: 7,
       count: withDays.length,
@@ -207,10 +223,18 @@ export const DashboardPage: React.FC = () => {
       primaryDepartment: primary,
       color: '#006B81',
       tickets: withDays,
-      titleOverride: `Previous Week (${previousWeek.label}) – ${title}`,
-      ...(dateWise ? { dateWise: { from: previousWeek.fromYmd, to: previousWeek.toYmd } } : {}),
+      titleOverride,
+      ...extra,
     });
   };
+
+  const openPrevWeekList = (title: string, list: TicketT[], dateWise = false) =>
+    openTicketList(
+      title,
+      `Previous Week (${previousWeek.label}) – ${title}`,
+      list,
+      dateWise ? { dateWise: { from: previousWeek.fromYmd, to: previousWeek.toYmd } } : {}
+    );
 
   if (tickets.length === 0) {
     return (
@@ -273,6 +297,20 @@ export const DashboardPage: React.FC = () => {
             setFilters({ ...INITIAL_FILTERS, status: 'ALL', liveStoppage: 'Yes', drilldownTitle: 'Live Stoppage' } as typeof INITIAL_FILTERS);
             setActivePage('all-tickets');
           }}
+          rightContent={
+            <button
+              type="button"
+              disabled={yesterdayStoppage.list.length === 0}
+              title={`Live stoppage tickets raised yesterday (${yesterdayStoppage.label}): click to see clients and tickets`}
+              onClick={e => {
+                e.stopPropagation(); // the card itself opens all live stoppages
+                openTicketList('Live Stoppage Received', `Yesterday (${yesterdayStoppage.label}) – Live Stoppage Received`, yesterdayStoppage.list);
+              }}
+              className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-xs font-semibold tabular-nums whitespace-nowrap enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-rose-300"
+            >
+              Yesterday: {yesterdayStoppage.list.length}
+            </button>
+          }
         />
 
         <KpiCard

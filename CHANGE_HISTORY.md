@@ -517,3 +517,9 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 
 ## No notes below the tables (25 Dec)
 - The explanation text and sheet name below the paging bar of Reopen Status and Temp Sol Analysis are removed; the paging bar is the last line of every ticket table. The sheet name is still in the header.
+
+## Temp Sol Given list matches its card (25 Dec)
+- The list opened from the card used its own check and also took "No - Clarified Given" as given (59 against 58 on the card). Both now use `hasTemporarySolution`.
+
+## Live Stoppage card: Yesterday (25 Dec)
+- Red chip "Yesterday: n" as on the Tickets In card: live stoppage tickets raised yesterday (Priority Type in Tickets Details, or the Live Stoppage column in Support Analysis). Click opens the ticket list with clients on the left; the rest of the card still opens all live stoppages.
