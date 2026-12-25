@@ -42,8 +42,6 @@ export const TopHeader: React.FC = () => {
         return 'Daily Reports';
       case 'live-monitoring':
         return 'Live Stoppage';
-      case 'overdue-tickets':
-        return 'Overdue Tickets';
       case 'target-dates':
         return 'Target Date Management';
       case 'temp-sol-registry':
@@ -71,7 +69,6 @@ export const TopHeader: React.FC = () => {
     'ticket-list': 'Ticket List',
     'daily-reports': 'Daily Reports',
     'live-monitoring': 'Live Stoppage',
-    'overdue-tickets': 'Overdue Tickets',
     'target-dates': 'Target Date Management',
     'temp-sol-registry': 'Temp Sol Registry',
     'reopen-status': 'Reopen Status',

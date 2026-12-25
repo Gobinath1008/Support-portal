@@ -528,3 +528,13 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Live Stoppage and Temp Sol Given card lists: Open / Closed now comes from Support Analysis (Tickets Details has no such column), so the Status filter and the Open / Closed counts work. Search in All Tickets also looks at Ticket Status.
 - Support Review, Defect Summary and Released Summary (page and PPT): new columns for module Execution, and Universal in Defect Summary, so the totals include every ticket. PPT tables with 12 columns use a smaller header.
 - Tickets Out and the released counts: "download sheets" now writes the latest closing date as Released Date, and none for a ticket that is open. No portal code change.
+
+## Department-wise Tickets: module boxes (25 Dec)
+- The page opened from a department on the Dashboard shows Module-wise boxes above the table, same look as Temp Sol Analysis, with Defect and Data Update chips. They follow the chosen client; a click on a box shows only that module, a second click shows all.
+- The boxes and "Defect" / "Data Update" can both be clicked.
+
+## Defect / Data Update: one design (25 Dec)
+- New `src/components/NatureChips.tsx`: "Defect: n" and "Data Update: n" chips side by side, as on the Tickets In card. Used by the Tickets In and Yesterday Tickets cards, the Tickets In page and the department module boxes. The short names Def and Dt.Uptd are gone.
+
+## Overdue removed (25 Dec)
+- The Overdue card on the Dashboard, the Overdue Tickets menu item and page, and its calculation and Excel export are removed. The top row has 4 cards. "With Target Date Overdue" on the Escalation pages is separate and stays.

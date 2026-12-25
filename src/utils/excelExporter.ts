@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { Ticket, OverdueRecord } from '../types/ticket';
+import { Ticket } from '../types/ticket';
 import { formatDateToYMD } from './excelParser';
 
 function downloadWorkbook(workbook: XLSX.WorkBook, fileName: string) {
@@ -59,52 +59,6 @@ export function exportDailyReportToExcel(tickets: Ticket[], dateLabel: string, r
   exportTicketsToExcel(tickets, rawHeaders, `Daily_Report_${dateLabel.replace(/[\s\W]+/g, '_')}`);
 }
 
-export function exportOverdueReportToExcel(
-  devOverdue: OverdueRecord[],
-  qaOverdue: OverdueRecord[],
-  rawHeaders: string[]
-) {
-  const workbook = XLSX.utils.book_new();
-
-  const mapOverdueRows = (records: OverdueRecord[]) => {
-    return records.map(r => {
-      const row: Record<string, unknown> = {
-        'Ticket No': r.ticket.ticketNo,
-        'Client': r.ticket.client,
-        'Department': r.ticket.department,
-        'Module': r.ticket.module,
-        'Milestone': r.milestoneType,
-        'Target Date': r.originalTargetDate ? formatDateToYMD(r.originalTargetDate) : '—',
-        'Revised Date': r.revisedDate ? formatDateToYMD(r.revisedDate) : '—',
-        'Applicable Target Date': formatDateToYMD(r.applicableDate),
-        'Is Revised': r.isRevised ? 'Yes' : 'No',
-        'Days Overdue': r.daysOverdue,
-        'Status': r.ticket.status,
-      };
-
-      // Also append extra original columns if available
-      if (rawHeaders && rawHeaders.length > 0) {
-        rawHeaders.forEach(h => {
-          if (!row[h]) {
-            row[h] = r.ticket.rawRow[h] ?? '';
-          }
-        });
-      }
-      return row;
-    });
-  };
-
-  const devRows = mapOverdueRows(devOverdue);
-  const qaRows = mapOverdueRows(qaOverdue);
-
-  const wsDev = XLSX.utils.json_to_sheet(devRows.length > 0 ? devRows : [{ Notice: 'No Development Overdue tickets found.' }]);
-  const wsQa = XLSX.utils.json_to_sheet(qaRows.length > 0 ? qaRows : [{ Notice: 'No QA Overdue tickets found.' }]);
-
-  XLSX.utils.book_append_sheet(workbook, wsDev, 'Development Overdue');
-  XLSX.utils.book_append_sheet(workbook, wsQa, 'QA Overdue');
-
-  downloadWorkbook(workbook, `Overdue_Tickets_Report_${new Date().toISOString().split('T')[0]}`);
-}
 
 export function exportTargetDatesToExcel(tickets: Ticket[]) {
   const workbook = XLSX.utils.book_new();

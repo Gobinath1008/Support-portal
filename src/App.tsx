@@ -12,7 +12,6 @@ import { EscalationDashboardPage } from './pages/EscalationDashboardPage';
 import { AllTicketsPage } from './pages/AllTicketsPage';
 import { DailyReportsPage } from './pages/DailyReportsPage';
 import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
-import { OverdueTicketsPage } from './pages/OverdueTicketsPage';
 import { TargetDateManagementPage } from './pages/TargetDateManagementPage';
 import { TempSolRegistryPage } from './pages/TempSolRegistryPage';
 import { ReopenStatusPage } from './pages/ReopenStatusPage';
@@ -56,8 +55,6 @@ const MainPortalLayout: React.FC = () => {
         return <DailyReportsPage />;
       case 'live-monitoring':
         return <LiveMonitoringPage />;
-      case 'overdue-tickets':
-        return <OverdueTicketsPage />;
       case 'target-dates':
         return <TargetDateManagementPage />;
       case 'ticket-list':

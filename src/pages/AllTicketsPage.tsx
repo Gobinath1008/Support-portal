@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { NatureChips, NaturePick } from '../components/NatureChips';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
@@ -21,7 +22,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 import { FilteredCountBanner } from '../components/FilteredCountBanner';
 import { exportTicketsToExcel } from '../utils/excelExporter';
-import { hasTemporarySolution } from '../utils/ticketMetrics';
+import { hasTemporarySolution, isDefectNature, natureKey } from '../utils/ticketMetrics';
 import { Ticket } from '../types/ticket';
 import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
@@ -49,6 +50,9 @@ const ticketAgeDays = (t: Ticket): number | null => {
   raised.setHours(0, 0, 0, 0);
   return Math.max(0, Math.round((today.getTime() - raised.getTime()) / 86400000));
 };
+
+const isDataUpdate = (t: Ticket): boolean => natureKey(t) === 'data update';
+const moduleOf = (t: Ticket): string => (t.module || '').trim() || 'No Module';
 
 const bucketKeyOf = (t: Ticket): string => {
   const d = ticketAgeDays(t);
@@ -94,6 +98,13 @@ export const AllTicketsPage: React.FC = () => {
   const [dateRangeError, setDateRangeError] = useState<string | null>(null);
   const [clientQuickSearch, setClientQuickSearch] = useState<string>('');
   const [agingBucket, setAgingBucket] = useState<string | null>(null);
+
+  // Department-wise Tickets drill-down: chosen module box. A new department or client starts again from all modules.
+  const isDepartmentDrilldown = filters.assignedDepartment !== 'ALL';
+  const [deptModule, setDeptModule] = useState<string>('ALL');
+  const [deptNature, setDeptNature] = useState<NaturePick | 'all'>('all');
+  const pickModule = (module: string, nature: NaturePick | 'all' = 'all') => { setDeptModule(module); setDeptNature(nature); };
+  useEffect(() => { setDeptModule('ALL'); setDeptNature('all'); }, [filters.assignedDepartment, filters.client]);
 
   // New client selection -> start again from the aging summary (the all tickets view stays open)
   useEffect(() => {
@@ -287,13 +298,40 @@ export const AllTicketsPage: React.FC = () => {
 
   const selectedBucketMeta = agingSummary.find(b => b.key === agingBucket) || null;
 
+  // Module boxes (Department-wise Tickets drill-down): tickets of the chosen client, most first
+  const deptTickets = useMemo(() => {
+    if (!isDepartmentDrilldown) return [];
+    // Tickets Details has no Nature column: take it from Support Analysis
+    const keyOf = (t: Ticket) => t.ticketNo.toLowerCase().trim();
+    const natureByNo = new Map(allSupportTickets.map(t => [keyOf(t), t.nature]));
+    return filteredTickets.map(t => ({ ...t, nature: t.nature || natureByNo.get(keyOf(t)) || '' }));
+  }, [isDepartmentDrilldown, filteredTickets, allSupportTickets]);
+  const moduleMetrics = useMemo(() => {
+    const map = new Map<string, Ticket[]>();
+    deptTickets.forEach(t => map.set(moduleOf(t), [...(map.get(moduleOf(t)) || []), t]));
+    return [...map]
+      .map(([name, list]) => ({
+        name,
+        count: list.length,
+        defect: list.filter(isDefectNature).length,
+        dataUpdate: list.filter(isDataUpdate).length,
+      }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [deptTickets]);
+
   // Rows shown in the register: in Total Tickets drill-down only the clicked aging bucket, or all; oldest first
   const displayTickets = useMemo(() => {
+    if (isDepartmentDrilldown) {
+      return deptTickets.filter(t =>
+        (deptModule === 'ALL' || moduleOf(t) === deptModule) &&
+        (deptNature === 'all' || (deptNature === 'defect' ? isDefectNature(t) : isDataUpdate(t)))
+      );
+    }
     if (!isTotalTicketsDrilldown || !agingBucket) return filteredTickets;
     return filteredTickets
       .filter(t => agingBucket === ALL_AGES || bucketKeyOf(t) === agingBucket)
       .sort((a, b) => (ticketAgeDays(b) ?? -1) - (ticketAgeDays(a) ?? -1));
-  }, [filteredTickets, isTotalTicketsDrilldown, agingBucket]);
+  }, [filteredTickets, isTotalTicketsDrilldown, agingBucket, isDepartmentDrilldown, deptTickets, deptModule, deptNature]);
 
   const hasActiveFilters =
     filters.search !== '' ||
@@ -308,6 +346,8 @@ export const AllTicketsPage: React.FC = () => {
     filters.fromDate !== '' ||
     filters.toDate !== '';
 
+  const natureLabel = deptNature === 'defect' ? ' – Defect' : deptNature === 'dataUpdate' ? ' – Data Update' : '';
+
   // Build filter chips for banner
   const filterChips = [
     ...(filters.search ? [{ label: 'Search', value: `"${filters.search}"`, onRemove: () => { setFilters(p => ({ ...p, search: '' })); } }] : []),
@@ -317,6 +357,7 @@ export const AllTicketsPage: React.FC = () => {
     ...(isTempSolDrilldown ? [{ label: 'Temp Sol Given', value: 'Yes', onRemove: () => { setFilters(p => ({ ...p, temporarySolution: undefined })); } }] : []),
     ...(filters.department !== 'ALL' ? [{ label: 'Dept', value: filters.department, onRemove: () => { setFilters(p => ({ ...p, department: 'ALL' })); } }] : []),
     ...(filters.client !== 'ALL' ? [{ label: 'Client', value: filters.client, onRemove: () => { setFilters(p => ({ ...p, client: 'ALL' })); } }] : []),
+    ...(isDepartmentDrilldown && deptModule !== 'ALL' ? [{ label: 'Module', value: `${deptModule}${natureLabel}`, onRemove: () => pickModule('ALL') }] : []),
     ...(filters.module !== 'ALL' ? [{ label: 'Module', value: filters.module, onRemove: () => { setFilters(p => ({ ...p, module: 'ALL' })); } }] : []),
     ...(filters.status !== 'ALL' ? [{ label: 'Status', value: filters.status, onRemove: () => { setFilters(p => ({ ...p, status: 'ALL' })); } }] : []),
     ...(filters.fromDate ? [{ label: 'From', value: filters.fromDate, onRemove: () => { setFilters(p => ({ ...p, fromDate: '' })); } }] : []),
@@ -329,7 +370,7 @@ export const AllTicketsPage: React.FC = () => {
     <div className="space-y-5">
       {/* Filtered Count Banner */}
       <FilteredCountBanner
-        filteredCount={filteredTickets.length}
+        filteredCount={isDepartmentDrilldown ? displayTickets.length : filteredTickets.length}
         totalCount={sourceTickets.length}
         noun="tickets"
         chips={filterChips}
@@ -532,6 +573,47 @@ export const AllTicketsPage: React.FC = () => {
             </div>
           )}
 
+          {/* Module-wise boxes: same look as Temp Sol Analysis */}
+          {isDepartmentDrilldown && moduleMetrics.length > 0 && (
+            <div className="bg-white rounded-xl border border-slate-200 p-4">
+              <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-100">
+                <h2 className="text-base font-bold text-slate-900 truncate">
+                  Module-wise – {filters.client === 'ALL' ? 'All Clients' : filters.client}
+                </h2>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums shrink-0">
+                  {filteredTickets.length} Tickets
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {moduleMetrics.map(m => (
+                  <div
+                    key={m.name}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={deptModule === m.name}
+                    title={deptModule === m.name && deptNature === 'all' ? 'Click to see all modules' : `Click to see the ${m.name} tickets`}
+                    onClick={() => pickModule(deptModule === m.name && deptNature === 'all' ? 'ALL' : m.name)}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickModule(deptModule === m.name && deptNature === 'all' ? 'ALL' : m.name); } }}
+                    className={`text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                      deptModule === m.name ? 'border-[#006B81] bg-[#E6F3F6]/60' : 'border-slate-200 hover:border-[#006B81]'
+                    }`}
+                  >
+                    <span className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-xs font-semibold text-slate-800 truncate">{m.name}</span>
+                      <span className="text-lg font-bold text-slate-900 leading-none tabular-nums">{m.count}</span>
+                    </span>
+                    <NatureChips
+                      defect={m.defect}
+                      dataUpdate={m.dataUpdate}
+                      active={deptModule === m.name ? deptNature : undefined}
+                      onPick={n => (deptModule === m.name && deptNature === n ? pickModule('ALL') : pickModule(m.name, n))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isTotalTicketsDrilldown && !agingBucket ? (
             <div className="bg-white rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center gap-1.5">
               <MousePointerClick className="w-6 h-6 text-[#006B81]" />
@@ -551,14 +633,14 @@ export const AllTicketsPage: React.FC = () => {
               <span className="text-xs font-bold text-slate-800">
                 {isTotalTicketsDrilldown && agingBucket
                   ? `${filters.client === 'ALL' ? 'All Clients' : filters.client} – ${selectedBucketMeta?.label ?? 'All Tickets'}`
-                  : `${getAllTicketsTitle(filters)} Register`}
+                  : `${getAllTicketsTitle(filters)} Register${isDepartmentDrilldown && deptModule !== 'ALL' ? ` – ${deptModule}${natureLabel}` : ''}`}
               </span>
               <span className="text-xs text-slate-500 font-medium">
                 ({displayTickets.length} records)
               </span>
               <OpenClosedCounts statuses={displayTickets.map(t => t.status)} />
             </div>
-              <TableClearButton onClick={() => { setFilters(prev => ({ ...prev, search: '' })); setAgingBucket(null); }} />
+              <TableClearButton onClick={() => { setFilters(prev => ({ ...prev, search: '' })); setAgingBucket(null); pickModule('ALL'); }} />
 
           </div>
 

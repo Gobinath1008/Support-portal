@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   TrendingUp,
-  AlertTriangle,
   ChevronLeft,
   ChevronDown,
   ChevronRight,
@@ -202,7 +201,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             )}
           </div>
 
-          <NavItem page="overdue-tickets" label="Overdue Tickets" icon={AlertTriangle} />
           <NavItem page="target-dates" label="Target Date Management" icon={Calendar} />
         </nav>
 

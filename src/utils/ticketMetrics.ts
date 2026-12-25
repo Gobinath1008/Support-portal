@@ -1,5 +1,4 @@
-import { Ticket, AgingBucket, OverdueRecord } from '../types/ticket';
-import { isOverdueExcludedStatus, isExcludedStatus } from './statusUtils';
+import { Ticket, AgingBucket } from '../types/ticket';
 
 export function getTodayMidnight(): Date {
   const now = new Date();
@@ -93,7 +92,6 @@ export interface DashboardKpis {
   yesterdayClosed: number;
   yesterdayDefect: number;
   yesterdayDataUpdate: number;
-  overdue: number;
 }
 
 // Defect group (same as Daily Basis sheet / Support Review):
@@ -111,7 +109,6 @@ export const isDefectNature = (t: Ticket): boolean => DEFECT_NATURES.has(natureK
 
 export function computeDashboardKpis(
   tickets: Ticket[],
-  overdueRecords: { devOverdue: OverdueRecord[]; qaOverdue: OverdueRecord[] },
   dailyReportTickets?: Ticket[],
   ticketsDetailsAll?: Ticket[]
 ): DashboardKpis {
@@ -136,11 +133,6 @@ export function computeDashboardKpis(
   const yesterdayDefect = yesterdayMatches.filter(isDefectNature).length;
   const yesterdayDataUpdate = yesterdayMatches.filter(t => natureKey(t) === 'data update').length;
 
-  // Set of unique ticket numbers that are overdue
-  const overdueTicketNumbers = new Set<string>();
-  overdueRecords.devOverdue.forEach(r => overdueTicketNumbers.add(r.ticket.ticketNo));
-  overdueRecords.qaOverdue.forEach(r => overdueTicketNumbers.add(r.ticket.ticketNo));
-
   return {
     totalTickets,
     liveActive,
@@ -151,7 +143,6 @@ export function computeDashboardKpis(
     yesterdayClosed,
     yesterdayDefect,
     yesterdayDataUpdate,
-    overdue: overdueTicketNumbers.size,
   };
 }
 
@@ -298,84 +289,6 @@ export function computeDepartmentMetrics(tickets: Ticket[]): DepartmentMetric[] 
       percentage: total > 0 ? Number(((count / total) * 100).toFixed(1)) : 0,
     }))
     .sort((a, b) => b.count - a.count);
-}
-
-export function computeOverdueRecords(tickets: Ticket[]): {
-  devOverdue: OverdueRecord[];
-  qaOverdue: OverdueRecord[];
-  allRecords: OverdueRecord[];
-  uniqueOverdueCount: number;
-  stats: {
-    sourceCount: number;
-    statusExcludedCount: number;
-    futurePublishDateCount: number;
-  };
-} {
-  const today = getTodayMidnight();
-  const devOverdue: OverdueRecord[] = [];
-  const qaOverdue: OverdueRecord[] = [];
-  const uniqueNumbers = new Set<string>();
-  let sourceCount = 0;
-  let statusExcludedCount = 0;
-  let futurePublishDateCount = 0;
-
-  tickets.forEach(ticket => {
-    // 0. Only evaluate tickets present in Tickets Details (when multi-sheet merged)
-    if (ticket.fromTicketsDetails === false) {
-      return;
-    }
-    sourceCount++;
-
-    // 1. Exclude ONLY the 5 Overdue-excluded Ticket Statuses
-    if (isOverdueExcludedStatus(ticket.ticketStatus || ticket.status)) {
-      statusExcludedCount++;
-      return;
-    }
-
-    // 2. Evaluate Overdue using Publish Date from Tickets Details (up to yesterday: < today, plus blank / #N/A)
-    const publishDate = ticket.publishDate;
-    const hasValidPublishDate = Boolean(publishDate && !isNaN(publishDate.getTime()) && publishDate.getFullYear() >= 2000);
-    const isOverdueOrMissingPublish = !hasValidPublishDate || (publishDate!.getTime() < today.getTime());
-
-    if (!isOverdueOrMissingPublish) {
-      futurePublishDateCount++;
-      return;
-    }
-
-    const days = hasValidPublishDate ? differenceInDays(today, publishDate!) : 0;
-    const deptStr = (ticket.assignedDepartment || ticket.department || '').toLowerCase();
-    const isQa = deptStr.includes('qa') || deptStr.includes('quality');
-    const record: OverdueRecord = {
-      ticket,
-      milestoneType: isQa ? 'QA' : 'Development',
-      originalTargetDate: hasValidPublishDate ? publishDate! : null,
-      revisedDate: null,
-      applicableDate: hasValidPublishDate ? publishDate! : null,
-      isRevised: false,
-      daysOverdue: days,
-    };
-    if (isQa) {
-      qaOverdue.push(record);
-    } else {
-      devOverdue.push(record);
-    }
-    uniqueNumbers.add(ticket.ticketNo);
-  });
-
-  devOverdue.sort((a, b) => b.daysOverdue - a.daysOverdue);
-  qaOverdue.sort((a, b) => b.daysOverdue - a.daysOverdue);
-
-  return {
-    devOverdue,
-    qaOverdue,
-    allRecords: [...devOverdue, ...qaOverdue],
-    uniqueOverdueCount: uniqueNumbers.size,
-    stats: {
-      sourceCount,
-      statusExcludedCount,
-      futurePublishDateCount,
-    },
-  };
 }
 
 export interface DailyReportSummary {

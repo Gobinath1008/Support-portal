@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { NatureChips } from '../NatureChips';
 import { AgingBucket } from '../../types/ticket';
 
 type BucketLike = Pick<AgingBucket, 'label' | 'count' | 'sharePercent'> & {
-  /** Optional nature counts: shown as "Def n | Dt.Uptd n" on the card */
+  /** Optional nature counts: shown as Defect / Data Update chips on the card */
   defect?: number;
   dataUpdate?: number;
 };
@@ -20,9 +21,9 @@ interface SupportAgingBarChartProps<T extends BucketLike> {
   activeLabel?: string | null;
   /** Tailwind grid classes for the cards */
   cardsGridClassName?: string;
-  /** Click on the card's Def / Dt.Uptd count (only when buckets carry defect / dataUpdate) */
+  /** Click on the card's Defect / Data Update count (only when buckets carry defect / dataUpdate) */
   onNatureClick?: (bucket: T, nature: Exclude<AgingNature, 'all'>) => void;
-  /** Highlights the chosen Def / Dt.Uptd on the active card */
+  /** Highlights the chosen Defect / Data Update on the active card */
   activeNature?: AgingNature;
   /** Click on the total in the middle of the donut (e.g. show all tickets) */
   onCenterClick?: () => void;
@@ -192,43 +193,16 @@ export function SupportAgingBarChart<T extends BucketLike>({
                   </span>
                 </div>
 
-                {(b.defect !== undefined || b.dataUpdate !== undefined) && (() => {
-                  const defOn = activeLabel === b.label && activeNature === 'defect';
-                  const duOn = activeLabel === b.label && activeNature === 'dataUpdate';
-                  // Two columns inside the card: dot + label + count together (label never cut)
-                  const cell = (on: boolean, hover: string) =>
-                    `group/nat w-full flex items-center justify-between gap-2 px-1.5 py-0.5 rounded-md border whitespace-nowrap transition-colors cursor-pointer ${
-                      on ? 'bg-slate-100 border-slate-200' : `border-transparent ${hover}`
-                    }`;
-                  return (
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex flex-col gap-0.5 tabular-nums">
-                      <button
-                        type="button"
-                        title="Click to see Defect tickets (Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points)"
-                        onClick={e => { e.stopPropagation(); onNatureClick?.(b, 'defect'); }}
-                        className={cell(defOn, 'hover:bg-rose-50 hover:border-rose-200')}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                          <span className="text-[11px] font-semibold text-slate-500 group-hover/nat:text-rose-600">Def</span>
-                        </span>
-                        <span className={`text-xs font-bold ${defOn ? 'text-rose-600' : 'text-slate-900'}`}>{b.defect ?? 0}</span>
-                      </button>
-                      <button
-                        type="button"
-                        title="Click to see Data Update tickets"
-                        onClick={e => { e.stopPropagation(); onNatureClick?.(b, 'dataUpdate'); }}
-                        className={cell(duOn, 'hover:bg-[#E6F3F6] hover:border-[#006B81]/30')}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#006B81] shrink-0" />
-                          <span className="text-[11px] font-semibold text-slate-500 group-hover/nat:text-[#006B81]">Dt.Uptd</span>
-                        </span>
-                        <span className={`text-xs font-bold ${duOn ? 'text-[#006B81]' : 'text-slate-900'}`}>{b.dataUpdate ?? 0}</span>
-                      </button>
-                    </div>
-                  );
-                })()}
+                {(b.defect !== undefined || b.dataUpdate !== undefined) && (
+                  <div className="mt-2 pt-2 border-t border-slate-100">
+                    <NatureChips
+                      defect={b.defect ?? 0}
+                      dataUpdate={b.dataUpdate ?? 0}
+                      onPick={n => onNatureClick?.(b, n)}
+                      active={activeLabel === b.label ? activeNature : undefined}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}

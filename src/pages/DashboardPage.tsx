@@ -3,7 +3,6 @@ import {
   Ticket,
   Wrench,
   CalendarDays,
-  AlertTriangle,
   ArrowRight,
   AlertOctagon,
   Upload,
@@ -18,6 +17,7 @@ import {
 import { useTickets, INITIAL_FILTERS } from '../context/TicketContext';
 import type { AgingBucket, Ticket as TicketT } from '../types/ticket';
 import { getYesterdayMidnight, isDefectNature, isSameDay } from '../utils/ticketMetrics';
+import { NatureChips } from '../components/NatureChips';
 import { KpiCard } from '../components/KpiCard';
 import { FILTER_CONTROL } from '../components/FilterControls';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
@@ -277,8 +277,8 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* 1. Top Row: 5 KPI Cards (Black, White & Tactive Blue) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* 1. Top Row: 4 KPI Cards (Black, White & Tactive Blue) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <KpiCard
           title="Total Tickets"
           value={dashboardKpis.totalTickets}
@@ -328,43 +328,21 @@ export const DashboardPage: React.FC = () => {
           value={dashboardKpis.yesterdayTickets}
           icon={CalendarDays}
           onClick={() => setActivePage('daily-reports')}
+          topContent={<NatureChips defect={dashboardKpis.yesterdayDefect} dataUpdate={dashboardKpis.yesterdayDataUpdate} />}
           rightContent={
-            // Status (Open / Closed) as dot labels, Nature (D / DU) as chips: two different looks
-            <div className="flex flex-col items-end gap-1 text-[10px] font-semibold tabular-nums leading-tight">
-              <div className="flex items-center gap-2.5 text-slate-600">
-                <span title="Open" className="inline-flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  Open <span className="font-bold text-slate-900">{dashboardKpis.yesterdayOpen}</span>
-                </span>
-                <span title="Closed" className="inline-flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  Closed <span className="font-bold text-slate-900">{dashboardKpis.yesterdayClosed}</span>
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5 text-slate-600">
-                <span
-                  title="Defect (Defect + Logical + Performance + Missed during Test Execution + Due to Impact of Solved Points)"
-                  className="inline-flex items-center gap-1"
-                >
-                  <span className="text-rose-600 font-bold">Def</span>
-                  <span className="font-bold text-slate-900">{dashboardKpis.yesterdayDefect}</span>
-                </span>
-                <span className="text-slate-300">|</span>
-                <span title="Data Update" className="inline-flex items-center gap-1">
-                  <span className="text-[#006B81] font-bold">Dt.Uptd</span>
-                  <span className="font-bold text-slate-900">{dashboardKpis.yesterdayDataUpdate}</span>
-                </span>
-              </div>
+            <div className="flex items-center gap-2.5 text-[11px] font-semibold tabular-nums text-slate-600">
+              <span title="Open" className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                Open <span className="font-bold text-slate-900">{dashboardKpis.yesterdayOpen}</span>
+              </span>
+              <span title="Closed" className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                Closed <span className="font-bold text-slate-900">{dashboardKpis.yesterdayClosed}</span>
+              </span>
             </div>
           }
         />
 
-        <KpiCard
-          title="Overdue"
-          value={dashboardKpis.overdue}
-          icon={AlertTriangle}
-          onClick={() => setActivePage('overdue-tickets')}
-        />
       </div>
 
       {/* Previous Week Tickets (today - 7 days): section header + KPI cards styled like the top row */}
@@ -394,29 +372,16 @@ export const DashboardPage: React.FC = () => {
           icon={LogIn}
           onClick={() => openPrevWeekList('Tickets In (Raised)', previousWeek.lists.in, true)}
           rightContent={
-            <div className="flex items-center gap-1.5 text-xs font-semibold tabular-nums whitespace-nowrap">
-              <span
-                role="button"
-                title="View Defect tickets"
-                onClick={e => { e.stopPropagation(); openPrevWeekList('Tickets In – Defect', previousWeek.lists.defect); }}
-                className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 hover:ring-1 hover:ring-rose-300"
-              >
-                Defect: {previousWeek.defect}
-              </span>
-              <span
-                role="button"
-                title="View Data Update tickets"
-                onClick={e => { e.stopPropagation(); openPrevWeekList('Tickets In – Data Update', previousWeek.lists.dataUpdate); }}
-                className="px-1.5 py-0.5 rounded bg-[#E6F3F6] text-[#006B81] hover:ring-1 hover:ring-[#006B81]/40"
-              >
-                Data Update: {previousWeek.dataUpdate}
-              </span>
-              {previousWeek.others > 0 && (
-                <span title="Other natures / no nature in sheet" className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                  Others: {previousWeek.others}
-                </span>
-              )}
-            </div>
+            <NatureChips
+              defect={previousWeek.defect}
+              dataUpdate={previousWeek.dataUpdate}
+              others={previousWeek.others}
+              onPick={n =>
+                n === 'defect'
+                  ? openPrevWeekList('Tickets In – Defect', previousWeek.lists.defect)
+                  : openPrevWeekList('Tickets In – Data Update', previousWeek.lists.dataUpdate)
+              }
+            />
           }
         />
         <KpiCard

@@ -3,7 +3,6 @@ import {
   Ticket,
   FileMeta,
   AgingBucket,
-  OverdueRecord,
   FilterState,
   PageId,
 } from '../types/ticket';
@@ -19,7 +18,6 @@ import {
   computeDashboardKpis,
   computeAgingBuckets,
   computeDepartmentMetrics,
-  computeOverdueRecords,
   DashboardKpis,
   DepartmentMetric,
 } from '../utils/ticketMetrics';
@@ -469,17 +467,6 @@ interface TicketContextValue {
   dashboardKpis: DashboardKpis;
   agingBuckets: AgingBucket[];
   departmentMetrics: DepartmentMetric[];
-  overdueData: {
-    devOverdue: OverdueRecord[];
-    qaOverdue: OverdueRecord[];
-    allRecords: OverdueRecord[];
-    uniqueOverdueCount: number;
-    stats: {
-      sourceCount: number;
-      statusExcludedCount: number;
-      futurePublishDateCount: number;
-    };
-  };
 }
 
 const TicketContext = createContext<TicketContextValue | undefined>(undefined);
@@ -1119,22 +1106,13 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   // Memoized Metrics Calculations
-  const overdueData = useMemo(() => {
-    const source = ticketsDetailsAll.length > 0 ? ticketsDetailsAll : tickets;
-    return computeOverdueRecords(source);
-  }, [ticketsDetailsAll, tickets]);
-
   const dashboardKpis = useMemo(() => {
     return computeDashboardKpis(
       tickets,
-      {
-        devOverdue: overdueData.devOverdue,
-        qaOverdue: overdueData.qaOverdue,
-      },
       dailyReportTickets,
       ticketsDetailsAll
     );
-  }, [tickets, overdueData, dailyReportTickets, ticketsDetailsAll]);
+  }, [tickets, dailyReportTickets, ticketsDetailsAll]);
 
   const agingBuckets = useMemo(() => {
     return computeAgingBuckets(tickets, { onlySupportPending: true });
@@ -1177,7 +1155,6 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     dashboardKpis,
     agingBuckets,
     departmentMetrics,
-    overdueData,
   };
 
   return <TicketContext.Provider value={value}>{children}</TicketContext.Provider>;

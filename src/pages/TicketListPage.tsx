@@ -165,7 +165,7 @@ export const TicketListPage: React.FC = () => {
                     centerLabel="Tickets"
                     activeLabel={active?.label ?? null}
                     activeNature={selNature}
-                    cardsGridClassName="grid grid-cols-2 md:grid-cols-4 gap-3"
+                    cardsGridClassName="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-3"
                     onBucketClick={b => pickDay(b.key, 'all')}
                     onNatureClick={(b, n) => pickDay(b.key, n)}
                     onCenterClick={() => pickDay('ALL', 'all')}
@@ -181,8 +181,8 @@ export const TicketListPage: React.FC = () => {
               <MousePointerClick className="w-6 h-6 text-[#006B81]" />
               <p className="text-sm font-semibold text-slate-800">Click a date box to see its tickets</p>
               <p className="text-xs text-slate-500">
-                Click <span className="font-semibold text-rose-600">Def</span> /{' '}
-                <span className="font-semibold text-[#006B81]">Dt.Uptd</span> for only those, or the total in the circle for all. Select a client on the left to see that client's dates.
+                Click <span className="font-semibold text-rose-600">Defect</span> /{' '}
+                <span className="font-semibold text-[#006B81]">Data Update</span> for only those, or the total in the circle for all. Select a client on the left to see that client's dates.
               </p>
             </div>
           ) : (

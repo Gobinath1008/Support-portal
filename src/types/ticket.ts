@@ -83,16 +83,6 @@ export interface AgingBucket {
   dateWise?: { from: string; to: string }; // show date-wise cards (YYYY-MM-DD range) before the ticket table
 }
 
-export interface OverdueRecord {
-  ticket: Ticket;
-  milestoneType: 'Development' | 'QA';
-  originalTargetDate: Date | null;
-  revisedDate: Date | null;
-  applicableDate: Date | null;
-  isRevised: boolean;
-  daysOverdue: number;
-}
-
 export interface FileMeta {
   fileName: string;
   fileSize: number;
@@ -139,7 +129,6 @@ export type PageId =
   | 'escalation-dashboard'
   | 'escalation-wednesday'
   | 'escalation-friday'
-  | 'overdue-tickets'
   | 'all-tickets'
   | 'daily-reports'
   | 'live-monitoring'
