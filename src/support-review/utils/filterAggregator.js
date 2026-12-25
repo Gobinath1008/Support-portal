@@ -1,9 +1,10 @@
-export const PAGE3_MODULES = ['FA', 'BD', 'DMS', 'General', 'HR', 'PI', 'PCE', 'PM'];
+export const PAGE3_MODULES = ['FA', 'BD', 'DMS', 'General', 'HR', 'PI', 'PCE', 'PM', 'Execution', 'Universal'];
 
 export const PAGE4_MODULES = [
   'Accounts Management',
   'Business Development',
   'Document Management System',
+  'Execution',
   'General',
   'Human Resource',
   'Procurement & Inventory',

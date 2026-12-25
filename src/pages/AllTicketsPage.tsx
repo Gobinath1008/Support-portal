@@ -76,8 +76,15 @@ export const AllTicketsPage: React.FC = () => {
   // When drilling down from Dashboard Department-wise Tickets (assignedDepartment filter),
   // use the active open `tickets` list so counts match Dashboard 100%;
   // when drilling down from Live Stoppage or Temp Sol Given KPI, use `ticketsDetailsAll` so the list matches the card.
+  // Tickets Details has no Open / Closed column: take it from Support Analysis, so the Status filter and the counts work.
+  const detailsTickets = useMemo(() => {
+    if (ticketsDetailsAll.length === 0) return tickets;
+    const keyOf = (t: Ticket) => t.ticketNo.toLowerCase().trim();
+    const statusByNo = new Map([...tickets, ...allSupportTickets].map(t => [keyOf(t), t.status]));
+    return ticketsDetailsAll.map(t => ({ ...t, status: statusByNo.get(keyOf(t)) ?? t.status }));
+  }, [ticketsDetailsAll, allSupportTickets, tickets]);
   const sourceTickets = isLiveStoppageDrilldown || isTempSolDrilldown
-    ? (ticketsDetailsAll.length > 0 ? ticketsDetailsAll : tickets)
+    ? detailsTickets
     : filters.assignedDepartment !== 'ALL'
       ? tickets
       : allSupportTickets.length > 0
@@ -150,6 +157,7 @@ export const AllTicketsPage: React.FC = () => {
           t.module.toLowerCase().includes(q) ||
           t.supportResource.toLowerCase().includes(q) ||
           t.status.toLowerCase().includes(q) ||
+          (t.ticketStatus || '').toLowerCase().includes(q) ||
           t.details.toLowerCase().includes(q) ||
           (t.isLiveStoppage && ('live stopage'.includes(q) || 'stoppage'.includes(q)));
         if (!matchesSearch) return false;
@@ -216,6 +224,7 @@ export const AllTicketsPage: React.FC = () => {
           t.module.toLowerCase().includes(q) ||
           t.supportResource.toLowerCase().includes(q) ||
           t.status.toLowerCase().includes(q) ||
+          (t.ticketStatus || '').toLowerCase().includes(q) ||
           t.details.toLowerCase().includes(q) ||
           (t.isLiveStoppage && ('live stopage'.includes(q) || 'stoppage'.includes(q)));
         if (!matchesSearch) return false;

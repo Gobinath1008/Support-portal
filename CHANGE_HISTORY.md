@@ -523,3 +523,8 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 
 ## Live Stoppage card: Yesterday (25 Dec)
 - Red chip "Yesterday: n" as on the Tickets In card: live stoppage tickets raised yesterday (Priority Type in Tickets Details, or the Live Stoppage column in Support Analysis). Click opens the ticket list with clients on the left; the rest of the card still opens all live stoppages.
+
+## Count corrections (25 Dec)
+- Live Stoppage and Temp Sol Given card lists: Open / Closed now comes from Support Analysis (Tickets Details has no such column), so the Status filter and the Open / Closed counts work. Search in All Tickets also looks at Ticket Status.
+- Support Review, Defect Summary and Released Summary (page and PPT): new columns for module Execution, and Universal in Defect Summary, so the totals include every ticket. PPT tables with 12 columns use a smaller header.
+- Tickets Out and the released counts: "download sheets" now writes the latest closing date as Released Date, and none for a ticket that is open. No portal code change.

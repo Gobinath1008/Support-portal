@@ -597,7 +597,9 @@ export async function exportReportToPpt(reportItems, meetingSlides = []) {
           color: FOREST_GREEN,
           bold: true,
           fontFace: FONT_FAMILY,
-          fontSize: headers.length > 8 ? 8.5 : 10.5,
+          // 12 columns (all modules): smaller header with narrow cell margins, so long names are not cut
+          fontSize: headers.length > 11 ? 7 : headers.length > 8 ? 8.5 : 10.5,
+          ...(headers.length > 11 ? { margin: [0.03, 0.02, 0.03, 0.02] } : {}),
           align: h === 'IOP Code' ? 'left' : 'center',
           valign: 'middle',
           border: { pt: 1.5, color: WHITE },
