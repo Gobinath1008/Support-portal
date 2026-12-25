@@ -538,3 +538,7 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 
 ## Overdue removed (25 Dec)
 - The Overdue card on the Dashboard, the Overdue Tickets menu item and page, and its calculation and Excel export are removed. The top row has 4 cards. "With Target Date Overdue" on the Escalation pages is separate and stays.
+
+## Support Review: IOP count in the PPT (25 Dec)
+- The IOP slide and the Download Report preview counted Clarified tickets, the IOP page did not. Both now use `filterIopRecords`, so the PPT shows the same counts as the page.
+- Both also leave out tickets whose Rootcause Reason has "clarified", as Top 5 IOP on the Dashboard already did. New record field `rcr`: upload the sheet once after the deploy, saved data does not have it.

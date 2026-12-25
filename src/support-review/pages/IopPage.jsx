@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Layers, Bug, Award, Filter } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
-import { getAvailableYears, filterRecords, aggregateTopIopCodes } from '../utils/filterAggregator';
+import { getAvailableYears, filterIopRecords, aggregateTopIopCodes } from '../utils/filterAggregator';
 import KpiCard from '../components/KpiCard';
 import NoDataBanner from '../components/NoDataBanner';
 import FilterBar from '../components/FilterBar';
@@ -16,11 +16,7 @@ export default function IopPage() {
 
   const filteredRecords = useMemo(() => {
     if (!hasFilter) return [];
-    return filterRecords(records, { years, months, fromDate, toDate }).filter((r) => {
-      const ts = (r.ts || '').toLowerCase().trim();
-      const leaf = ts.includes(' - ') ? ts.split(' - ').pop().trim() : ts;
-      return ts !== 'clarified' && leaf !== 'clarified';
-    });
+    return filterIopRecords(records, { years, months, fromDate, toDate });
   }, [records, hasFilter, years, months, fromDate, toDate]);
 
   const { totalDefects, topIops: top5Iops } = useMemo(

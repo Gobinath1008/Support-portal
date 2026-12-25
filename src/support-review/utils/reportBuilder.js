@@ -3,6 +3,7 @@ import {
   PAGE4_MODULES,
   MONTH_NAME_MAP,
   filterRecords,
+  filterIopRecords,
   filterReleasedRecords,
   aggregateTopIopCodes,
   aggregatePage3FromRecords,
@@ -119,7 +120,7 @@ export function buildOrderedSupportReviewReport(data, filters) {
   // 2. IOP Top 5
   {
     const { years, months, fromDate, toDate } = filters.iop;
-    const filtered = filterRecords(records, { years, months, fromDate, toDate });
+    const filtered = filterIopRecords(records, { years, months, fromDate, toDate });
     const { totalDefects, topIops } = aggregateTopIopCodes(filtered);
     const top5Total = topIops.reduce((sum, item) => sum + item.count, 0);
 

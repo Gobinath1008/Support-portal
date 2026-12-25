@@ -92,6 +92,16 @@ export function filterRecords(
   });
 }
 
+// IOP counts leave out tickets whose Ticket Status is Clarified or whose Rootcause Reason has "clarified",
+// the same rule as Top 5 IOP on the Dashboard. Used by the IOP page and the PPT.
+export function filterIopRecords(records, filter) {
+  return filterRecords(records, filter).filter((r) => {
+    const ts = (r.ts || '').toLowerCase().trim();
+    const leaf = ts.includes(' - ') ? ts.split(' - ').pop().trim() : ts;
+    return leaf !== 'clarified' && !(r.rcr || '').toLowerCase().includes('clarified');
+  });
+}
+
 export function aggregateTopIopCodes(records = []) {
   const defectRecords = records.filter((r) => (r.nat || '').toLowerCase() === 'defect');
   const counts = new Map();
