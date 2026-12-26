@@ -313,8 +313,8 @@ export async function parseExcelFile(file: File, { targetDatesOnly = false } = {
   let firstNonEmpty: { name: string; sheet: XLSX.WorkSheet; rawRows: unknown[][] } | null = null;
 
   for (const name of workbook.SheetNames) {
-    // Tabs of the Reopen Status page (they hold UTA tickets too) and the Temp Sol Analysis page: never the ticket list
-    if (['reopen sheet', 'not counted', 'temp sol analysis'].includes(name.toLowerCase().trim())) continue;
+    // Tabs of the Reopen Status page (they hold UTA tickets too) and the Temp Sol Analysis / Support Live Stoppage TAT pages: never the ticket list
+    if (['reopen sheet', 'not counted', 'temp sol analysis', 'support live stoppage tat'].includes(name.toLowerCase().trim())) continue;
     const sheet = workbook.Sheets[name];
     if (!sheet || !sheet['!ref']) continue;
 
@@ -704,6 +704,7 @@ export async function parseExcelFile(file: File, { targetDatesOnly = false } = {
         rawRow,
         closedDateYMD,
         releasedDateYMD,
+        pendingPath: String(rawRow['Pending Path'] ?? '').trim(),
         lastUpdatedFormatted,
       };
 
@@ -760,6 +761,7 @@ export async function parseExcelFile(file: File, { targetDatesOnly = false } = {
           lastUpdatedFormatted: saMatch.lastUpdatedFormatted || tdTicket.lastUpdatedFormatted,
           closedDateYMD: saMatch.closedDateYMD || tdTicket.closedDateYMD,
           releasedDateYMD: saMatch.releasedDateYMD || tdTicket.releasedDateYMD,
+          pendingPath: saMatch.pendingPath,
           status: saMatch.status || tdTicket.status,
           ticketStatus: saMatch.ticketStatus || tdTicket.ticketStatus || tdTicket.status,
           assignedDepartment: saMatch.assignedDepartment || tdTicket.assignedDepartment,

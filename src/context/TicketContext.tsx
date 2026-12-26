@@ -12,12 +12,12 @@ import { isExcludedStatus } from '../utils/statusUtils';
 import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils/cloudSync';
 import { loadTempSolRegistry, saveTempSolRegistryFromCloud, type TempSolRegistryData } from '../utils/tempSolRegistry';
 import { loadTempSolData, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
+import { loadSupportTatData, saveSupportTatData, type SupportTatData } from '../utils/supportTat';
 import { loadReopenData, saveReopenData, type ReopenData } from '../utils/reopenSheet';
 import { loadTargetDates, saveTargetDatesFromCloud, type StoredTargetDates } from '../utils/targetDateSheet';
 import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
   computeDashboardKpis,
-  computeAgingBuckets,
   computeDepartmentMetrics,
   DashboardKpis,
   DepartmentMetric,
@@ -466,7 +466,6 @@ interface TicketContextValue {
 
   // Derived Metrics (Memoized for performance)
   dashboardKpis: DashboardKpis;
-  agingBuckets: AgingBucket[];
   departmentMetrics: DepartmentMetric[];
 }
 
@@ -628,6 +627,16 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!localTempSol || new Date(tempSolEntry.uploadedAt).getTime() > new Date(localTempSol.updatedAt).getTime()) {
           const cloudTempSol = await fetchPortalJson<TempSolData>(tempSolEntry.url);
           if (cloudTempSol && !cancelled) saveTempSolData(cloudTempSol, false);
+        }
+      }
+
+      // Support Live Stoppage TAT - pull when missing or newer in cloud
+      const supportTatEntry = files['portal/support-tat.json'];
+      if (supportTatEntry) {
+        const localTat = loadSupportTatData();
+        if (!localTat || new Date(supportTatEntry.uploadedAt).getTime() > new Date(localTat.updatedAt).getTime()) {
+          const cloudTat = await fetchPortalJson<SupportTatData>(supportTatEntry.url);
+          if (cloudTat && !cancelled) saveSupportTatData(cloudTat, false);
         }
       }
 
@@ -1125,10 +1134,6 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   }, [tickets, dailyReportTickets, ticketsDetailsAll]);
 
-  const agingBuckets = useMemo(() => {
-    return computeAgingBuckets(tickets, { onlySupportPending: true });
-  }, [tickets]);
-
   const departmentMetrics = useMemo(() => {
     return computeDepartmentMetrics(tickets);
   }, [tickets]);
@@ -1164,7 +1169,6 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     updateTicketTargetDate,
     unlockTicketField,
     dashboardKpis,
-    agingBuckets,
     departmentMetrics,
   };
 

@@ -16,10 +16,8 @@ export interface TempSolRow {
   raised: string; // dd/mm/yyyy hh:mm AM/PM
   liveStoppage: string;
   tempSolution: string;
-  minutes: number; // Live Stoppage -> Temp Solution: the 6 hour rule and the averages use this
-  total?: number; // Raised -> Temp Solution, set by withTotal
+  minutes: number; // Total Time: from the update where Live Stoppage was first ticked to the one where Temp Solution was first ticked
   above6: boolean;
-  raiseToDept: number | null;
   firstDept: string;
   deptToTempSol: number | null;
   path: string;
@@ -39,7 +37,7 @@ export const TEMP_SOL_EVENT = 'temp-sol-analysis-updated';
 const norm = (v: unknown) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** Excel serial number -> "23/12/2026 06:05 PM" */
-const dateTime = (v: unknown): string => {
+export const dateTime = (v: unknown): string => {
   if (typeof v !== 'number') return String(v ?? '').trim();
   const d = XLSX.SSF.parse_date_code(v);
   const p = (n: number) => String(n).padStart(2, '0');
@@ -80,7 +78,6 @@ export async function parseTempSolFile(file: File): Promise<TempSolData | null> 
       tempSolution: dateTime(get('Temp Solution Time')),
       minutes: minutes('Time Taken') ?? 0,
       above6: text('Above 6 Hrs').toLowerCase() === 'yes',
-      raiseToDept: minutes('Raise to Department'),
       firstDept: text('First Department'),
       deptToTempSol: minutes('Department to Temp Solution'),
       path: text('Department Path'),
@@ -102,40 +99,10 @@ export function saveTempSolData(data: TempSolData, share: boolean): void {
   if (share) void uploadPortalJson('portal/temp-sol-analysis.json', data);
 }
 
-/** "23/12/2026 06:05 PM" -> Date */
-const toDate = (v: string): Date | null => {
-  const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}) (AM|PM)$/);
-  return m ? new Date(+m[3], +m[2] - 1, +m[1], (+m[4] % 12) + (m[6] === 'PM' ? 12 : 0), +m[5]) : null;
-};
-
-/** Office minutes between two moments: 9 AM - 1 PM and 2 PM - 6 PM, without Sundays and the 2nd Saturday (same rule as "download sheets"). */
-export function officeMinutes(from: Date, to: Date): number {
-  let total = 0;
-  for (const d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); d <= to; d.setDate(d.getDate() + 1)) {
-    if (d.getDay() === 0 || (d.getDay() === 6 && d.getDate() >= 8 && d.getDate() <= 14)) continue;
-    for (const [start, end] of [[9, 13], [14, 18]]) {
-      const a = Math.max(from.getTime(), new Date(d).setHours(start));
-      const b = Math.min(to.getTime(), new Date(d).setHours(end));
-      total += Math.max(0, b - a);
-    }
-  }
-  return Math.floor(total / 60000);
-}
-
-/** Total Time on the page = Raise to Dept + Dept to Temp Sol, so the columns add up. Without a department step: Raised to Temp Solution. */
-function withTotal(r: TempSolRow): TempSolRow {
-  const [from, to] = [toDate(r.raised), toDate(r.tempSolution)];
-  const total = r.raiseToDept !== null && r.deptToTempSol !== null
-    ? r.raiseToDept + r.deptToTempSol
-    : from && to ? officeMinutes(from, to) : r.minutes;
-  return { ...r, total };
-}
-
 export function loadTempSolData(): TempSolData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const data = raw ? (JSON.parse(raw) as TempSolData) : null;
-    return data && { ...data, rows: data.rows.map(withTotal) };
+    return raw ? (JSON.parse(raw) as TempSolData) : null;
   } catch {
     return null;
   }
@@ -154,7 +121,7 @@ export const ALL_DATES: TempSolPeriod = { period: 'ALL', from: '', to: '' };
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** "23/12/2026 06:05 PM" -> "2026-12-23" */
-export const raisedDay = (r: TempSolRow): string => {
+export const raisedDay = (r: { raised: string }): string => {
   const m = r.raised.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
   return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
 };
@@ -173,15 +140,15 @@ export function periodRange(p: TempSolPeriod, today = new Date()): { from: strin
 }
 
 /** The last choice is kept in this browser, so the page opens with it again. */
-export function savePeriod(p: TempSolPeriod): void {
+export function savePeriod(p: TempSolPeriod, key = PERIOD_KEY): void {
   try {
-    localStorage.setItem(PERIOD_KEY, JSON.stringify(p));
+    localStorage.setItem(key, JSON.stringify(p));
   } catch { /* the filter still works for this visit */ }
 }
 
-export function loadPeriod(): TempSolPeriod {
+export function loadPeriod(key = PERIOD_KEY): TempSolPeriod {
   try {
-    const p = JSON.parse(localStorage.getItem(PERIOD_KEY) || 'null');
+    const p = JSON.parse(localStorage.getItem(key) || 'null');
     return p && typeof p.period === 'string' ? { period: p.period, from: String(p.from || ''), to: String(p.to || '') } : ALL_DATES;
   } catch {
     return ALL_DATES;

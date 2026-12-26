@@ -23,7 +23,10 @@ import { FILTER_CONTROL } from '../components/FilterControls';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
 import { DepartmentBarChart } from '../components/charts/DepartmentBarChart';
 import { downloadSampleExcel } from '../utils/sampleDataGenerator';
-import { allAgesBucket, computeMonthModuleMatrix, computeAgingBuckets } from '../utils/ticketMetrics';
+import { allAgesBucket, computeMonthModuleMatrix, computeAgingBuckets, pendingDays, departmentOf, isSolvedDepartment } from '../utils/ticketMetrics';
+
+/** Aging department chosen last: kept when a ticket list is opened and closed again */
+let lastAgingDept = 'Support Pending';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -31,7 +34,6 @@ export const DashboardPage: React.FC = () => {
     allSupportTickets,
     ticketsDetailsAll,
     dashboardKpis,
-    agingBuckets,
     departmentMetrics,
     setSelectedAgingBucket,
     setActivePage,
@@ -126,13 +128,18 @@ export const DashboardPage: React.FC = () => {
 
   const monthModuleMatrix = useMemo(() => computeMonthModuleMatrix(tickets), [tickets]);
 
-  // Action Pending - Aging: department selector ('SUPPORT' = Support Team default, 'ALL' = every department)
-  const [agingDept, setAgingDept] = useState<string>('SUPPORT');
+  // Action Pending - Aging: the pending departments of Department-wise Tickets, same order and counts (Support / QA Solved are not pending)
+  const [agingDept, setAgingDept] = useState<string>(lastAgingDept);
+  const chooseAgingDept = (dept: string) => { lastAgingDept = dept; setAgingDept(dept); };
+  const agingDepts = useMemo(() => {
+    const list = departmentMetrics.filter(d => !isSolvedDepartment(d.department)).map(d => ({ name: d.department, count: d.count }));
+    // the chosen one stays in the list when the new sheet has no ticket for it
+    return agingDept === 'ALL' || list.some(d => d.name === agingDept) ? list : [...list, { name: agingDept, count: 0 }];
+  }, [departmentMetrics, agingDept]);
   const selectedAgingBuckets = useMemo(() => {
-    if (agingDept === 'SUPPORT') return agingBuckets;
-    if (agingDept === 'ALL') return computeAgingBuckets(tickets);
-    return computeAgingBuckets(tickets, { department: agingDept });
-  }, [agingDept, agingBuckets, tickets]);
+    if (agingDept === 'ALL') return computeAgingBuckets(tickets.filter(t => !isSolvedDepartment(departmentOf(t))), { ageDays: pendingDays });
+    return computeAgingBuckets(tickets, { department: agingDept, ageDays: pendingDays });
+  }, [agingDept, tickets]);
 
   // Total Tickets card: solved by QA / Support (as in Department-wise Tickets) and the rest, still pending
   const solvedSplit = useMemo(() => {
@@ -282,7 +289,8 @@ export const DashboardPage: React.FC = () => {
   const openAging = (bucket: AgingBucket) =>
     setSelectedAgingBucket({
       ...bucket,
-      scopeLabel: agingDept === 'SUPPORT' ? 'Support Team' : agingDept === 'ALL' ? 'All Departments' : agingDept,
+      showPath: true,
+      scopeLabel: agingDept === 'ALL' ? 'All Departments' : agingDept,
     });
 
   return (
@@ -652,26 +660,23 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
 
-          {/* Compact Action Pending - Aging (Support Team) */}
+          {/* Compact Action Pending - Aging: the pending departments of Department-wise Tickets */}
           <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2 min-w-0">
                 <h2 className="text-base font-bold text-slate-900 whitespace-nowrap">Action Pending - Aging</h2>
                 <select
                   value={agingDept}
-                  onChange={e => setAgingDept(e.target.value)}
+                  onChange={e => chooseAgingDept(e.target.value)}
                   className={`${FILTER_CONTROL} max-w-[190px] truncate`}
                   title="Select department"
                 >
-                  <option value="SUPPORT">Support Team</option>
-                  <option value="ALL">All Departments</option>
-                  {departmentMetrics
-                    .filter(d => !['support', 'support pending'].includes(d.department.toLowerCase().trim()))
-                    .map(d => (
-                      <option key={d.department} value={d.department}>
-                        {d.department}
-                      </option>
-                    ))}
+                  <option value="ALL">All Departments ({agingDepts.reduce((n, d) => n + d.count, 0)})</option>
+                  {agingDepts.map(d => (
+                    <option key={d.name} value={d.name}>
+                      {d.name} ({d.count})
+                    </option>
+                  ))}
                 </select>
               </div>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#E6F3F6] text-[#006B81] tabular-nums">

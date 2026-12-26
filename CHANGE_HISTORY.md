@@ -561,3 +561,18 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - Same tickets and columns as before (open tickets). The 8 Dev / QA dates now come from their own columns in Tickets Details; before, Dev 1 Target was the Target Date of Support Analysis and the other 7 were empty.
 - "Week 45" becomes the date of that week in the sheet's QA Release Date tab. Text such as "Can't give date" shows as a dash.
 - Only Support Analysis, Tickets Details and QA Release Date are read. New: `src/utils/targetDateSheet.ts`, cloud file `portal/target-dates.json`.
+
+## Temp Sol Analysis: all times from the Live Stoppage tick (26 Dec)
+- Total Time starts when Live Stoppage is first ticked on the ticket, not from Raised. It replaces "Live to Temp Sol" (same value, red above 6 hours); "Raise to Dept" is removed, that time is not counted any more.
+- Within / Above 6 Hours and the averages already used this time and do not change. No new sheet or zip needed.
+
+## Support Live Stoppage TAT (26 Dec)
+- New page, 5th under Tickets: how long after a ticket is raised its Live Stoppage flag is first set. Support sets the flag while sending the ticket to a department, so this is the time Support takes. Limit 2 hours, same office time as Temp Sol Analysis, tickets raised from 1 Dec 2026.
+- Data: new tab "Support Live Stoppage TAT" of the Dashboard Sheet (zip of 26 Dec or later). Older sheets still upload. New: `src/pages/SupportTatPage.tsx`, `src/utils/supportTat.ts`, cloud file `portal/support-tat.json`.
+
+## Action Pending - Aging: days with the present department (26 Dec)
+- Days = office time (9 AM - 6 PM without lunch, no Sundays or 2nd Saturday; 1 day = 8 hours), all of it that the ticket was with the department that has it now, earlier stays included (Support 10 > Dev 4 > Support 2 = 12 for Support); before, always from Raised Date. Support Pending starts when the ticket is raised.
+- Only the pending departments of Department-wise Tickets, with the same names and counts. Support Solved and QA Solved are left out, also from All Departments, and days spent as Solved are not added.
+- The ticket list opened from it has Days Pending and Department Path (each department and its office time, "4 Days 3h" or "5h 10m", as in Temp Sol Analysis) right after Ticket No. An older sheet without the path shows a note.
+- Data: new last columns "Pending Since" and "Pending Path" in Support Analysis (zip of 26 Dec evening or later). Sheets without them, or with the path in days, still count from Raised Date (calendar days). Total Tickets client aging and Escalation aging are not changed.
+- Filters: the card's dropdown has All Departments and then the pending departments in the order of Department-wise Tickets, each with its count; the choice stays when a list is opened and closed. The ticket list has Department (from All Departments) and Module filters with counts.

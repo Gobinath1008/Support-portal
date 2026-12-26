@@ -146,17 +146,45 @@ export function computeDashboardKpis(
   };
 }
 
+/** Department name as in Department-wise Tickets */
+export const departmentOf = (t: Ticket): string => (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
+/** Support Solved / QA Solved: work is done, so they have no pending days */
+export const isSolvedDepartment = (dept: string): boolean => /\bsolved$/i.test(dept.trim());
+
+/** Office hours in a day: 9 AM - 6 PM without lunch. Sundays and the 2nd Saturday are not counted in the sheet. */
+const OFFICE_DAY = 8 * 60;
+
+/** Which department had the ticket for how many office minutes, until the sheet was made. Null in sheets without it. */
+export function pendingSteps(t: Ticket): Array<{ dept: string; minutes: number }> | null {
+  const steps = (t.pendingPath || '').split(' > ').map(step => step.trim().match(/^(.+) (\d+)h (\d{2})m$/));
+  return steps.every(Boolean) ? steps.map(m => ({ dept: m![1], minutes: Number(m![2]) * 60 + Number(m![3]) })) : null;
+}
+
+/** Office minutes as "12 Days 3h", below one office day "3h 20m" */
+export const officeTime = (minutes: number): string => {
+  const days = Math.floor(minutes / OFFICE_DAY);
+  const rest = minutes % OFFICE_DAY;
+  return days ? `${days} ${days === 1 ? 'Day' : 'Days'} ${Math.floor(rest / 60)}h` : `${Math.floor(rest / 60)}h ${String(rest % 60).padStart(2, '0')}m`;
+};
+
+/**
+ * Action Pending - Aging: office days with the department that has the ticket now, earlier stays included
+ * (Support 10 > Dev 4 > Support 2 = 12 for Support). Sheets without the path: calendar days from the raised date.
+ */
+export function pendingDays(t: Ticket): number {
+  const steps = pendingSteps(t);
+  if (!steps) return t.raisedDate ? differenceInDays(getTodayMidnight(), t.raisedDate) : 0;
+  const now = steps[steps.length - 1].dept;
+  return Math.floor(steps.filter(s => s.dept === now).reduce((n, s) => n + s.minutes, 0) / OFFICE_DAY);
+}
+
 export function computeAgingBuckets(
   tickets: Ticket[],
-  options?: { onlySupportPending?: boolean; department?: string; ageFrom?: (t: Ticket) => Date | null }
+  options?: { department?: string; ageFrom?: (t: Ticket) => Date | null; ageDays?: (t: Ticket) => number }
 ): AgingBucket[] {
   const today = getTodayMidnight();
   const pendingTickets = tickets.filter(t => {
     if (!isTicketPendingSupport(t)) return false;
-    if (options?.onlySupportPending) {
-      const curDept = (t.assignedDepartment || t.department || '').toLowerCase().trim();
-      return curDept === 'support pending' || curDept === 'support';
-    }
     if (options?.department) {
       const dept = (t.assignedDepartment || t.department || '').trim() || 'Unassigned';
       return dept.toLowerCase() === options.department.toLowerCase();
@@ -229,7 +257,7 @@ export function computeAgingBuckets(
     const matched: Array<Ticket & { daysPending: number }> = [];
     pendingTickets.forEach(t => {
       const fromDate = options?.ageFrom ? options.ageFrom(t) : t.raisedDate;
-      const days = fromDate ? differenceInDays(today, fromDate) : 0;
+      const days = options?.ageDays ? options.ageDays(t) : fromDate ? differenceInDays(today, fromDate) : 0;
       const inRange = def.max === null ? days >= def.min : days >= def.min && days <= def.max;
       if (inRange) {
         matched.push({ ...t, daysPending: days });

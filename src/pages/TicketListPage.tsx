@@ -4,7 +4,9 @@ import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton, ticketMatches } from '../components/TableToolbar';
 import { SupportAgingBarChart } from '../components/charts/SupportAgingBarChart';
-import { isDefectNature, natureKey } from '../utils/ticketMetrics';
+import { departmentOf, isDefectNature, natureKey, officeTime, pendingSteps } from '../utils/ticketMetrics';
+import { FilterSelect } from '../components/FilterControls';
+import { DepartmentPath } from '../components/DepartmentPath';
 import { useTickets } from '../context/TicketContext';
 import { StatusBadge } from '../components/StatusBadge';
 import { EmptyState } from '../components/EmptyState';
@@ -20,6 +22,9 @@ export const TicketListPage: React.FC = () => {
   const { selectedAgingBucket: bucket, setSelectedTicket } = useTickets();
   const [searchTerm, setSearchTerm] = useState('');
   const [clientFilter, setClientFilter] = useState<string>('ALL');
+  // Aging lists: department (when the list has more than one) and module
+  const [deptFilter, setDeptFilter] = useState('ALL');
+  const [moduleFilter, setModuleFilter] = useState('ALL');
   // Date-wise view (Previous Week – Tickets In): chosen day + nature
   const [selDate, setSelDate] = useState<string | null>(null);
   const [selNature, setSelNature] = useState<'all' | 'defect' | 'dataUpdate'>('all');
@@ -27,6 +32,8 @@ export const TicketListPage: React.FC = () => {
   useEffect(() => {
     setSearchTerm('');
     setClientFilter('ALL');
+    setDeptFilter('ALL');
+    setModuleFilter('ALL');
     setSelDate(null);
     setSelNature('all');
   }, [bucket]);
@@ -80,9 +87,25 @@ export const TicketListPage: React.FC = () => {
   const searched = useMemo(() => {
     if (!bucket) return [];
     const q = searchTerm.toLowerCase().trim();
-    if (!q) return baseTickets;
-    return baseTickets.filter(t => ticketMatches(t, q));
-  }, [bucket, baseTickets, searchTerm]);
+    return baseTickets.filter(t =>
+      (deptFilter === 'ALL' || departmentOf(t) === deptFilter) &&
+      (moduleFilter === 'ALL' || t.module === moduleFilter) &&
+      (!q || ticketMatches(t, q)));
+  }, [bucket, baseTickets, searchTerm, deptFilter, moduleFilter]);
+
+  // Choices with their ticket counts, highest first; each one counts within the other filter
+  const choices = useMemo(() => {
+    const count = (list: typeof baseTickets, nameOf: (t: (typeof baseTickets)[number]) => string, chosen: string) => {
+      const map = new Map<string, number>(chosen === 'ALL' ? [] : [[chosen, 0]]);
+      list.forEach(t => map.set(nameOf(t), (map.get(nameOf(t)) || 0) + 1));
+      return { total: list.length, items: [...map].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) };
+    };
+    return {
+      depts: count(baseTickets.filter(t => moduleFilter === 'ALL' || t.module === moduleFilter), departmentOf, deptFilter),
+      modules: count(baseTickets.filter(t => deptFilter === 'ALL' || departmentOf(t) === deptFilter), t => t.module, moduleFilter),
+      manyDepts: new Set(baseTickets.map(departmentOf)).size > 1,
+    };
+  }, [baseTickets, deptFilter, moduleFilter]);
 
   const shown = useMemo(
     () => (clientFilter === 'ALL' ? searched : searched.filter(t => clientKey(t.client) === clientFilter)),
@@ -97,6 +120,15 @@ export const TicketListPage: React.FC = () => {
 
   const page = pageOf(shown, t => t.ticketNo);
 
+  // Aging lists show Days Pending and Department Path right after the ticket number, so they are seen without scrolling
+  const daysHead = <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>;
+  const daysCell = (days: number) => (
+    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
+      <span className="font-medium text-slate-700 tabular-nums">{days} Days</span>
+    </td>
+  );
+  const noPath = Boolean(bucket.showPath) && bucket.tickets.length > 0 && !bucket.tickets.some(pendingSteps);
+
   return (
     <div className="space-y-4">
       {/* Summary */}
@@ -110,7 +142,7 @@ export const TicketListPage: React.FC = () => {
         <div className="min-w-0">
           <h2 className="text-base font-bold text-slate-900 truncate">{getTicketListTitle(bucket)}</h2>
           <p className="text-xs text-slate-500">
-            {bucket.count} tickets{isAging ? ' pending action' : ''} • Primary Dept:{' '}
+            {bucket.count} tickets{isAging ? ' pending action' : ''}{bucket.showPath && !noPath ? ' • Office time, 1 day = 8 hours' : ''} • Primary Dept:{' '}
             <span className="font-semibold text-slate-700">{bucket.primaryDepartment}</span>
           </p>
         </div>
@@ -204,10 +236,30 @@ export const TicketListPage: React.FC = () => {
               <span className="text-xs text-slate-500 font-medium">({shown.length} records)</span>
               <OpenClosedCounts statuses={shown.map(t => t.status)} />
             </div>
-            <TableClearButton
-              onClick={() => { setSearchTerm(''); setSelDate(null); setSelNature('all'); }}
-            />
+            <div className="flex items-center gap-3 flex-wrap text-xs">
+              {bucket.showPath && choices.manyDepts && (
+                <FilterSelect label="Department" value={deptFilter} onChange={setDeptFilter}>
+                  <option value="ALL">All Departments ({choices.depts.total})</option>
+                  {choices.depts.items.map(([name, n]) => <option key={name} value={name}>{name} ({n})</option>)}
+                </FilterSelect>
+              )}
+              {bucket.showPath && (
+                <FilterSelect label="Module" value={moduleFilter} onChange={setModuleFilter}>
+                  <option value="ALL">All Modules ({choices.modules.total})</option>
+                  {choices.modules.items.map(([name, n]) => <option key={name} value={name}>{name} ({n})</option>)}
+                </FilterSelect>
+              )}
+              <TableClearButton
+                onClick={() => { setSearchTerm(''); setSelDate(null); setSelNature('all'); setDeptFilter('ALL'); setModuleFilter('ALL'); if (bucket.showPath) setClientFilter('ALL'); }}
+              />
+            </div>
           </div>
+
+          {noPath && (
+            <p className="px-4 py-2 border-b border-slate-200 bg-amber-50 text-xs font-medium text-amber-800">
+              This Dashboard Sheet has no department path in office time, so the days are counted from the raised date. Make a new sheet with the latest skill and upload it.
+            </p>
+          )}
 
           {/* Table */}
           <div className="overflow-x-auto overflow-y-auto max-h-[70vh] scroll-smooth">
@@ -216,10 +268,12 @@ export const TicketListPage: React.FC = () => {
                 <tr>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-0 z-30 bg-slate-900 min-w-[45px]">Sl No</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap sticky left-[45px] z-30 bg-slate-900 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] min-w-[140px]">Ticket No</th>
+                  {bucket.showPath && daysHead}
+                  {bucket.showPath && <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department Path</th>}
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Client</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Department</th>
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Raised Date</th>
-                  <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Days Pending</th>
+                  {!bucket.showPath && daysHead}
                   <th className="py-1.5 px-3 border-r border-slate-800 whitespace-nowrap">Status</th>
                   <th className="py-1.5 px-3 whitespace-nowrap">Action</th>
                 </tr>
@@ -238,14 +292,16 @@ export const TicketListPage: React.FC = () => {
                         {t.ticketNo}
                       </button>
                     </td>
+                    {bucket.showPath && daysCell(t.daysPending)}
+                    {bucket.showPath && (
+                      <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
+                        <DepartmentPath path={(pendingSteps(t) || []).map(s => `${s.dept} ${officeTime(s.minutes)}`).join(' > ')} />
+                      </td>
+                    )}
                     <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.client}</td>
-                    <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{t.department}</td>
+                    <td className="py-1 px-3 text-slate-700 font-medium border-r border-slate-200 whitespace-nowrap">{bucket.showPath ? departmentOf(t) : t.department}</td>
                     <td className="py-1 px-3 text-slate-500 border-r border-slate-200 whitespace-nowrap">{t.raisedDateFormatted}</td>
-                    <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
-                      <span className="font-medium text-slate-700 tabular-nums">
-                        {t.daysPending} Days
-                      </span>
-                    </td>
+                    {!bucket.showPath && daysCell(t.daysPending)}
                     <td className="py-1 px-3 border-r border-slate-200 whitespace-nowrap">
                       <StatusBadge status={t.status} />
                     </td>
@@ -262,7 +318,7 @@ export const TicketListPage: React.FC = () => {
                 ))}
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400">No tickets found.</td>
+                    <td colSpan={bucket.showPath ? 9 : 8} className="py-8 text-center text-slate-400">No tickets found.</td>
                   </tr>
                 )}
               </tbody>

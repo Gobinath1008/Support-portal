@@ -3,6 +3,7 @@ import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, X } from 
 import { useTickets } from '../context/TicketContext';
 import { detectSheetKind, parseReopenFile, saveReopenData, type ReopenData } from '../utils/reopenSheet';
 import { parseTargetDateFile, saveTargetDates, type TargetDateData } from '../utils/targetDateSheet';
+import { parseSupportTatFile, saveSupportTatData, type SupportTatData } from '../utils/supportTat';
 import { parseTempSolFile, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
 
 /** reopen = the Reopen Sheet tab, already read. Null for an Audit Log export (Target Date history restore). */
@@ -10,6 +11,7 @@ interface StagedFile {
   file: File;
   reopen: ReopenData | null;
   tempSol: TempSolData | null; // null also for a Dashboard Sheet made before the Temp Sol Analysis tab
+  supportTat?: SupportTatData | null; // null for a Dashboard Sheet made before the Support Live Stoppage TAT tab
   targetDates?: TargetDateData; // the As on Date Sheet, on the Target Date Management page only
 }
 
@@ -77,6 +79,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
         file,
         reopen: kind === 'dashboard' ? await parseReopenFile(file) : null,
         tempSol: kind === 'dashboard' ? await parseTempSolFile(file) : null,
+        supportTat: kind === 'dashboard' ? await parseSupportTatFile(file) : null,
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : `Could not read "${file.name}".`);
@@ -100,6 +103,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
       const result = await loadNewFile(staged.file);
       if (!result.success) throw new Error(result.error || 'Failed to process Excel file.');
       if (staged.tempSol) saveTempSolData(staged.tempSol, true);
+      if (staged.supportTat) saveSupportTatData(staged.supportTat, true);
       if (staged.reopen) {
         saveReopenData(staged.reopen, true);
         setToastMessage(`Loaded Dashboard Sheet (${staged.reopen.rows.length} reopens)`);

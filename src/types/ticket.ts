@@ -66,6 +66,7 @@ export interface Ticket {
   rawRow: Record<string, unknown>;
   lastUpdatedFormatted?: string; // 'Last Updated Date' (display format, e.g. 14 Aug 2025)
   closedDateYMD?: string; // 'Closed Date' column as YYYY-MM-DD (kept even when rawRow is stripped)
+  pendingPath?: string; // 'Pending Path' column (Support Analysis), office time: "Support Pending 10h 05m > Dev Pending 32h 00m"
   releasedDateYMD?: string; // 'Released Date' column (Support Analysis) as YYYY-MM-DD
 }
 
@@ -79,6 +80,7 @@ export interface AgingBucket {
   color: string;
   tickets: Array<Ticket & { daysPending: number }>;
   scopeLabel?: string;
+  showPath?: boolean; // ticket list: show which department had the ticket for how long
   titleOverride?: string; // full modal title (used by non-aging drill-downs, e.g. Previous Week) // e.g. 'Support Team', 'All Departments', 'Development'
   dateWise?: { from: string; to: string }; // show date-wise cards (YYYY-MM-DD range) before the ticket table
 }
@@ -126,6 +128,7 @@ export type PageId =
   | 'temp-sol-registry'
   | 'reopen-status'
   | 'temp-sol-analysis'
+  | 'support-tat'
   | 'escalation-dashboard'
   | 'escalation-wednesday'
   | 'escalation-friday'

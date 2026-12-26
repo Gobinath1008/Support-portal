@@ -1,11 +1,11 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 
-/** "Development 8h 00m > Support 13h 25m" -> [name, time] of each step, in order. Null for other text ("Marked together"). */
+/** "Development 8h 00m > Support 13h 25m" or "Dev Pending 4 Days 3h > QA Pending 5h 10m" -> [name, time] of each step, in order. Null for other text ("Marked together"). */
 const readSteps = (path: string): [string, string][] | null => {
   const steps: [string, string][] = [];
   for (const step of path.split(' > ')) {
-    const m = step.trim().match(/^(.+) (\d+h \d{2}m)$/);
+    const m = step.trim().match(/^(.+) (\d+h \d{2}m|\d+ Days? \d+h)$/);
     if (!m) return null;
     steps.push([m[1], m[2]]);
   }

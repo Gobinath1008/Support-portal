@@ -18,7 +18,7 @@ const average = (rows: TempSolRow[]) => (rows.length ? Math.round(rows.reduce((s
 
 const showMonth = (m: string) => new Date(`${m}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
-const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Live to Temp Sol', 'Raise to Dept', 'First Dept', 'Dept to Temp Sol', 'Total Time', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
+const HEADERS = ['Client', 'Module', 'Raised', 'Live Stoppage', 'Temp Solution', 'Total Time', 'First Dept', 'Dept to Temp Sol', 'Department Path', 'Current Dept', 'Ticket Status', 'Priority', 'Detail'];
 
 export const TempSolAnalysisPage: React.FC = () => {
   const pageOf = usePaging();
@@ -213,7 +213,7 @@ export const TempSolAnalysisPage: React.FC = () => {
                 <tbody className="divide-y divide-slate-200">
                   {page.rows.map((r, i) => {
                     const ticket = ticketByNo.get(r.ticketNo.toLowerCase());
-                    const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.minutes), showTime(r.raiseToDept), r.firstDept, showTime(r.deptToTempSol), showTime(r.total ?? null), r.path, r.department, r.ticketStatus, r.priority];
+                    const cells = [r.client, r.module, r.raised, r.liveStoppage, r.tempSolution, showTime(r.minutes), r.firstDept, showTime(r.deptToTempSol), r.path, r.department, r.ticketStatus, r.priority];
                     return (
                       <tr key={r.ticketNo} className="hover:bg-[#E6F3F6]/40 transition-colors group">
                         <td className="py-1 px-3 text-slate-500 font-medium border-r border-slate-200 sticky left-0 z-10 bg-white group-hover:bg-slate-50">{page.start + i + 1}</td>
@@ -230,7 +230,7 @@ export const TempSolAnalysisPage: React.FC = () => {
                           <td
                             key={HEADERS[c]}
                             className={`py-1 px-3 border-r border-slate-200 whitespace-nowrap tabular-nums ${
-                              HEADERS[c] === 'Live to Temp Sol' ? `font-bold ${r.above6 ? 'text-rose-700' : 'text-emerald-700'}` : 'text-slate-700 font-medium'
+                              HEADERS[c] === 'Total Time' ? `font-bold ${r.above6 ? 'text-rose-700' : 'text-emerald-700'}` : 'text-slate-700 font-medium'
                             }`}
                           >
                             {HEADERS[c] === 'Department Path' ? <DepartmentPath path={r.path} />

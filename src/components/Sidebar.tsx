@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   LayoutDashboard,
   AlertTriangle,
+  ArrowRightLeft,
   BarChart3,
   CalendarClock,
   ChevronDown,
@@ -32,6 +33,7 @@ const TICKET_ITEMS: { page: RootPage; label: string; icon: LucideIcon }[] = [
   { page: 'reopen-status', label: 'Reopen Summary', icon: RotateCcw },
   { page: 'temp-sol-analysis', label: 'Temp Sol Analysis', icon: Timer },
   { page: 'temp-sol-registry', label: 'Client-wise Registry', icon: ClipboardList },
+  { page: 'support-tat', label: 'Support Live Stoppage TAT', icon: ArrowRightLeft },
   { page: 'target-dates', label: 'Target Date Management', icon: CalendarClock },
 ];
 
