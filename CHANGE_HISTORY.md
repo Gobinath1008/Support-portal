@@ -552,3 +552,6 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 - The sidebar is a little wider (`w-64`), so no name is cut. The logo row and the footer (© year Tactive, Version) stay in place, only the menu scrolls. Version: `VERSION` in `Sidebar.tsx`.
 - The clicked row gets its colour at once, the page opens right after (`go` in `Sidebar.tsx`). Before, the colour waited until the page was ready.
 - The Dashboard page is now called Summary Overview (menu, title, Back button). Reopen Status is now called Reopen Summary. Page names in the header are no longer in full capitals.
+
+## Total Tickets card: solved and pending (26 Dec)
+- The card also shows Support Solved, QA Solved and Pending (total minus the two) as three lines beside the total, same card size. Counts by Current Dep, as in Department-wise Tickets. Each one opens its own tickets; the rest of the card still opens all open tickets.

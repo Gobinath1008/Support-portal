@@ -134,6 +134,16 @@ export const DashboardPage: React.FC = () => {
     return computeAgingBuckets(tickets, { department: agingDept });
   }, [agingDept, agingBuckets, tickets]);
 
+  // Total Tickets card: solved by QA / Support (as in Department-wise Tickets) and the rest, still pending
+  const solvedSplit = useMemo(() => {
+    const deptOf = (t: TicketT) => (t.assignedDepartment || t.department || '').trim();
+    const solved = ['Support Solved', 'QA Solved'].map(dept => ({
+      dept,
+      count: tickets.filter(t => deptOf(t) === dept).length,
+    }));
+    return { solved, pending: tickets.filter(t => !solved.some(s => s.dept === deptOf(t))) };
+  }, [tickets]);
+
   // Raised yesterday and a live stoppage: Priority Type in Tickets Details (as the card) or the Live Stoppage column in Support Analysis
   const yesterdayStoppage = useMemo(() => {
     const day = getYesterdayMidnight();
@@ -287,6 +297,46 @@ export const DashboardPage: React.FC = () => {
             setFilters({ ...INITIAL_FILTERS, status: 'Open', totalTicketsDrilldown: 'Yes', drilldownTitle: 'Total Tickets' } as typeof INITIAL_FILTERS);
             setActivePage('all-tickets');
           }}
+          rightContent={
+            // three lines beside the total; the negative margin keeps the card as high as the others
+            <div className="-mt-2.5 text-[11px] leading-4 font-semibold tabular-nums whitespace-nowrap text-slate-600">
+              {[
+                ...solvedSplit.solved.map(({ dept, count }) => ({
+                  label: dept,
+                  count,
+                  dot: dept === 'QA Solved' ? 'bg-[#006B81]' : 'bg-emerald-500',
+                  title: `Click to see only: ${dept}`,
+                  open: () => {
+                    setFilters({ ...INITIAL_FILTERS, status: 'Open', assignedDepartment: dept });
+                    setActivePage('all-tickets');
+                  },
+                })),
+                {
+                  label: 'Pending',
+                  count: solvedSplit.pending.length,
+                  dot: 'bg-amber-500',
+                  title: 'Total Tickets without Support Solved and QA Solved: click to see clients and tickets',
+                  open: () =>
+                    openTicketList('Pending', 'Total Tickets – Pending (without Support Solved, QA Solved)', solvedSplit.pending),
+                },
+              ].map(line => (
+                <button
+                  key={line.label}
+                  type="button"
+                  title={line.title}
+                  onClick={e => {
+                    e.stopPropagation(); // the card itself opens all open tickets
+                    line.open();
+                  }}
+                  className="w-full flex items-center gap-1.5 px-1 rounded cursor-pointer hover:bg-[#E6F3F6] hover:text-[#006B81]"
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${line.dot}`} />
+                  {line.label}
+                  <span className="ml-auto pl-3 font-bold text-slate-900">{line.count}</span>
+                </button>
+              ))}
+            </div>
+          }
         />
 
         <KpiCard
