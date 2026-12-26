@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AlertCircle, Check, CornerDownLeft, FileSpreadsheet, Loader2, X } from 'lucide-react';
 import { useTickets } from '../context/TicketContext';
 import { detectSheetKind, parseReopenFile, saveReopenData, type ReopenData } from '../utils/reopenSheet';
+import { parseTargetDateFile, saveTargetDates, type TargetDateData } from '../utils/targetDateSheet';
 import { parseTempSolFile, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
 
 /** reopen = the Reopen Sheet tab, already read. Null for an Audit Log export (Target Date history restore). */
@@ -9,6 +10,7 @@ interface StagedFile {
   file: File;
   reopen: ReopenData | null;
   tempSol: TempSolData | null; // null also for a Dashboard Sheet made before the Temp Sol Analysis tab
+  targetDates?: TargetDateData; // the As on Date Sheet, on the Target Date Management page only
 }
 
 /** Date and time written in the file name (…_23-12-2026_12-26-PM.xlsx). Null for other names. */
@@ -25,7 +27,9 @@ interface UploadModalProps {
 }
 
 export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => {
-  const { loadNewFile, setToastMessage } = useTickets();
+  const { loadNewFile, setToastMessage, activePage } = useTickets();
+  const isAsOn = activePage === 'target-dates';
+  const sheetName = isAsOn ? 'As on Date Sheet' : 'Dashboard Sheet';
   const [staged, setStaged] = useState<StagedFile | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -63,6 +67,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     }
     setIsChecking(true);
     try {
+      if (isAsOn) {
+        await new Promise(r => setTimeout(r, 50)); // show "Checking the file…" before the large sheet is read
+        setStaged({ file, reopen: null, tempSol: null, targetDates: await parseTargetDateFile(file) });
+        return;
+      }
       const kind = await detectSheetKind(file);
       setStaged({
         file,
@@ -74,13 +83,20 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
     } finally {
       setIsChecking(false);
     }
-  }, []);
+  }, [isAsOn]);
 
   const handleUpload = useCallback(async () => {
     if (!staged) return;
     setIsLoading(true);
     setErrorMessage(null);
     try {
+      if (staged.targetDates) {
+        const shared = await saveTargetDates(staged.targetDates);
+        setToastMessage(`Loaded As on Date Sheet (${staged.targetDates.tickets.length} tickets)${shared ? '' : '. Not shared with other users: check the network and upload again.'}`);
+        resetState();
+        onClose();
+        return;
+      }
       const result = await loadNewFile(staged.file);
       if (!result.success) throw new Error(result.error || 'Failed to process Excel file.');
       if (staged.tempSol) saveTempSolData(staged.tempSol, true);
@@ -162,8 +178,8 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 pt-5">
           <div>
-            <h2 id="upload-title" className="text-xl font-bold text-slate-900">Upload Dashboard Sheet</h2>
-            <p className="text-sm text-slate-500 mt-0.5">One file: tickets and reopens together.</p>
+            <h2 id="upload-title" className="text-xl font-bold text-slate-900">Upload {sheetName}</h2>
+            <p className="text-sm text-slate-500 mt-0.5">{isAsOn ? 'Only for Target Date Management. Other pages do not change.' : 'One file: tickets and reopens together.'}</p>
           </div>
           <button
             type="button"
@@ -197,13 +213,13 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
             {staged ? (
               <span className="min-w-0 pr-8">
                 <span className="block text-base font-semibold text-slate-900">
-                  {staged.reopen ? 'Dashboard Sheet' : 'Audit Log'}
+                  {staged.targetDates || staged.reopen ? sheetName : 'Audit Log'}
                 </span>
                 <span className="block text-sm text-slate-600 truncate mt-0.5" title={staged.file.name}>
                   {sheetStamp(staged.file.name) ?? staged.file.name}
                 </span>
                 <span className="block text-xs text-slate-500 tabular-nums mt-0.5">
-                  {staged.reopen ? `${staged.reopen.rows.length} reopens · ` : ''}{formatFileSize(staged.file.size)}
+                  {staged.targetDates ? `${staged.targetDates.tickets.length} open tickets · ` : staged.reopen ? `${staged.reopen.rows.length} reopens · ` : ''}{formatFileSize(staged.file.size)}
                 </span>
               </span>
             ) : (
@@ -211,7 +227,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
                 <span className="block text-base font-semibold text-slate-900">
                   {isChecking ? 'Checking the file…' : isDragging ? 'Drop to add' : 'Drop the file here, or click to browse'}
                 </span>
-                <span className="block text-xs text-slate-500 mt-0.5">Dashboard_Sheet_….xlsx</span>
+                <span className="block text-xs text-slate-500 mt-0.5">{isAsOn ? 'As on Date Support Status….xlsx' : 'Dashboard_Sheet_….xlsx'}</span>
               </span>
             )}
           </button>
@@ -238,7 +254,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ isOpen, onClose }) => 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
           <span className="text-sm text-slate-500" aria-live="polite">
-            {isLoading ? 'Reading the sheet…' : staged ? 'Ready. This replaces the current data.' : 'No file chosen'}
+            {isLoading ? 'Reading the sheet…' : staged ? isAsOn ? 'Ready. This replaces the target dates.' : 'Ready. This replaces the current data.' : 'No file chosen'}
           </span>
           <div className="flex items-center gap-2 ml-auto">
             <button

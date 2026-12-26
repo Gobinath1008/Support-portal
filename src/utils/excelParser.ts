@@ -243,7 +243,11 @@ export function formatDateToYMD(date: Date | null | undefined): string {
   return `${year}-${month}-${day}`;
 }
 
-export async function parseExcelFile(file: File): Promise<ValidationResult> {
+/**
+ * targetDatesOnly = the As on Date Sheet of the Target Date Management page: target dates come from their own columns in
+ * Tickets Details, "Week n" from the sheet's QA Release Date tab, and no other page's data is touched.
+ */
+export async function parseExcelFile(file: File, { targetDatesOnly = false } = {}): Promise<ValidationResult> {
   // Step 1: File Type Check
   const lowerName = file.name.toLowerCase();
   if (!lowerName.endsWith('.xlsx') && !lowerName.endsWith('.xls')) {
@@ -258,12 +262,17 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
 
   const arrayBuffer = await file.arrayBuffer();
   // Read without cellDates: true so Excel serial numbers stay exact (avoids UTC/10s rounding shifting dates by -1 day)
-  const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+  // Target dates: only the tabs needed (the As on sheet also has tabs with client passwords, they are never read)
+  const onlyTabs = targetDatesOnly
+    ? XLSX.read(arrayBuffer, { type: 'array', bookSheets: true }).SheetNames.filter(n =>
+        ['support analysis', 'tickets details', 'qa release date'].includes(n.toLowerCase().trim()))
+    : undefined;
+  const workbook = XLSX.read(arrayBuffer, { type: 'array', sheets: onlyTabs });
   // Side data: Client-wise Temp Sol Registry sheet (optional)
-  saveTempSolRegistryFromWorkbook(workbook);
+  if (!targetDatesOnly) saveTempSolRegistryFromWorkbook(workbook);
   // Side data: Support Review dashboard uses the same uploaded file (Support Analysis sheet).
   // Runs after this upload finishes so the Dashboard is not slowed down.
-  setTimeout(() => ingestSupportReviewWorkbook(workbook, file), 0);
+  if (!targetDatesOnly) setTimeout(() => ingestSupportReviewWorkbook(workbook, file), 0);
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     return {
@@ -415,6 +424,23 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
 
   const ticketsDetailsCandidate = findByPattern(['tickets details', 'ticket details', 'tkt details']);
   const supportAnalysisCandidate = findByPattern(['support analysis']);
+
+  // "Week 45" -> its date in the QA Release Date tab (Week No, Date). The first row of a week counts.
+  const weekDates = new Map<number, Date>();
+  const weekOf = (v: unknown) => Number(String(v ?? '').trim().match(/^week\s*(?:no)?\s*[-:]?\s*(\d{1,2})$/i)?.[1] ?? 0);
+  const weekTab = targetDatesOnly && workbook.SheetNames.find(n => n.toLowerCase().trim() === 'qa release date');
+  if (weekTab && workbook.Sheets[weekTab]) {
+    XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[weekTab], { header: 1, raw: true }).forEach(row => {
+      const [week, date] = [weekOf(row[0]), parseDateToMidnight(row[1])];
+      if (week && date && !weekDates.has(week)) weekDates.set(week, date);
+    });
+  }
+  const parseTargetDate = (v: unknown, refYear?: number) => {
+    if (weekDates.size > 0 && weekOf(v)) return weekDates.get(weekOf(v)) ?? null;
+    // typed with a short year: 17/09/26
+    const short = targetDatesOnly && typeof v === 'string' ? v.trim().replace(/^(\d{1,2}[/-]\d{1,2}[/-])(\d{2})$/, '$120$2') : v;
+    return parseDateToMidnight(short, refYear);
+  };
 
   // Helper to parse a single valid sheet candidate into Ticket[]
   const parseSheetCandidate = (candidate: SheetCandidate, suppressTargetWarnings = false) => {
@@ -569,19 +595,19 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       const parsedPriorityDate = priorityDateColIdx !== -1 ? parseDateToMidnight(getRawValue(priorityDateColIdx), refYear) : null;
       const parsedPublishDate = publishDateColIdx !== -1 ? parseDateToMidnight(getRawValue(publishDateColIdx), refYear) : null;
 
-      const parsedDevTarget = parseDateToMidnight(getRawValue(headerMapping.devTargetDate), refYear) ?? parsedGenericTarget ?? parsedReleaseDate;
-      const parsedDevRevised = parseDateToMidnight(getRawValue(headerMapping.devRevisedDate), refYear);
-      const parsedQaTarget = parseDateToMidnight(getRawValue(headerMapping.qaTargetDate), refYear);
-      const parsedQaRevised = parseDateToMidnight(getRawValue(headerMapping.qaRevisedDate), refYear);
+      const parsedDevTarget = parseTargetDate(getRawValue(headerMapping.devTargetDate), refYear) ?? parsedGenericTarget ?? parsedReleaseDate;
+      const parsedDevRevised = parseTargetDate(getRawValue(headerMapping.devRevisedDate), refYear);
+      const parsedQaTarget = parseTargetDate(getRawValue(headerMapping.qaTargetDate), refYear);
+      const parsedQaRevised = parseTargetDate(getRawValue(headerMapping.qaRevisedDate), refYear);
 
-      const parsedDev1Target = parseDateToMidnight(getRawValue(headerMapping.dev1TargetDate), refYear) ?? parsedDevTarget;
-      const parsedDev1Revised = parseDateToMidnight(getRawValue(headerMapping.dev1RevisedDate), refYear) ?? parsedDevRevised;
-      const parsedDev2Target = parseDateToMidnight(getRawValue(headerMapping.dev2TargetDate), refYear);
-      const parsedDev2Revised = parseDateToMidnight(getRawValue(headerMapping.dev2RevisedDate), refYear);
-      const parsedQa1Target = parseDateToMidnight(getRawValue(headerMapping.qa1TargetDate), refYear) ?? parsedQaTarget;
-      const parsedQa1Revised = parseDateToMidnight(getRawValue(headerMapping.qa1RevisedDate), refYear) ?? parsedQaRevised;
-      const parsedQa2Target = parseDateToMidnight(getRawValue(headerMapping.qa2TargetDate), refYear);
-      const parsedQa2Revised = parseDateToMidnight(getRawValue(headerMapping.qa2RevisedDate), refYear);
+      const parsedDev1Target = parseTargetDate(getRawValue(headerMapping.dev1TargetDate), refYear) ?? parsedDevTarget;
+      const parsedDev1Revised = parseTargetDate(getRawValue(headerMapping.dev1RevisedDate), refYear) ?? parsedDevRevised;
+      const parsedDev2Target = parseTargetDate(getRawValue(headerMapping.dev2TargetDate), refYear);
+      const parsedDev2Revised = parseTargetDate(getRawValue(headerMapping.dev2RevisedDate), refYear);
+      const parsedQa1Target = parseTargetDate(getRawValue(headerMapping.qa1TargetDate), refYear) ?? parsedQaTarget;
+      const parsedQa1Revised = parseTargetDate(getRawValue(headerMapping.qa1RevisedDate), refYear) ?? parsedQaRevised;
+      const parsedQa2Target = parseTargetDate(getRawValue(headerMapping.qa2TargetDate), refYear);
+      const parsedQa2Revised = parseTargetDate(getRawValue(headerMapping.qa2RevisedDate), refYear);
 
       const slNoVal = getStringValue(headerMapping.slNo) || String(r - headerRowIndex);
       const supActionTakenTimeVal = getStringValue(headerMapping.supActionTakenTime);
@@ -724,6 +750,7 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
       if (saExcludedSet.has(key)) return;
       const saMatch = saMap.get(key);
       if (saMatch) {
+        const dates = targetDatesOnly ? tdTicket : saMatch;
         mergedMap.set(key, {
           ...tdTicket,
           fromTicketsDetails: true,
@@ -739,18 +766,18 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
           supActionTakenTime: saMatch.supActionTakenTime || tdTicket.supActionTakenTime,
           priorityDate: tdTicket.priorityDate ?? saMatch.priorityDate,
           publishDate: tdTicket.publishDate ?? saMatch.publishDate,
-          devTargetDate: saMatch.devTargetDate,
-          devRevisedDate: saMatch.devRevisedDate,
-          qaTargetDate: saMatch.qaTargetDate,
-          qaRevisedDate: saMatch.qaRevisedDate,
-          dev1TargetDate: saMatch.dev1TargetDate,
-          dev1RevisedDate: saMatch.dev1RevisedDate,
-          dev2TargetDate: saMatch.dev2TargetDate,
-          dev2RevisedDate: saMatch.dev2RevisedDate,
-          qa1TargetDate: saMatch.qa1TargetDate,
-          qa1RevisedDate: saMatch.qa1RevisedDate,
-          qa2TargetDate: saMatch.qa2TargetDate,
-          qa2RevisedDate: saMatch.qa2RevisedDate,
+          devTargetDate: dates.devTargetDate,
+          devRevisedDate: dates.devRevisedDate,
+          qaTargetDate: dates.qaTargetDate,
+          qaRevisedDate: dates.qaRevisedDate,
+          dev1TargetDate: dates.dev1TargetDate,
+          dev1RevisedDate: dates.dev1RevisedDate,
+          dev2TargetDate: dates.dev2TargetDate,
+          dev2RevisedDate: dates.dev2RevisedDate,
+          qa1TargetDate: dates.qa1TargetDate,
+          qa1RevisedDate: dates.qa1RevisedDate,
+          qa2TargetDate: dates.qa2TargetDate,
+          qa2RevisedDate: dates.qa2RevisedDate,
         });
       } else if (!isSaFullMaster) {
         mergedMap.set(key, { ...tdTicket, fromTicketsDetails: true });
@@ -761,7 +788,25 @@ export async function parseExcelFile(file: File): Promise<ValidationResult> {
     saResult.tickets.forEach(saTicket => {
       const key = saTicket.ticketNo.toLowerCase().trim();
       if (!mergedMap.has(key)) {
-        mergedMap.set(key, { ...saTicket, fromTicketsDetails: false });
+        mergedMap.set(key, {
+          ...saTicket,
+          fromTicketsDetails: false,
+          // Support Analysis has only the ticketing system's own Target Date, not the Dev / QA ones
+          ...(targetDatesOnly && {
+            devTargetDate: null,
+            devRevisedDate: null,
+            qaTargetDate: null,
+            qaRevisedDate: null,
+            dev1TargetDate: null,
+            dev1RevisedDate: null,
+            dev2TargetDate: null,
+            dev2RevisedDate: null,
+            qa1TargetDate: null,
+            qa1RevisedDate: null,
+            qa2TargetDate: null,
+            qa2RevisedDate: null,
+          }),
+        });
       }
     });
 

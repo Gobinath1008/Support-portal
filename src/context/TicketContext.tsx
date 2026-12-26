@@ -13,6 +13,7 @@ import { uploadPortalJson, fetchPortalManifest, fetchPortalJson } from '../utils
 import { loadTempSolRegistry, saveTempSolRegistryFromCloud, type TempSolRegistryData } from '../utils/tempSolRegistry';
 import { loadTempSolData, saveTempSolData, type TempSolData } from '../utils/tempSolAnalysis';
 import { loadReopenData, saveReopenData, type ReopenData } from '../utils/reopenSheet';
+import { loadTargetDates, saveTargetDatesFromCloud, type StoredTargetDates } from '../utils/targetDateSheet';
 import { loadEscalationData, saveEscalationData } from '../utils/escalationParser';
 import {
   computeDashboardKpis,
@@ -627,6 +628,16 @@ export const TicketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!localTempSol || new Date(tempSolEntry.uploadedAt).getTime() > new Date(localTempSol.updatedAt).getTime()) {
           const cloudTempSol = await fetchPortalJson<TempSolData>(tempSolEntry.url);
           if (cloudTempSol && !cancelled) saveTempSolData(cloudTempSol, false);
+        }
+      }
+
+      // As on Date Sheet of Target Date Management - pull when missing or newer in cloud
+      const targetEntry = files['portal/target-dates.json'];
+      if (targetEntry) {
+        const localTarget = loadTargetDates();
+        if (!localTarget || new Date(targetEntry.uploadedAt).getTime() > localTarget.meta.uploadedAt.getTime()) {
+          const cloudTarget = await fetchPortalJson<StoredTargetDates>(targetEntry.url);
+          if (cloudTarget && !cancelled) saveTargetDatesFromCloud(cloudTarget);
         }
       }
 

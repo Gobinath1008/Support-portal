@@ -9,6 +9,7 @@ import { getAllTicketsTitle } from '../utils/drilldownTitle';
 import { getTicketListTitle } from '../pages/TicketListPage';
 import { loadEscalationData } from '../utils/escalationParser';
 import { EscalationFileMeta } from '../types/escalation';
+import { loadTargetDates, TARGET_DATE_EVENT } from '../utils/targetDateSheet';
 import { NAV_ITEMS as SR_NAV_ITEMS, useSupportReviewTab } from '../support-review/navStore';
 
 export const TopHeader: React.FC = () => {
@@ -124,9 +125,20 @@ export const TopHeader: React.FC = () => {
     return () => window.removeEventListener('escalation-data-updated', refreshEscalationMeta);
   }, [activePage]);
 
+  // Target Date Management has its own As on Date Sheet
+  const isTargetDatePage = activePage === 'target-dates';
+  const [targetDateMeta, setTargetDateMeta] = useState(() => loadTargetDates()?.meta ?? null);
+  useEffect(() => {
+    const refresh = () => setTargetDateMeta(loadTargetDates()?.meta ?? null);
+    window.addEventListener(TARGET_DATE_EVENT, refresh);
+    return () => window.removeEventListener(TARGET_DATE_EVENT, refresh);
+  }, []);
+
   const activePillMeta = isEscalationPage
     ? escalationMeta
-    : fileMeta;
+    : isTargetDatePage
+      ? targetDateMeta
+      : fileMeta;
 
   // When the sheet was uploaded
   const uploadedAtText = (() => {
@@ -217,7 +229,7 @@ export const TopHeader: React.FC = () => {
           className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-xs font-semibold text-white bg-[#006B81] hover:bg-[#005567] shadow-xs transition-colors cursor-pointer"
         >
           <Upload className="w-3.5 h-3.5" />
-          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : 'Dashboard Sheet'}</span>
+          <span>{activePillMeta ? 'Replace' : 'Upload'} {isEscalationPage ? 'Escalation Sheet' : isTargetDatePage ? 'As on Date Sheet' : 'Dashboard Sheet'}</span>
         </button>
       </div>
     </header>

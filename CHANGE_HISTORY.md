@@ -555,3 +555,9 @@ Pushed to GitHub `Gobinath1008/Support-portal` → `main`:
 
 ## Total Tickets card: solved and pending (26 Dec)
 - The card also shows Support Solved, QA Solved and Pending (total minus the two) as three lines beside the total, same card size. Counts by Current Dep, as in Department-wise Tickets. Each one opens its own tickets; the rest of the card still opens all open tickets.
+
+## Target Date Management: its own As on Date Sheet (26 Dec)
+- On this page the header button uploads the As on Date Sheet. It changes only this page; the Dashboard Sheet changes all the others. Each upload refuses the other file. Until an As on Date Sheet is uploaded the page shows the Dashboard Sheet's tickets, as before.
+- Same tickets and columns as before (open tickets). The 8 Dev / QA dates now come from their own columns in Tickets Details; before, Dev 1 Target was the Target Date of Support Analysis and the other 7 were empty.
+- "Week 45" becomes the date of that week in the sheet's QA Release Date tab. Text such as "Can't give date" shows as a dash.
+- Only Support Analysis, Tickets Details and QA Release Date are read. New: `src/utils/targetDateSheet.ts`, cloud file `portal/target-dates.json`.

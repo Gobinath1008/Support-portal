@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { OpenClosedCounts } from '../components/OpenClosedCounts';
 import { TablePager, usePaging } from '../components/TablePager';
 import { TableSearch, TableClearButton } from '../components/TableToolbar';
@@ -12,6 +12,7 @@ import {
 import { useTickets } from '../context/TicketContext';
 import { Ticket } from '../types/ticket';
 import { formatDateToDisplay } from '../utils/excelParser';
+import { loadTargetDates, TARGET_DATE_EVENT } from '../utils/targetDateSheet';
 import { StatusBadge } from '../components/StatusBadge';
 import { FilterBox, FilterDate, FilterError, FilterRange, FilterSelect } from '../components/FilterControls';
 
@@ -27,7 +28,15 @@ type MilestoneField =
 
 export const TargetDateManagementPage: React.FC = () => {
   const pageOf = usePaging();
-  const { tickets, setSelectedTicket } = useTickets();
+  const { tickets: dashboardTickets, setSelectedTicket } = useTickets();
+  const [sheet, setSheet] = useState(loadTargetDates);
+  useEffect(() => {
+    const refresh = () => setSheet(loadTargetDates());
+    window.addEventListener(TARGET_DATE_EVENT, refresh);
+    return () => window.removeEventListener(TARGET_DATE_EVENT, refresh);
+  }, []);
+  // This page has its own As on Date Sheet; until one is uploaded it shows the Dashboard Sheet's tickets
+  const tickets = sheet?.tickets ?? dashboardTickets;
 
   // Filters
   const [search, setSearch] = useState('');
